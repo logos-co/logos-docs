@@ -14,10 +14,10 @@ sidebar_position: 1
 
 # Run a Logos node with blockchain, storage, and delivery
 
-#### Get started running a full Logos node with all three core modules on testnet v0.3.
+#### Get started running a full Logos node with all three core modules on testnet v0.4.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::note

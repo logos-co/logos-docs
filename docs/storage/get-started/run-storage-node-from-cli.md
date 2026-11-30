@@ -203,7 +203,7 @@ We will now associate our file to a name. A _name_ is a stable identifier that p
 
     The string after "nameKey" is your file's stable name. It can be updated by
     invoking `publishName` again with different CIDs, and it can be resolved with
-    `resolveName` (see [API reference]()).
+    `resolveName` (see [API reference](../reference/storage-module-api-reference.md)).
 
 
 ## Download Farewell to Westphalia

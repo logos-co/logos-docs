@@ -14,7 +14,7 @@ slug: /build-an-app
 #### Choose how your application reaches the Logos stack, and where the nodes it depends on run.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**. Sections marked **Planned** describe work that is not part of a release yet.
+This document is accurate for **Testnet v0.4.0**. Sections marked **Planned** describe work that is not part of a release yet.
 :::
 
 This page describes how to incorporate the Logos stack, including [Logos Blockchain](../get-started/glossary.md#logos-blockchain), the [Logos Execution Zone](../get-started/glossary.md#logos-execution-zone) (LEZ), [Logos Storage](../get-started/glossary.md#logos-storage), and [Logos Delivery](../get-started/glossary.md#logos-delivery), into an existing or planned product or decentralised application. It sets out two paths for integration, the benefits of each path, and what is currently available compared with what is still being built.

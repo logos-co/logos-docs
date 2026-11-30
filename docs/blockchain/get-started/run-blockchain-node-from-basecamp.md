@@ -14,13 +14,13 @@ sidebar_position: 1
 
 # Run a Blockchain node from Basecamp
 
-#### Install the blockchain modules and run a syncing testnet node from the Basecamp desktop app.
+#### Install the Blockchain modules and run a syncing testnet node from the Basecamp desktop app.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-The [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) is the blockchain [module](../../get-started/glossary.md#module) of the Logos technology stack. You can run a node [from the CLI](./run-blockchain-node-from-cli.md) or from [**Basecamp**](../../get-started/glossary.md#basecamp), the local-first launcher for peer-to-peer apps built on Logos, by installing the blockchain module and its UI.
+The [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) is the blockchain [module](../../get-started/glossary.md#module) of the Logos technology stack. You can run a node [from the CLI](./run-blockchain-node-from-cli.md) or from [**Basecamp**](../../get-started/glossary.md#basecamp), the local-first launcher for peer-to-peer apps built on Logos, by installing the Blockchain module and its UI.
 
 This procedure covers running the Logos Blockchain app via Basecamp, setting up a node through the onboarding wizard, confirming that it syncs, and funding its wallet so it can propose blocks.
 

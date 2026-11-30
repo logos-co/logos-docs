@@ -1,5 +1,5 @@
 ---
-title: Run a Logos node with blockchain, storage, and delivery
+title: Run a Logos node with Blockchain, Storage, and Delivery
 doc_type: procedure
 user_type: node_operator
 product: core
@@ -12,12 +12,12 @@ slug: /run-a-node
 sidebar_position: 1
 ---
 
-# Run a Logos node with blockchain, storage, and delivery
+# Run a Logos node with Blockchain, Storage, and Delivery
 
 #### Get started running a full Logos node with all three core modules on testnet v0.4.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::note
@@ -51,7 +51,7 @@ The default paths used throughout this procedure are:
 - Root or `sudo` access to install tools and create system users.
 
 Make sure your hardware meets the following requirements for running a blockchain node:
-- CPU: 2 Cores, 2Ghz. Modern multi-core processor. **Must have ADX instruction support (on x86_64)**, such as Intel Broadwell or later, or any AMD Zen. Generic CPU models such as `kvm64` and `qemu64` hide ADX and cause the blockchain module to crash with `signal 4`.
+- CPU: 2 Cores, 2Ghz. Modern multi-core processor. **Must have ADX instruction support (on x86_64)**, such as Intel Broadwell or later, or any AMD Zen. Generic CPU models such as `kvm64` and `qemu64` hide ADX and cause the Blockchain module to crash with `signal 4`.
    - Check whether your CPU has ADX support by running:
 
    ```sh
@@ -193,12 +193,11 @@ Download and install the three module packages from the configured module [catal
    --root-hash 79bc35e8559ad430dfa78ae2c10520d89dafe4d9d89afb2bd191c76e2e0fe6ce \
    --yes
    logosctl package install storage_module \
-   --version 3.0.2 \
-   --root-hash 810c39c610c0f37cc6e48e5fb115df69f72de4df7c052cdb1e17f53b7897cc97 \
+   --version 3.1.0 \
+   --root-hash 8ca6486092dcea324f5768d362ef540a8b17fa3449bf02a25db360125966baab \
    --yes
    logosctl package install delivery_module \
    --version 0.4.0 \
-   --root-hash <delivery_module-0.4.0-root-hash> \
    --yes
    ```
 
@@ -217,7 +216,7 @@ Download and install the three module packages from the configured module [catal
    ```text
    blockchain_module 0.4.0
    delivery_module 0.4.0
-   storage_module 3.0.2
+   storage_module 3.1.0
    ```
 
 1. Stop the Logos node after installation:
@@ -264,14 +263,14 @@ runuser -u logos -- env HOME=/var/lib/logos-node bash
    logosctl daemon status
    ```
 
-## Step 5: Configure and start the blockchain module
+## Step 5: Configure and start the Blockchain module
 
-Load the blockchain module, generate the node config, and start the module.
+Load the Blockchain module, generate the node config, and start the module.
 
 :::warning[Upgrade to `0.4.0` before 7 December 2026]
-The testnet moves to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running blockchain module `0.3.x` stop following the chain at that slot. Upgrade to `0.4.0` before then.
+The testnet moves to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running Blockchain module `0.3.x` stop following the chain at that slot. Upgrade to `0.4.0` before then.
 
-The blockchain module `0.3.1` release started the current blockchain, and every release since, `0.4.0` included, continues on it. If your node last ran a release earlier than `0.3.1`, start it with an empty blockchain state directory. Balances and Blend declarations from the previous blockchain do not carry over.
+The Blockchain module `0.3.1` release started the current blockchain, and every release since, `0.4.0` included, continues on it. If your node last ran a release earlier than `0.3.1`, start it with an empty blockchain state directory. Balances and Blend declarations from the previous blockchain do not carry over.
 :::
 
 :::info[Upgrading from `0.3.x`]
@@ -321,7 +320,7 @@ Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install t
          port: 3000
    ```
 
-   - Settings you may want to change are listed below. For every setting and its default, see [Appendix: Full blockchain node configuration](#appendix-full-blockchain-node-configuration).
+   - Settings you may want to change are listed below. For every setting and its default, see [Appendix: Full Blockchain node configuration](#appendix-full-blockchain-node-configuration).
 
    | Field | Purpose | Default and guidance |
    |-------|---------|----------|
@@ -335,13 +334,13 @@ Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install t
 
    - The node writes hourly log files named `logos-blockchain.log.<date-hour>` to its working directory. `logos-blockchain.log.latest` links to the current one. A node upgraded from `0.3.2` keeps the log file prefix it used before, which `tracing.logger.file.prefix` in `user_config.yaml` shows.
 
-1. Start the blockchain module:
+1. Start the Blockchain module:
 
    ```sh
    logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
    ```
 
-   - The second argument is intentionally an empty string; the blockchain module no longer requires a downloaded `deployment.yaml` file.
+   - The second argument is intentionally an empty string; the Blockchain module no longer requires a downloaded `deployment.yaml` file.
 
 1. Verify the module is running:
 
@@ -388,7 +387,7 @@ By default, the node automatically claims its mining rewards to its `PoWClaim` k
    - `max_threads` sets how many CPU threads mine. To mine faster, add `pow.mining.max_threads` to `user_config.yaml` with a higher value, or set it to `null` to use one thread per CPU core.
    - `threshold` is the balance, in tokens, that auto-claim pays the target up to. Once a target reaches its threshold, auto-claim stops paying it, and once every target has, auto-claim and mining both stop.
    - If you add `pow.auto_claim.targets` to `user_config.yaml`, it replaces the default list, so include your `PoWClaim` key in it.
-   - If you edit the `pow` section, restart the blockchain module for the change to take effect.
+   - If you edit the `pow` section, restart the Blockchain module for the change to take effect.
 
 1. After your node reaches `Online` mode, start mining:
 
@@ -501,7 +500,7 @@ With a running [Logos Blockchain](../../get-started/glossary.md#logos-blockchain
    - `service_type: BN` identifies it as a [Blend node](../../get-started/glossary.md#blend-node) declaration.
    - `created` is the epoch your declaration was included; it takes effect about two [epochs](../../get-started/glossary.md#epoch) later. `active` is the most recent epoch your node has re-attested activity for (via the periodic Active message), so it advances over time—equal to `created + 2` right after activation and higher on a long-running node.
 
-## Step 6: Configure and start the storage module
+## Step 6: Configure and start the Storage module
 
 In `logosctl` 0.3.2, the package downloader starts Storage automatically using its saved configuration, or defaults on first use.
 
@@ -543,11 +542,11 @@ In `logosctl` 0.3.2, the package downloader starts Storage automatically using i
 
 1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. A name is just a CID, but it carries an indirection that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
 
-## Step 7: Configure and start the delivery module
+## Step 7: Configure and start the Delivery module
 
-Create the kernel-only delivery config for a node operator and start the module. Replace `<public-ip>` with the node's public IPv4 address before running these commands.
+Create the kernel-only Delivery config for a node operator and start the module. Replace `<public-ip>` with the node's public IPv4 address before running these commands.
 
-1. Create the delivery config:
+1. Create the Delivery config:
 
    ```sh
    cd /var/lib/logos-node/delivery-module
@@ -584,11 +583,11 @@ Create the kernel-only delivery config for a node operator and start the module.
    - The kernel-only entry layer intentionally omits the messaging client and reliable channel manager.
    - Calls to `send`, `subscribe`, and `channel*` are unavailable, while `getNodeInfo`, `storeQuery`, and metrics remain available.
    - Use fixed `tcpPort` and `discv5UdpPort`; do not leave public nodes on random ports.
-   - Delivery `0.3.0` enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
+   - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
    - The `logos.test` preset provides the delivery network bootstrap settings.
    - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.0` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
 
-1. Load and start the [delivery module](../../get-started/glossary.md#delivery-module):
+1. Load and start the [Delivery module](../../get-started/glossary.md#delivery-module):
 
    ```sh
    cd /var/lib/logos-node/delivery-module
@@ -597,7 +596,7 @@ Create the kernel-only delivery config for a node operator and start the module.
    logosctl call delivery_module start
    ```
 
-1. Verify the delivery module is running:
+1. Verify the Delivery module is running:
 
    ```sh
    logosctl call delivery_module getAvailableNodeInfoIDs
@@ -634,7 +633,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
    127.0.0.1:8080/tcp
    ```
 
-1. Check the blockchain module sync state:
+1. Check the Blockchain module sync state:
 
    ```sh
    logosctl call blockchain_module get_cryptarchia_info | jq -r .result.value | jq .
@@ -648,7 +647,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
 
    - Confirm that the local Blend UDP port (`3400` unless you set `blend.core.backend.listening_address`) is present. If the public Blend port differs, also confirm that NAT forwards `<YOUR_BLEND_PORT>/udp` to this local port.
 
-1. Check the delivery module bound ports:
+1. Check the Delivery module bound ports:
 
    ```sh
    logosctl call delivery_module getNodeInfo MyBoundPorts
@@ -684,7 +683,7 @@ StandardError=journal
 WantedBy=multi-user.target
 ```
 
-The separate bootstrap script should wait for `logosctl daemon status`, load and start the blockchain module, load and start the storage module, and load and start the delivery module. It should tolerate already-loaded modules and slow module starts.
+The separate bootstrap script should wait for `logosctl daemon status`, load and start the Blockchain module, load and start the Storage module, and load and start the Delivery module. It should tolerate already-loaded modules and slow module starts.
 
 Recommended journald retention to cap disk usage:
 
@@ -698,7 +697,7 @@ MaxFileSec=1day
 
 Use the `INFO` log level for unattended operation; use `DEBUG` only for short troubleshooting windows.
 
-## Appendix: Full blockchain node configuration
+## Appendix: Full Blockchain node configuration
 
 The Logos Docs repository includes a complete, annotated [sample `user_config.yaml` file](https://github.com/logos-co/logos-docs/tree/main/resources/configs/sample_blockchain_user_config.yaml) for `blockchain_module` version `0.4.0`. It holds every setting with its default value, and the values the node otherwise reads from `keystore.yaml`, as they would be for the `user_config.yaml` and `keystore.yaml` that `generate_user_config` writes. Use it to look up the full path, meaning, and default value of a setting.
 

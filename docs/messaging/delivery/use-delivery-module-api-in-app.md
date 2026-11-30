@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Get started integrating Logos messaging into a C++ module.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure covers building a Logos [module](../../get-started/glossary.md#module) that calls the [Logos Delivery](../../get-started/glossary.md#logos-delivery) API to subscribe to content topics, send messages, react to delivery events, and exchange messages over a reliable channel. It gives application developers a working pattern for integrating Logos messaging into their C++ modules.

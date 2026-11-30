@@ -201,7 +201,7 @@ We will now associate our file to a name. A _name_ is a stable identifier that p
     arg0: {"cid":"zDvZRwzmAyxWiwk2UScRmFcRGtsK6dFe9mL8xfGzPkEW1acu8bTP","label":"hello.txt","nameKey":"zE2PfUh7J5NijmiFHhrVxFSmPQJuEwD3obwc2zwo5jgnL1sc833S","success":true}
     ```
 
-    The string after "nameKey" is your file's stable name. It can be updated by
+    The string after `nameKey` is your file's stable name. It can be updated by
     invoking `publishName` again with different `CIDs`, and it can be resolved with
     `resolveName` (see [API reference](../reference/storage-module-api-reference.md)).
 

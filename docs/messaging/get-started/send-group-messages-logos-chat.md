@@ -17,19 +17,19 @@ sidebar_position: 2
 #### Create a three-member end-to-end encrypted group conversation in the Logos Chat app, invite members by address, and send a message that reaches all of them.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4**.
 :::
 
-This procedure shows how to use the [Logos Chat](../../get-started/glossary.md#logos-chat) app to form an end-to-end encrypted group conversation between three running instances, here called **Alice**, **Bob**, and **Carol**. Group conversations use de-MLS encryption from the [`logos-chat-module`](https://github.com/logos-co/logos-chat-module), and [Logos Delivery](../../get-started/glossary.md#logos-delivery) carries the encrypted messages between instances. Use this procedure to try group creation, invite-by-address, asynchronous membership changes, and messages that reach every member with their sender named.
+This procedure shows how to use the [Logos Chat](../../get-started/glossary.md#logos-chat) app to form an end-to-end encrypted group conversation between three running instances, here called **Alice**, **Bob**, and **Carol**. Group conversations are encrypted by the [`logos-chat-module`](https://github.com/logos-co/logos-chat-module), and [Logos Delivery](../../get-started/glossary.md#logos-delivery) carries the encrypted messages between instances. Group messages and membership changes travel through [SDS](https://lip.logos.co/anoncomms/raw/sds.html) (Scalable Data Sync): every member gets the messages in causal order, a message no other member has acknowledged is sent again, and a member that missed one fetches it from a store node. Use this procedure to try group creation, invite-by-address, asynchronous membership changes, and messages that reach every member with their sender named.
 
-Each launch of the app starts a new identity with a new address. Conversations from an earlier launch stay readable under **Previous sessions** but can't be sent to, and a group comes back only once a member invites your new address. A group's name and description are fixed when it is created, and in this release membership only grows: members can't be removed and can't leave.
+The app creates an account on its first launch and keeps it, so your address and name stay the same across launches. Conversations from an earlier launch stay readable under **Previous sessions** but can't be sent to, and a group comes back only once a member adds your address again. A group's name and description are fixed when it is created, and in this release membership only grows: members can't be removed and can't leave.
 
 :::info[Prerequisites]
 
 - A supported OS:
    - Linux
    - macOS
-- Network access, so that the three instances can reach the `logos.test` network and the key-package registry.
+- Network access, so that the three instances can reach the `logos.test` network and the contact registry.
 - [RLN membership registered on Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md).
 
 :::
@@ -37,8 +37,9 @@ Each launch of the app starts a new identity with a new address. Conversations f
 ## What to expect
 
 - You can send a message to a group conversation and see it arrive in every member's window with the sender's name and avatar.
-- You can create a named group and invite members by pasting their addresses.
-- You can watch an invited member move from **Waiting to join** to a full member as the group commits the change.
+- You can create a named group and invite several members at once by pasting their addresses.
+- You can watch invited members move from **Waiting to join** to full members about two minutes after the invite.
+- You can see when another member has received a message you sent.
 
 ## Step 1: Run three instances of the Logos Chat app
 
@@ -65,45 +66,45 @@ One Basecamp instance is one chat identity, so use this option when the three pa
 1. Fill in **Group name**, for example `Book Club`, and optionally **Description (optional)**, for example `Weekly sci-fi picks`. Neither can be changed after creation.
 1. Click **Create**.
 
-   **Expected result:** the group opens as the current conversation, with Alice as its only member. A right-hand column appears with the **Members** roster and **Add member** at its foot.
+   **Expected result:** the group opens as the current conversation, with Alice as its only member. A right-hand column appears with the **Members** roster and **Add members** at its foot.
 
-   ![Logos Chat showing the new Book Club group with Alice as its only member and Add member at the foot of the Members roster](../assets/send-group-messages-logos-chat/group-created.png)
+   ![Logos Chat showing the new Book Club group with Alice as its only member, with the button to add members at the foot of the Members roster](../assets/send-group-messages-logos-chat/group-created.png)
 
-## Step 4: Invite Bob
+## Step 4: Invite Bob and Carol
 
-Membership changes are asynchronous. The group's steward batches an add into an MLS commit after a commit-inactivity window of about 60 seconds, and the welcome goes out only after the commit lands, so a new member joins minutes after the invite. Wait for Bob to join before inviting Carol, so that the second add starts from a settled group.
+Membership changes are asynchronous. An add is applied about two minutes after it is made, and the invited members join only then. Until it is applied, another add from the same account fails, so invite Bob and Carol together.
 
 **In Alice's window:**
 
-1. In the **Members** card, click **Add member**.
-1. Paste Bob's address, then click **Add**.
-1. An explainer appears: "Adding a member isn't instant. Membership updates apply on a timer, so a new member can take up to a minute to appear." Click **Add member** to confirm.
-
-   ![The Adding a member explainer with the Don't show this again option and the Add member button](../assets/send-group-messages-logos-chat/add-member-explainer.png)
+1. In the **Members** card, click **Add members**.
+1. An explainer appears: "Adding members isn't instant. Membership updates apply on a timer, so new members take about two minutes to appear. Until then, adding more fails, so list everyone you want to invite before adding them." Click **Continue**.
 
    - Select **Don't show this again** to skip the explainer next time.
 
-   **Expected result:** Bob appears on Alice's roster as a dimmed row reading **Waiting to join**. Some minutes later, the group appears in Bob's conversation list with the name Alice gave it, and his row on the roster stops being dimmed.
+1. In the **Add members** dialogue, paste Bob's address and press `Enter` to move it onto the list.
+1. Paste Carol's address and press `Enter` again.
 
-## Step 5: Invite Carol
+   - Click the close button next to an address to take it off the list.
 
-1. In Alice's window, repeat [Step 4](#step-4-invite-bob) with Carol's address.
+1. Click **Add 2 members**.
 
-   - Any member can add another; the invite routes from whoever proposed it.
+   **Expected result:** Bob and Carol appear on Alice's roster as dimmed rows reading **Waiting to join**. About two minutes later, the group appears in Bob's and Carol's conversation lists with the name Alice gave it, and their rows on the roster stop being dimmed.
 
-   ![Alice's Members roster with Bob joined and Carol as a dimmed row reading Waiting to join](../assets/send-group-messages-logos-chat/member-waiting-to-join.png)
+   - Any member can add others, not only the group's creator.
 
-1. Wait until the group appears in Carol's conversation list.
+1. Wait until the group appears in Bob's and Carol's conversation lists.
 
    **Expected result:** all three rosters converge on three members, none of them dimmed or reading **Waiting to join**. The conversation's **Details** panel, opened with the toggle in the thread header, shows **3 joined**.
 
    ![The Details panel of the Book Club group showing 3 joined above a roster of three members](../assets/send-group-messages-logos-chat/group-details-three-joined.png)
 
-## Step 6: Send a message to the group
+## Step 5: Send a message to the group
 
 1. In Alice's window, select the group, type a message in the composer, and press `Enter` or click the send arrow.
 
-   **Expected result:** the message appears right-aligned in Alice's thread. Within a few seconds to about two minutes, it appears in Bob's and Carol's threads as an incoming, left-aligned message with Alice's avatar and name above it. Sender attribution is what distinguishes a group thread from a direct message.
+   **Expected result:** the message appears right-aligned in Alice's thread with one tick, meaning it was sent. Within a few seconds to about two minutes, it appears in Bob's and Carol's threads as an incoming, left-aligned message with Alice's avatar and name above it. Sender attribution is what distinguishes a group thread from a direct message.
+
+   - A second tick appears on Alice's message once another member has received it. It means at least one other member has the message, not every member.
 1. In Bob's window, reply to the group.
 
    **Expected result:** Bob's reply reaches both Alice and Carol.
@@ -114,15 +115,21 @@ Membership changes are asynchronous. The group's steward batches an add into an 
 
 ### An invited member stays on the roster as "Waiting to join" for minutes
 
-This is by design, not a hang. The add is a consensus proposal that the group's steward batches into an MLS commit after a commit-inactivity window of about 60 seconds, and the welcome only goes out after the commit lands. Wait, and invite one member at a time, letting each join land before the next invite.
+This is by design, not a hang. Every member applies an add about two minutes after it is made, and the invite only goes out then. Wait a little over two minutes.
 
-### A send fails right after a membership change
+If the member disappears from the roster instead of joining, another member's change was applied in place of yours. Add them again.
 
-de-MLS rejects sends during the brief window while the group finalises the epoch change. The failure shows on the status bar at the foot of the window. Retry after a few seconds.
+### Adding a member fails right after another add
+
+An earlier add from your account is still waiting to be applied. Wait about two minutes, until the members it added stop reading **Waiting to join**, then add again. To invite several people at once, list all of them in the **Add members** dialogue before clicking **Add**.
+
+### A message keeps a single tick
+
+The second tick needs another member to acknowledge the message. A member acknowledges it in their next message, or in a sync they send after the group has been quiet for about 30 seconds. In a group of two, a message followed by many more before the other member writes can keep one tick even though it arrived.
 
 ### The account card never reaches Online, or the conversations pane shows "Waiting for connection…"
 
-The instance has no route to the `logos.test` fleet or to the key-package registry, for example because it is offline, sandboxed, or has its peer-to-peer ports blocked. Run it with real network access. The session logs, under **Logs** or **Full logs** in the app, say which module failed and where its log file is.
+The instance has no route to the `logos.test` fleet or to the contact registry, for example because it is offline, sandboxed, or has its peer-to-peer ports blocked. Run it with real network access. The developer tools, opened with the icon on the account card or with `F12`, list the run's failures under **Errors** and its log files under **Logs**.
 
 ### Two instances on one host interfere with each other
 

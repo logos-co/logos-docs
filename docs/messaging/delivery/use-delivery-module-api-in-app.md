@@ -17,12 +17,12 @@ sidebar_position: 1
 #### Get started integrating Logos messaging into a C++ module.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4**.
 :::
 
 This procedure covers building a Logos [module](../../get-started/glossary.md#module) that calls the [Logos Delivery](../../get-started/glossary.md#logos-delivery) API to subscribe to content topics, send messages, react to delivery events, and exchange messages over a reliable channel. It gives application developers a working pattern for integrating Logos messaging into their C++ modules.
 
-The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.3.3`](https://github.com/logos-co/logos-delivery-module/tree/1d995bda3128e13f21ed17e0f925f4c04d2bd117)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.3.0) (tag `v0.3.0`). Note that the demo pins `delivery_module` v0.3.0 and older RLN modules than this page does, so use it to explore the API rather than to verify sending on `logos.test`.
+The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.0`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.0)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.1) (tag `v0.4.0-rc.1`). The demo follows the message events this page describes, but it pins `delivery_module` v0.4.0-rc.1 and the RLN modules of Testnet v0.3, so use it to explore the API rather than to verify sending on `logos.test`.
 
 :::info[Prerequisites]
 
@@ -37,7 +37,7 @@ The two repositories used in this tutorial are [`logos-delivery-module`](https:/
     mkdir -p ~/.config/nix
     echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
     ```
-- To send on the `logos.test` network: an [RLN membership](../../lez/rln/register-rln-membership-from-basecamp.md). Receiving doesn't require an RLN membership.
+- To send on the `logos.test` network: an [RLN membership](../../lez/rln/register-rln-membership-from-basecamp.md) on the registry the preset names. Receiving doesn't require an RLN membership.
 :::
 
 ## What to expect
@@ -86,16 +86,16 @@ Add `delivery_module` to both `metadata.json` and `flake.nix`, pinning to the re
 The flake input name (`delivery_module`) must exactly match the dependency name in `metadata.json`. `logos-module-builder` uses this name to generate the typed wrapper at build time.
 :::
 
-1. In `metadata.json`, add `delivery_module` and `liblogos_rln_module` to the dependencies array:
+1. In `metadata.json`, add `delivery_module` and `rln_module` to the dependencies array:
 
    ```json
    {
-     "dependencies": ["delivery_module", "liblogos_rln_module"],
+     "dependencies": ["delivery_module", "rln_module"],
      ...
    }
    ```
 
-   - `logos.test` rate-limits sends with RLN, and `delivery_module` only lists the RLN module as optional, so the host doesn't load it on its own. Declaring it makes the host load it before your module calls `createNode`. A module that only joins `logos.dev`, which runs without RLN, can leave it out.
+   - `logos.test` rate-limits sends with RLN, and `delivery_module` only lists `rln_module` as optional. Declaring it puts the RLN module in your build, so the host loads it before your module calls `createNode`. A module that only joins `logos.dev`, which runs without RLN, can leave it out.
 
 1. In `flake.nix`, add a matching pinned input:
 
@@ -103,23 +103,18 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
    inputs = {
      logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.1";
      delivery_module = {
-       url = "github:logos-co/logos-delivery-module/v0.3.3";
+       url = "github:logos-co/logos-delivery-module/v0.4.0";
        # Your module and delivery_module must be built by the same
        # logos-module-builder: the event emitter and the consumer have to agree
        # on the binary event wire format.
        inputs.logos-module-builder.follows = "logos-module-builder";
-       inputs.liblogos_rln_module.follows = "liblogos_rln_module";
      };
-     # The RLN module and its LEZ registry provider, at the revision
-     # delivery_module v0.3.3 pins.
-     liblogos_rln_module = {
-       url = "git+https://github.com/logos-co/logos-rln-modules?ref=main&rev=a814e7feda974a16eaa5dd50667b8fd843177f0e&dir=logos-rln-module";
-       inputs.liblogos_lez_rln_module.url = "git+https://github.com/logos-co/logos-rln-modules?ref=main&rev=a814e7feda974a16eaa5dd50667b8fd843177f0e&dir=logos-lez-rln-module";
-     };
+     # The RLN module, at the revision delivery_module v0.4.0 pins.
+     rln_module.follows = "delivery_module/rln_module";
    };
    ```
 
-   - The `liblogos_rln_module` input name must match the dependency name in `metadata.json`, like `delivery_module`. Making `delivery_module` follow it keeps one copy of the RLN module in the build.
+   - The `rln_module` input name must match the dependency name in `metadata.json`, like `delivery_module`. Following the input of `delivery_module` keeps one copy of the RLN module in the build, at the revision `delivery_module` was tested with.
 
    :::warning
    Use `logos-module-builder` 0.2.5 or newer. On older builders, binary event payloads (`messageReceived`, `channelMessageReceived`) arrive empty.
@@ -166,10 +161,12 @@ Add `onContextReady()` to the backend the template scaffolded, and arm the deliv
                // source is "live", or "history" when Store catch-up recovered it.
            });
 
-       delivery.onMessageSent([](QString requestId, QString messageHash, qint64 timestamp) {});
-       delivery.onMessagePropagated([](QString requestId, QString messageHash, qint64 timestamp) {});
+       // messageHash is the value send() returned for the message.
+       delivery.onMessagePropagated([](QString messageHash, qint64 timestamp) {});
+       delivery.onMessageSent([](QString messageHash, qint64 timestamp) {});
+       // kind is "NotPropagated" or "NotStored".
        delivery.onMessageError(
-           [](QString requestId, QString messageHash, QString error, qint64 timestamp) {});
+           [](QString messageHash, QString kind, QString error, qint64 timestamp) {});
    ```
 
 1. Arm the Reliable Channels subscriptions too, if your module uses channels (Step 6):
@@ -223,8 +220,10 @@ The node is a singleton per Logos Core instance: call `createNode` exactly once 
 
    The node is not connected the moment `start()` returns. Wait for `connectionStateChanged` before sending on either API.
 
-   - On `logos.test`, `createNode` also brings up RLN in the background and returns without waiting. Sends need RLN to reach `Ready`: check `delivery.rlnState()`, or arm the event alongside the other subscriptions in [Step 3](#step-3-subscribe-to-events-in-your-backend) with `delivery.onRlnStateChanged([](QString state, QString message, qint64 timestamp) {});`. The state moves from `Disabled` through `Initializing` to `Ready` or `Failed`.
-   - `Ready` means the RLN backend started and its bridge answers, not that it has finished loading the recent membership roots. A send fired immediately after `Ready` can still fail, so retry an early `messageError` after a short delay rather than reading it as a bad membership.
+   - On `logos.test`, `createNode` also brings up RLN in the background and returns without waiting. Follow it with `delivery.rlnState()`, or arm the event alongside the other subscriptions in [Step 3](#step-3-subscribe-to-events-in-your-backend) with `delivery.onRlnStateChanged([](QString state, QString message, qint64 timestamp) {});`. The state moves from `Disabled` through `Initializing` to `Ready` or `Failed`.
+   - The `logos.test` preset also routes sends through the [mix](../../get-started/glossary.md#mix) network when it can, and Mix proves with RLN too. Wait for `Ready` before the first `start()` there, or the start can fail.
+   - `Ready` means the RLN backend started and its bridge answers. It doesn't mean the node holds a membership. The RLN module obtains one for each registry the preset names: it first asks a membership allocation service of the network, and otherwise registers from the node's own payer account. `logos.test` names two registries, one for relay and one for Mix, and `rlnState()` reports them as `registryId` and `mixRegistryId`.
+   - `Ready` also doesn't mean the RLN module has finished loading the recent membership roots. A send fired immediately after `Ready` can still fail, so try again after a short delay rather than reading the failure as a bad membership.
 
 ## Step 5: Use the Messaging API
 
@@ -245,7 +244,7 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
 
    Calling `subscribe()` on a topic the node already subscribes to succeeds and changes nothing, so you can repeat the call—after a module reload, for example—without tracking subscriptions yourself.
 
-1. Send a message. On success, `getString()` returns the request ID. `messagePropagated` fires when the message reaches the network but is not yet validated, and `messageSent` fires when the network confirms it; `messageError` fires instead if the send fails. Each event carries the request ID, so you can match it to the `send()` call that produced it:
+1. Send a message. On success, `getString()` returns the message hash. `messagePropagated` fires when the message reaches the network but is not yet validated, and `messageSent` fires when the network confirms it; `messageError` fires instead if the send fails. Each event carries the message hash, so you can match it to the `send()` call that produced it:
 
    ```cpp
    // payload is a QByteArray of raw bytes, the same type messageReceived delivers.
@@ -254,10 +253,13 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
        qWarning() << "send failed:" << r.getError();
        return;
    }
-   const QString requestId = r.getString();
+   const QString messageHash = r.getString();
    ```
 
-1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message on a subscribed topic, including messages sent by you.
+   - `send()` refuses a message it can't take, with an error and no event: the node isn't started or has no reachable peer, the content topic maps to no shard, 50 sends are already in flight, the RLN epoch budget is spent, or the message is too large. The error text ends with the kind of refusal, for example `(NotConnected)` or `(RateLimited)`. Nothing is queued, so your module decides whether to send again.
+   - `send()` doesn't subscribe the node to the content topic. Call `subscribe()` for every topic you want to receive on.
+
+1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message another node publishes on a subscribed topic. A node doesn't receive its own messages.
 
 1. Stop receiving on a topic with `delivery.unsubscribe(contentTopic)`. Subscriptions are node-wide and not counted per caller: one `unsubscribe()` drops the topic however many times it was subscribed, so unsubscribing a topic another module subscribed to stops its traffic too. Calling `unsubscribe()` on a topic the node doesn't subscribe to succeeds and does nothing.
 
@@ -295,7 +297,7 @@ Reliable channels need the full stack, which is what `createNode` mounts by defa
    const bool open = r.success && r.getString() == QLatin1String("true");
    ```
 
-1. Send on the channel. `channelSend()` returns a request ID—track it through `channelMessageSent` or `channelMessageError`.
+1. Send on the channel. Unlike `send()`, `channelSend()` returns a request ID—track it through `channelMessageSent` or `channelMessageError`.
 
    ```cpp
    // payload is a QByteArray of raw bytes, same as channelMessageReceived delivers.
@@ -307,7 +309,7 @@ Reliable channels need the full stack, which is what `createNode` mounts by defa
    const QString requestId = r.getString();
    ```
 
-1. Receive channel messages through the `onChannelMessageReceived` subscription. Unlike `onMessageReceived`, it fires only for the other participants' messages—your own channel sends come back as `channelMessageSent`, not as a received message.
+1. Receive channel messages through the `onChannelMessageReceived` subscription. It fires only for the other participants' messages—your own channel sends come back as `channelMessageSent`, not as a received message.
 
 1. Close the channel when you are done with it. This stops the channel's SDS loops and unsubscribes its content topic, unless another open channel still uses that topic:
 
@@ -382,8 +384,8 @@ nix run . -- --user-dir ~/.local/share/ui_example_b
 
 1. In both instances, run `createNode` with the same preset, then `start()`, and wait until each reports a connected state through `connectionStateChanged`. On `logos.test`, each instance that sends needs an active RLN membership.
 1. In both instances, call `subscribe(contentTopic)` on the same content topic.
-1. In instance A, call `send(contentTopic, payload)`. A's `messagePropagated` and `messageSent` events fire, carrying the request id the call returned.
-1. Instance B fires `messageReceived` with the same payload bytes on that content topic.
+1. In instance A, call `send(contentTopic, payload)`. A's `messagePropagated` and `messageSent` events fire, carrying the message hash the call returned.
+1. Instance B fires `messageReceived` with the same payload bytes on that content topic. Instance A doesn't fire it for its own message.
 1. Send in the other direction and confirm instance A receives it.
 
 A `messageReceived` event on the instance that did not send confirms the whole path: node creation, network connection, subscription, and publish.
@@ -400,7 +402,7 @@ Reliability shows only between two participants of the same channel. Use the sam
 Messages arriving on both sides, each attributed to the sending participant, confirms the channel journey: channel creation on a shared content topic and acknowledgement through SDS.
 
 :::tip
-[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.3.0) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its `v0.3.0` tag pins older versions than this page does, so use it to explore the API rather than to verify sending on `logos.test`.
+[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.1) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its `v0.4.0-rc.1` tag pins older versions than this page does, so use it to explore the API rather than to verify sending on `logos.test`.
 :::
 
 ## Troubleshooting the Logos Delivery module
@@ -411,20 +413,26 @@ The JSON may be malformed, or an internal initialisation error occurred. Validat
 
 ### `send()` returns an unsuccessful `LogosResult`?
 
-The node was not started, or `contentTopic` is empty or invalid. Call `start()` first and verify it returned success. Confirm the content topic follows the [LIP](../../get-started/glossary.md#lip)-23 format.
+`send()` refused the message, and `getError()` says why. Its text ends with the kind of refusal:
+
+- `(NotConnected)`: the node isn't started or has no reachable peer. Call `start()` first, verify it returned success, and wait for `connectionStateChanged`.
+- `(RateLimited)`: the RLN budget for the current epoch is spent. Send again in the next epoch.
+
+Other refusals are a content topic that maps to no shard, 50 sends already in flight, and a message over the network's size limit. Confirm the content topic follows the [LIP](../../get-started/glossary.md#lip)-23 format. A refused message isn't queued and fires no event, so send it again once the cause is gone.
 
 ### `messageSent` never fires after a successful `send()`?
 
-The node may not be connected to peers yet, or the network layer rejected the message (for example, an RLN proof failure). Wait for `connectionStateChanged` before sending. If `messageError` fires, its `error` argument carries the reason.
+`messagePropagated` comes first, and `messageSent` follows only once the network confirms the message. If `messageError` fires instead, its `kind` says how far the message got and its `error` argument carries the reason: `NotPropagated` means no peer took the message, and `NotStored` means it propagated but no store node confirmed it.
 
 On `logos.test`, check RLN too:
 
-- `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. The usual cause is that the host didn't load `liblogos_rln_module` before `createNode`. Declare it in `metadata.json` and `flake.nix` as in [Step 2](#step-2-declare-delivery_module-as-a-dependency).
-- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (retry after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the testnet registry. [Register one](../../lez/rln/register-rln-membership-from-basecamp.md). Without a membership the node still starts, subscribes and receives.
+- `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. The usual cause is that `rln_module` isn't installed next to `delivery_module`. Declare it in `metadata.json` and `flake.nix` as in [Step 2](#step-2-declare-delivery_module-as-a-dependency). `Failed` is final for that node.
+- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives.
+- The node held a membership on Testnet v0.3: it doesn't carry over. `logos.test` names new registries in this release, so the node needs a new membership before it can send.
 
 ### `messageReceived` never fires?
 
-`subscribe()` was not called before messages were sent, or the payload was sent on a different content topic. Call `subscribe(topic)` before any messages are sent on that topic. Live relay doesn't replay messages published before you subscribed, which matters most for topics your module subscribes to at runtime (see [Step 5](#step-5-use-the-messaging-api)).
+`subscribe()` was not called before messages were sent, or the payload was sent on a different content topic. It also never fires on the node that sent the message, and `send()` doesn't subscribe the node to the topic. Call `subscribe(topic)` before any messages are sent on that topic. Live relay doesn't replay messages published before you subscribed, which matters most for topics your module subscribes to at runtime (see [Step 5](#step-5-use-the-messaging-api)).
 
 If it stopped firing after working, another module may have unsubscribed the topic: a single `unsubscribe()` removes it for every module on the node. Calling `subscribe()` again is safe and restores it.
 

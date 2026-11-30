@@ -1,5 +1,5 @@
 ---
-title: Run a Logos node with blockchain, storage, and delivery
+title: Run a Logos node with Blockchain, Storage, and Delivery
 doc_type: procedure
 user_type: node_operator
 product: core
@@ -12,7 +12,7 @@ slug: /run-a-node
 sidebar_position: 1
 ---
 
-# Run a Logos node with blockchain, storage, and delivery
+# Run a Logos node with Blockchain, Storage, and Delivery
 
 #### Get started running a full Logos node with all three core modules on testnet v0.4.
 
@@ -21,7 +21,7 @@ This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::note
-This document describes how to run Blockchain, Storage, and Delivery nodes together via the CLI. To run these nodes separately (for example, just a Blockchain node or just a Storage node), see their respective tutorial pages:
+This document describes how to run a Logos node with the Blockchain, Storage, and Delivery modules via the CLI. To run a node with just one of these modules (for example, just a Blockchain node or just a Storage node), see their respective tutorial pages:
 
 - [Run a Blockchain node from the CLI](../../blockchain/get-started/run-blockchain-node-from-cli.md)
 - [Run a Delivery node from the CLI](../../messaging/delivery/run-delivery-node-from-cli.md)

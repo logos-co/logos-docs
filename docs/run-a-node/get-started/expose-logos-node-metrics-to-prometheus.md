@@ -14,7 +14,7 @@ sidebar_position: 2
 
 # Expose Logos node metrics to Prometheus
 
-#### Serve the blockchain, storage, and delivery metrics of a running Logos node on one OpenMetrics endpoint and scrape it with Prometheus.
+#### Serve the Blockchain, Storage, and Delivery metrics of a running Logos node on one OpenMetrics endpoint and scrape it with Prometheus.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.3**.
@@ -22,18 +22,18 @@ This document is accurate for **Testnet v0.3**.
 
 This procedure covers adding the `openmetrics` [module](../../get-started/glossary.md#module) to a [Logos node](../../get-started/glossary.md#logos-node) and pointing [Prometheus](https://prometheus.io/) at it. `openmetrics` runs a small HTTP server inside the node. On every scrape, it asks each module you list for its metrics and returns them as one [OpenMetrics](https://prometheus.io/docs/specs/om/open_metrics_spec/) document, with a `module` label on every series. It is intended for node operators who want dashboards and alerts for a node they already run.
 
-The steps continue from [Run a Logos node with blockchain, storage, and delivery](./run-logos-node-blockchain-storage-delivery.md) and use the same `logos` user, paths, and `logosctl` session.
+The steps continue from [Run a Logos node with Blockchain, Storage, and Delivery](./run-logos-node-blockchain-storage-delivery.md) and use the same `logos` user, paths, and `logosctl` session.
 
 :::info[Prerequisites]
 
-- A Logos node set up with [Run a Logos node with blockchain, storage, and delivery](./run-logos-node-blockchain-storage-delivery.md), with the daemon running and the blockchain, storage, and delivery modules started.
+- A Logos node set up with [Run a Logos node with Blockchain, Storage, and Delivery](./run-logos-node-blockchain-storage-delivery.md), with the daemon running and the Blockchain, Storage, and Delivery modules started.
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
 - A [Prometheus](https://prometheus.io/docs/prometheus/latest/installation/) server that can reach the node over TCP, on the same host or on your private network.
 :::
 
 ## What to expect
 
-- You can scrape blockchain, storage, and delivery metrics from a single `/metrics` endpoint on the node.
+- You can scrape Blockchain, Storage, and Delivery metrics from a single `/metrics` endpoint on the node.
 - You can see the node as a healthy target in Prometheus and query its series by `module` label.
 - You can keep the endpoint private and bring it back automatically after the node restarts.
 
@@ -228,7 +228,7 @@ The metrics server listens on all network interfaces, not only on `127.0.0.1`. T
 
 The endpoint does not persist across restarts: when the node daemon restarts, the `openmetrics` module is unloaded and the server stops.
 
-1. If you run the node with the [systemd service](./run-logos-node-blockchain-storage-delivery.md#optional-run-the-node-unattended-with-systemd), add these commands to the module bootstrap script, after the blockchain, storage, and delivery modules start:
+1. If you run the node with the [systemd service](./run-logos-node-blockchain-storage-delivery.md#optional-run-the-node-unattended-with-systemd), add these commands to the module bootstrap script, after the Blockchain, Storage, and Delivery modules start:
 
    ```sh
    logosctl module load openmetrics

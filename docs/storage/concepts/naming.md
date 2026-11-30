@@ -44,7 +44,7 @@ A name record expires 8 hours after the node signs it. While the node runs, it s
 
 - If the node that published a name stays offline for more than 8 hours, the name key doesn't resolve anymore. When the node starts again, it publishes the name again.
 - Any node can _refresh_ any name, not only the node that published it. The node reads the name record in the DHT and advertises it again, unchanged. This keeps the name easy to find when the DHT nodes that store it go offline. A refresh doesn't change the expiration of the name record.
-- When you unpublish a name, the node deletes its name record and stops advertising it. Other nodes can still resolve the name key until the name record expires.
+- When you stop publishing a name, the node deletes its name record and stops advertising it. Other nodes can still resolve the name key until the name record expires.
 
 A name points to a dataset, but it doesn't keep the dataset online. Nodes must still share the dataset so that others can download it.
 

@@ -537,7 +537,7 @@ In `logosctl` 0.3.2, the package downloader starts Storage automatically using i
    - On a freshly started node, the first calls can return `"error":"Failed to start download."` while the mix relays connect. Wait about 10 seconds and run `downloadToUrl` again.
    :::
 
-1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. Names are just CIDs, but they carry an indirection that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
+1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. A name is just a CID, but it carries an indirection that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
 
 ## Step 7: Configure and start the delivery module
 

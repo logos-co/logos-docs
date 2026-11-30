@@ -231,9 +231,9 @@ In the **Manifests** tab, the globe icon of a named file turns orange, and the l
 
 ### Stop publishing a name
 
-In the **Names** tab, click the **Unpublish** icon of the name. Your node stops advertising the name. Other nodes can still find it for up to 8 hours.
+In the **Names** tab, click the `Unpublish` icon of the name. Your node stops advertising the name. Other nodes can still find it for up to 8 hours.
 
-When you delete a file that has a name, the app unpublishes the name too.
+When you delete a file that has a name, the app stops publishing the name too.
 
 :::warning
 Your node must run for the name to stay online. If your node is offline for more than 8 hours, the name key doesn't resolve until your node starts again.

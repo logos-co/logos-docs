@@ -18,7 +18,7 @@ sidebar_position: 2
 #### Get started running a Logos Storage node and uploading your first file to the Logos network.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4**.
 :::
 
 This procedure covers how to build and run the [Logos Storage Module](https://github.com/logos-co/logos-storage-module/), connect it to the testnet bootstrap nodes, publish a file, and verify that the file can be downloaded. It is intended for node operators on testnet v0.3 who want to contribute storage capacity to the Logos network.
@@ -61,11 +61,11 @@ In this tutorial, you will:
     logosctl module ls
     ```
 
-    - If it isn't listed, install it from the [catalogue](../../get-started/glossary.md#catalogue), pinned to version 3.0.0, and load it:
+    - If it isn't listed, install it from the [catalogue](../../get-started/glossary.md#catalogue), pinned to version 3.1.0, and load it:
 
     ```sh
     logosctl catalog refresh
-    logosctl package install storage_module --version 3.0.0 --yes
+    logosctl package install storage_module --version 3.1.0 --yes
     logosctl module load storage_module
     ```
 
@@ -167,6 +167,43 @@ We will now publish a file to the Logos Storage network. We create a simple file
     logosctl call storage_module manifests \
        | jq -er '.result.value[0].cid' > cid.txt
     ```
+
+## Publish a name for your file
+
+We will now associate our file to a name. A _name_ is a stable identifier that points to a file CID that may change over time. It is signed by your node's private key.
+
+1.  First, find out the CID for the file we just published:
+
+    ```sh
+    CID=$(logosctl call storage_module manifests | \
+        jq '.result.value[] | select(.filename=="hello.txt").cid' --raw-output)
+    ```
+
+    this will store it in a local variable named `CID`.
+
+1.  Publishing is an asynchronous operation, so you will need two terminals. On
+    one terminal, start an event listener:
+    
+    ```sh
+    logosctl watch storage_module --event storageNamePublishDone
+    Watching events from 'storage_module'... (Ctrl+C to stop)
+    ```
+
+    On the other, publish the name:
+
+    ```sh
+    logosctl storage_module namePublish 'hello.txt' "$CID"
+    ```
+
+    This should print, in the terminal watching the event, a string like:
+    ```sh
+    arg0: {"cid":"zDvZRwzmAyxWiwk2UScRmFcRGtsK6dFe9mL8xfGzPkEW1acu8bTP","label":"hello.txt","nameKey":"zE2PfUh7J5NijmiFHhrVxFSmPQJuEwD3obwc2zwo5jgnL1sc833S","success":true}
+    ```
+
+    The string after "nameKey" is your file's stable name. It can be updated by
+    invoking `publishName` again with different CIDs, and it can be resolved with
+    `resolveName` (see [API reference]()).
+
 
 ## Download Farewell to Westphalia
 

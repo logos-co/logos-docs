@@ -17,7 +17,7 @@ sidebar_position: 2
 #### Create a three-member end-to-end encrypted group conversation in the Logos Chat app, invite members by address, and send a message that reaches all of them.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure shows how to use the [Logos Chat](../../get-started/glossary.md#logos-chat) app to form an end-to-end encrypted group conversation between three running instances, here called **Alice**, **Bob**, and **Carol**. Group conversations are encrypted by the [`logos-chat-module`](https://github.com/logos-co/logos-chat-module), and [Logos Delivery](../../get-started/glossary.md#logos-delivery) carries the encrypted messages between instances. Group messages and membership changes travel through [SDS](https://lip.logos.co/anoncomms/raw/sds.html) (Scalable Data Sync): every member gets the messages in causal order, a message no other member has acknowledged is sent again, and a member that missed one fetches it from a store node. Use this procedure to try group creation, invite-by-address, asynchronous membership changes, and messages that reach every member with their sender named.

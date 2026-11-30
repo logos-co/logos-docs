@@ -194,6 +194,7 @@ Download and install the three module packages from the configured module [catal
    --yes
    logosctl package install storage_module \
    --version 3.1.0 \
+   --root-hash 8ca6486092dcea324f5768d362ef540a8b17fa3449bf02a25db360125966baab \
    --yes
    logosctl package install delivery_module \
    --version 0.4.0 \

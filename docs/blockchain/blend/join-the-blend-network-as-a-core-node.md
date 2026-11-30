@@ -14,30 +14,30 @@ sidebar_position: 1
 
 # Join the Blend Network as a core node
 
-#### Connect your blockchain node to Blend to contribute to proposer privacy.
+#### Connect your node to Blend to contribute to proposer privacy.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.3.0**.
 :::
 
-Joining the [Blend Network](../../get-started/glossary.md#blend-network) lets your blockchain node contribute to the privacy of [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) proposers and receive rewards for participating. This procedure applies to operators of a running Logos Blockchain node who want to register that node as a Blend [core node](../../get-started/glossary.md#core-node). Before you start, make sure your node's address is publicly reachable so other peers can connect to it.
+Joining the [Blend Network](../../get-started/glossary.md#blend-network) lets your Logos node contribute to the privacy of [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) proposers and receive rewards for participating. This procedure applies to operators of a node running the Blockchain module who want to register that node as a Blend [core node](../../get-started/glossary.md#core-node). Before you start, make sure your node's address is publicly reachable so other peers can connect to it.
 
 :::note
-Joining the Blend Network as a core node via a [Basecamp](../get-started/run-blockchain-node-from-basecamp.md) is not currently supported.
+Joining the Blend Network as a core node via a [Basecamp](../get-started/run-blockchain-app-from-basecamp.md) is not currently supported.
 
-Instead, follow the CLI instructions below, but navigate to your Basecamp Logos Blockchain node's **Generate-Config** screen to find the **Blend port** field. Use this value in place of `<YOUR_BLEND_PORT>`.
+Instead, follow the CLI instructions below, but navigate to your Basecamp node's **Generate-Config** screen to find the **Blend port** field. Use this value in place of `<YOUR_BLEND_PORT>`.
 :::
 
 :::info[Prerequisites]
 
-- [A running blockchain node](../get-started/run-blockchain-node-from-cli.md).
+- [A Logos node running the Blockchain module](../get-started/run-node-with-blockchain-module-from-cli.md).
 - A publicly reachable IP and port (or DNS) combination for the node.
 - Stable connection (10 Mbps+ recommended) to handle multiple concurrent connections. A stable, low-latency connection is beneficial for effective message blending and random delays.
 :::
 
 ## What to expect
 
-- Your blockchain node is registered as a Blend core node.
+- Your node is registered as a Blend core node.
 - Your node contributes to [proposer privacy](../../get-started/glossary.md#proposer-privacy) and becomes eligible for rewards.
 - Your declaration is confirmed on-chain and becomes active after two [epochs](../../get-started/glossary.md#epoch).
 

@@ -11,13 +11,13 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'link',
-          label: 'Run a Blockchain node from Basecamp',
-          href: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+          label: 'Run the Blockchain app from Basecamp',
+          href: '/blockchain/get-started/run-blockchain-app-from-basecamp',
         },
         {
           type: 'link',
-          label: 'Run a Blockchain node from the CLI',
-          href: '/blockchain/get-started/run-blockchain-node-from-cli',
+          label: 'Run a node with the Blockchain module from the CLI',
+          href: '/blockchain/get-started/run-node-with-blockchain-module-from-cli',
         },
       ],
     },
@@ -27,8 +27,8 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'link',
-          label: 'Run a Delivery node from the CLI',
-          href: '/messaging/delivery/run-delivery-node-from-cli',
+          label: 'Run a node with the Delivery module from the CLI',
+          href: '/messaging/delivery/run-node-with-delivery-module-from-cli',
         },
       ],
     },
@@ -38,8 +38,8 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'link',
-          label: 'Run a Storage node from the CLI',
-          href: '/storage/get-started/run-storage-node-from-cli',
+          label: 'Run a node with the Storage module from the CLI',
+          href: '/storage/get-started/run-node-with-storage-module-from-cli',
         },
       ],
     },

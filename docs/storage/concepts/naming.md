@@ -50,5 +50,5 @@ A name points to a dataset, but it doesn't keep the dataset online. Nodes must s
 
 ## Use names
 
-- From the Storage app: see [Run a Storage Node from Basecamp](../get-started/run-storage-node-from-basecamp.md#step-9-share-a-file-under-a-name).
+- From the Storage app: see [Run the Storage app from Basecamp](../get-started/run-storage-app-from-basecamp.md#step-9-share-a-file-under-a-name).
 - From code: see `namePublish`, `nameUnpublish`, `nameRefresh`, `nameResolve`, `nameResolveKey` and `isNameKey` in the [Storage module API reference](../reference/storage-module-api-reference.md).

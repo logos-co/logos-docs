@@ -1,5 +1,5 @@
 ---
-title: Run a Delivery node from the CLI
+title: Run a node with the Delivery module from the CLI
 doc_type: procedure
 user_type: node_operator
 product: messaging
@@ -8,19 +8,19 @@ steps_layout: sectioned
 authors: NagyZoltanPeter, kashepavadan
 owner: logos
 doc_version: 1
-slug: run-delivery-node-from-cli
+slug: run-node-with-delivery-module-from-cli
 sidebar_position: 2
 ---
 
-# Run a Delivery node from the CLI
+# Run a node with the Delivery module from the CLI
 
-#### Use the Delivery module to run a Logos Delivery node on the CLI
+#### Start a Logos node running the Delivery module on the CLI.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.3**.
 :::
 
-This procedure covers how to install and start a `logos-delivery-module` node connected to the Logos testnet (v0.3). It is intended for node operators who want to run their own Delivery node and join the network.
+This procedure covers how to install and start a Logos node running the `logos-delivery-module` connected to the Logos testnet (v0.3). It is intended for node operators who want to run their own node with the Delivery module and have it join the network.
 
 :::info[Prerequisites]
 
@@ -156,7 +156,7 @@ Query the node's discv5 ENR to confirm it booted with a network identity and joi
    ```
 
    - The `"value"` field is your node's live ENR and will differ from the example above.
-   - `"success": true` and `"status": "ok"` confirm the delivery node is running.
+   - `"success": true` and `"status": "ok"` confirm the node is running.
 
 1. Stop the node when finished:
 
@@ -164,7 +164,7 @@ Query the node's discv5 ENR to confirm it booted with a network identity and joi
    logosctl daemon stop
    ```
 
-## Troubleshooting delivery node setup
+## Troubleshooting node setup
 
 ### Why does `logosctl call` return an error after `module load`?
 

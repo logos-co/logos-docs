@@ -73,7 +73,7 @@ This procedure runs a standalone sequencer on your machine, sends a native trans
 
 ## Step 1: Start a local sequencer
 
-The standalone sequencer runs a local LEZ with no Logos Blockchain node and no Docker. Its debug genesis funds two test accounts, so you need no tokens.
+The standalone sequencer runs a local LEZ with no Logos node and no Docker. Its debug genesis funds two test accounts, so you need no tokens.
 
 1. Clone the LEZ repository and check out the `v0.3.0` release:
 

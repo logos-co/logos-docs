@@ -1,5 +1,5 @@
 ---
-title: Run a Blockchain node from the CLI
+title: Run a node with the Blockchain module from the CLI
 doc_type: procedure
 user_type: node_operator
 product: blockchain
@@ -8,13 +8,13 @@ steps_layout: sectioned
 authors: kashepavadan, davidrusu
 owner: logos
 doc_version: 3
-slug: run-blockchain-node-from-cli
+slug: run-node-with-blockchain-module-from-cli
 sidebar_position: 2
 ---
 
-# Run a Blockchain node from the CLI
+# Run a node with the Blockchain module from the CLI
 
-#### Start a node on the public testnet and verify runtime and consensus signals.
+#### Start a Logos node with the Blockchain module on the public testnet and verify runtime and consensus signals.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.3**.
@@ -163,7 +163,7 @@ Make sure to use the current bootstrap peer addresses in the [Logos Blockchain N
     - The second argument is intentionally an empty string; the blockchain module no longer requires a downloaded `deployment.yaml` file.
 
     :::info
-    The Logos Blockchain node does not currently support dynamic wallet key management. To add new keys you must manually edit `keystore.yaml` and restart the node. If the node is restarted while [bootstrapping](../../get-started/glossary.md#bootstrapping), it does not save sync progress and restarts from the beginning.
+    The Logos Blockchain module does not currently support dynamic wallet key management. To add new keys you must manually edit `keystore.yaml` and restart the node. If the node is restarted while [bootstrapping](../../get-started/glossary.md#bootstrapping), it does not save sync progress and restarts from the beginning.
     :::
 
 ## Step 3: Verify that your node is running and connected to peers
@@ -334,7 +334,7 @@ A voucher becomes claimable only once it is provable against the current tip, so
 Distinguish the two failure shapes. A reply with `"status": "ok"` and `result.success: false` means the node answered and had nothing to claim. A reply with `"status": "error"` and no `result` object means the call never reached the chain-leader service: either it timed out (`call to 'blockchain_module.leader_claim' timed out after 20000ms`) or the service is not running yet (`Failed to establish connection to chain-leader-service`). Both of the latter mean the node is not `Online` yet; re-check [Step 3](#step-3-verify-that-your-node-is-running-and-connected-to-peers) rather than retrying the claim.
 :::
 
-## Troubleshooting the Logos Blockchain node
+## Troubleshooting the Logos Blockchain module
 
 ### `logosctl call` fails with `RPC call failed`?
 

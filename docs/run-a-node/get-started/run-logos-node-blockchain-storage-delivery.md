@@ -189,8 +189,8 @@ Download and install the three module packages from the configured module [catal
 
    ```sh
    logosctl package install blockchain_module \
-   --version 0.3.4 \
-   --root-hash 911a849083727457c25df4c29b2f2efd7c5b2906cd8f45eaa7f0cd89178aa08e \
+   --version 0.4.0 \
+   --root-hash 79bc35e8559ad430dfa78ae2c10520d89dafe4d9d89afb2bd191c76e2e0fe6ce \
    --yes
    logosctl package install storage_module \
    --version 3.0.2 \
@@ -215,7 +215,7 @@ Download and install the three module packages from the configured module [catal
    - The output must list:
 
    ```text
-   blockchain_module 0.3.4
+   blockchain_module 0.4.0
    delivery_module 0.3.2
    storage_module 3.0.2
    ```
@@ -268,14 +268,18 @@ runuser -u logos -- env HOME=/var/lib/logos-node bash
 
 Load the blockchain module, generate the node config, and start the module.
 
-:::warning
-The blockchain module `0.3.1` release started a new blockchain with a new genesis, and `0.3.2` and `0.3.4` continue on it.
+:::warning[Upgrade to `0.4.0` before 7 December 2026]
+The testnet moves to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running blockchain module `0.3.x` stop following the chain at that slot. Upgrade to `0.4.0` before then.
 
-If your node last ran a release earlier than `0.3.1`, start it with an empty blockchain state directory. Balances and Blend declarations from the previous blockchain do not carry over. A node upgrading from `0.3.1` or `0.3.2` keeps its state.
+The blockchain module `0.3.1` release started the current blockchain, and every release since, `0.4.0` included, continues on it. If your node last ran a release earlier than `0.3.1`, start it with an empty blockchain state directory. Balances and Blend declarations from the previous blockchain do not carry over.
 :::
 
-:::info[Upgrading from `0.3.2`]
-Keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, the `0.3.4` module rewrites a `0.3.2` `user_config.yaml` in the new format, keeps a copy of the original next to it as `user_config.yaml.0.3.2.bak`, and removes settings that only repeat the defaults. To upgrade, install the `0.3.4` package as in [Step 3](#step-3-install-modules), restart the daemon, load the module, and run the `start` command below. Do not run `generate_user_config` again.
+:::info[Upgrading from `0.3.x`]
+Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install the `0.4.0` package as in [Step 3](#step-3-install-modules), restart the daemon, load the module, and run the `start` command below. Do not run `generate_user_config` again.
+
+- On its first start, the `0.4.0` module rewrites an older `user_config.yaml` in the new format if it needs to, and keeps a copy of the original next to it, named after the version it came from, for example `user_config.yaml.0.3.4.bak`.
+- The node syncs the chain again from the start. `0.4.0` stores its database in a new folder, `state/db-v2`, and does not read the old one, `state/db`, which you can delete once the node is `Online`.
+- Your keys, balances and Blend declaration carry over, because they are in `keystore.yaml` and on the chain.
 :::
 
 1. Create the peer bootstrap file:
@@ -693,7 +697,7 @@ Use the `INFO` log level for unattended operation; use `DEBUG` only for short tr
 
 ## Appendix: Full blockchain node configuration
 
-The Logos Docs repository includes a complete, annotated [sample `user_config.yaml` file](https://github.com/logos-co/logos-docs/tree/main/resources/configs/sample_blockchain_user_config.yaml) for `blockchain_module` version `0.3.4`. It holds every setting with its default value, and the values the node otherwise reads from `keystore.yaml`, as they would be for the `user_config.yaml` and `keystore.yaml` that `generate_user_config` writes. Use it to look up the full path, meaning, and default value of a setting.
+The Logos Docs repository includes a complete, annotated [sample `user_config.yaml` file](https://github.com/logos-co/logos-docs/tree/main/resources/configs/sample_blockchain_user_config.yaml) for `blockchain_module` version `0.4.0`. It holds every setting with its default value, and the values the node otherwise reads from `keystore.yaml`, as they would be for the `user_config.yaml` and `keystore.yaml` that `generate_user_config` writes. Use it to look up the full path, meaning, and default value of a setting.
 
 :::danger
 The keys below are sample values from a throwaway keystore. Never use them for a node: anyone can read them here and spend funds held by these keys. Your own keys are in your `keystore.yaml`.
@@ -701,7 +705,7 @@ The keys below are sample values from a throwaway keystore. Never use them for a
 
 - Keep your `user_config.yaml` short. Add only the settings you change, under their full path, and let the node fill in the rest.
 - Do not copy the `node_key`, `kms`, `wallet`, key ID, or `funding_pk` values into `user_config.yaml`. The node reads them from `keystore.yaml`, which `kms.keystore` points to.
-- To print the configuration your own node runs with, run the standalone node binary from the [`0.3.4` release](https://github.com/logos-blockchain/logos-blockchain/releases/tag/0.3.4). It loads the configuration the same way the module does, and prints secret keys as `<secret>`:
+- To print the configuration your own node runs with, run the standalone node binary from the [`0.4.0` release](https://github.com/logos-blockchain/logos-blockchain/releases/tag/0.4.0). It loads the configuration the same way the module does, and prints secret keys as `<secret>`:
 
   ```sh
   logos-blockchain-node /var/lib/logos-node/user_config.yaml --show-config

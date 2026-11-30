@@ -1,5 +1,5 @@
 ---
-title: Run a node with the Blockchain module from the CLI
+title: Run a Blockchain node from the CLI
 doc_type: procedure
 user_type: node_operator
 product: blockchain
@@ -8,13 +8,13 @@ steps_layout: sectioned
 authors: kashepavadan, davidrusu
 owner: logos
 doc_version: 3
-slug: run-node-with-blockchain-module-from-cli
+slug: run-blockchain-node-from-cli
 sidebar_position: 2
 ---
 
-# Run a node with the Blockchain module from the CLI
+# Run a Blockchain node from the CLI
 
-#### Start a Logos node with the Blockchain module on the public testnet and verify runtime and consensus signals.
+#### Start a node on the public testnet and verify runtime and consensus signals.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.4.0**.

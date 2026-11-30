@@ -19,7 +19,7 @@ sidebar_position: 2
 #### Get started running a Logos Storage node and uploading your first file to the Logos network.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure covers how to build and run the [Logos Storage Module](https://github.com/logos-co/logos-storage-module/), connect it to the testnet bootstrap nodes, publish a file, and verify that the file can be downloaded. It is intended for node operators on testnet v0.3 who want to contribute storage capacity to the Logos network.
@@ -73,7 +73,7 @@ In this tutorial, you will:
     - A `module load` sent before the daemon is ready fails with an RPC or missing client config error. If that happens, check `logosctl status` again and retry.
 
     :::note
-    Individual module package versions (for example, Storage module version 3.0.0) are pinned independently and do not necessarily match the testnet version number (0.3.0).
+    Individual module package versions (for example, Storage module version 3.1.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
     :::
 
 1.  Check whether the Storage node is already running:

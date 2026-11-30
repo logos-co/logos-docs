@@ -191,33 +191,33 @@ A CID changes when the file changes. A name gives you a name key that stays the 
 
 ### Publish a name
 
-1. Upload the file you want to share, as in [Step 3](#step-3-share-a-file). This guide uses `catalog-v1.txt`.
+1. Upload the file you want to share, as in [Step 3](#step-3-share-a-file). This guide uses `catalogue-v1.txt`.
 
 1. In the file's **Actions** column, click the globe icon. The app opens the **Names** tab and the **Publish under a name** popup, with the file already picked.
 
-1. Type a label, for example `catalog`, and click **Publish**.
+1. Type a label, for example `catalogue`, and click **Publish**.
 
-   ![Publish under a name popup with the label catalog and the file picked](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-create.png)
+   ![Publish under a name popup with the label catalogue and the file picked](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-create.png)
 
 1. Wait for the **Names** tab to list the name. It shows the label, the **Name key** and the file the name points to.
 
-   ![Names tab with the name catalog and its name key](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-published.png)
+   ![Names tab with the name catalogue and its name key](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-published.png)
 
 1. In the name's **Actions** column, click the copy icon to copy the name key. Share this string with others so they can download the file.
 
 In the **Manifests** tab, the globe icon of a named file turns orange, and the label appears after the filename.
 
-![Manifests tab with the label catalog after the filename](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-in-table.png)
+![Manifests tab with the label catalogue after the filename](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-in-table.png)
 
 ### Point the name to another file
 
-1. Upload the new version of the file, as in [Step 3](#step-3-share-a-file). This guide uses `catalog-v2.txt`.
+1. Upload the new version of the file, as in [Step 3](#step-3-share-a-file). This guide uses `catalogue-v2.txt`.
 
 1. Click the globe icon of the new file, then click the name under **Or use one of your names:**. You can also click the **Change dataset** icon of the name in the **Names** tab.
 
 1. Click **Move**. The name points to the new file, and the name key stays the same.
 
-   ![Popup that moves catalog to catalog-v2.txt](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-move.png)
+   ![Popup that moves catalogue to catalogue-v2.txt](../assets/set-up-and-use-logos-storage-ui/storage-ui-name-move.png)
 
 ### Download a file from a name key
 

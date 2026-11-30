@@ -57,6 +57,10 @@ With this tutorial, you will install the [Logos Blockchain](../../get-started/gl
 
 ## Step 1: Load the Logos Blockchain module
 
+:::warning[Upgrade to `0.4.0` before 7 December 2026]
+The testnet moves to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running blockchain module `0.3.x` stop following the chain at that slot. Upgrade to `0.4.0` before then.
+:::
+
 Download the Logos Blockchain [module](../../get-started/glossary.md#module) from the [catalogue](../../get-started/glossary.md#catalogue), then load it in `logosctl`.
 
 1.  Start `logosctl` from the directory where you want the node's files to live, for example your home directory:
@@ -74,15 +78,16 @@ Download the Logos Blockchain [module](../../get-started/glossary.md#module) fro
     logosctl catalog refresh
     ```
 
-1.  Install the Logos Blockchain module [package](../../get-started/glossary.md#package) version 0.3.4:
+1.  Install the Logos Blockchain module [package](../../get-started/glossary.md#package) version 0.4.0:
 
     ```sh
     logosctl package install blockchain_module \
-    --version 0.3.4 \
+    --version 0.4.0 \
     --yes
     ```
 
-    - If you are upgrading a node from 0.3.2, keep your existing `user_config.yaml`. On its first start, 0.3.4 upgrades the file to the new format and saves the original as `user_config.yaml.0.3.2.bak`.
+    - If you are upgrading a node from 0.3.x, keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, 0.4.0 upgrades the config file to the new format if it needs to, and saves the original next to it, named after the version it came from, for example `user_config.yaml.0.3.4.bak`.
+    - A node upgraded from 0.3.x syncs the chain again from the start. 0.4.0 stores its database in a new folder, `state/db-v2`, and does not read the old one, `state/db`, which you can delete once the node is `Online`. Your keys and balances are not affected.
 
     :::note
     Individual module package versions are pinned independently and do not necessarily match the testnet version number.
@@ -104,7 +109,7 @@ The `generate_user_config` subcommand generates a user configuration that includ
 Make sure to use the current bootstrap peer addresses in the [Logos Blockchain Node release notes](https://github.com/logos-blockchain/logos-blockchain/releases/latest) for your selected release.
 :::
 
-1.  Generate your `user_config.yaml` and `keystore.yaml` files by running `generate_user_config` with the bootstrap peer addresses. The daemon writes both files to the directory you ran `logosctl daemon start` from, so run the commands in this step from that directory. The examples assume it is `$HOME`. For example, for release 0.3.4:
+1.  Generate your `user_config.yaml` and `keystore.yaml` files by running `generate_user_config` with the bootstrap peer addresses. The daemon writes both files to the directory you ran `logosctl daemon start` from, so run the commands in this step from that directory. The examples assume it is `$HOME`. For example, for release 0.4.0:
 
     ```sh
     logosctl call blockchain_module generate_user_config '{
@@ -250,7 +255,7 @@ Do not call `pow_status` or `pow_claimable_rewards` before the node is `Online`.
     logosctl call blockchain_module pow_start_mining
     ```
 
-    - Mining is off by default and does not persist across restarts. Run `pow_start_mining` again after every restart.
+    - Mining is off by default and does not persist across restarts. Run `pow_start_mining` again after every restart, or set `pow.mining.start_on_boot` to `true` in `user_config.yaml` to have the node start mining each time it goes `Online`.
     - Auto-claim starts automatically. You do not need to call `pow_start_auto_claim`.
 
 1.  Check the mining and auto-claim status:

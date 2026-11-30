@@ -1,3 +1,5 @@
+# The release whose format this file is in. A file without it is read as a 0.3.2 config and upgraded.
+version: 0.4.0
 # P2P networking (libp2p) used for blocks, transactions, and peer discovery.
 network:
   backend:
@@ -37,11 +39,11 @@ network:
         opportunistic_graft_ticks: 60
         opportunistic_graft_peers: 2
         gossip_retransimission: 3
-        max_messages_per_rpc: null   # null: no limit
-        max_ihave_length: 5000
-        max_ihave_messages: 10
+        max_publish_messages: 5000
+        max_control_messages_sent: 5000
+        max_control_message_size: 16384  # Bytes
+        max_ihave_messages_heartbeat: 10
         iwant_followup_time: 3s
-        published_message_ids_cache_time: 10s
       # Kademlia DHT, used for peer discovery. null uses the libp2p default.
       kademlia:
         query_timeout: null          # Timeout for a single query
@@ -84,6 +86,12 @@ network:
           retry_interval: 30s        # Wait before retrying a failed mapping
         gateway_monitor:
           check_interval: 5m         # How often to check for a changed gateway address
+      # Limits on incoming connections.
+      connection_limits:
+        max_pending_incoming: 128
+        max_established_incoming: 512
+        max_established_per_peer: 8
+        max_incoming_per_ip: 8
     # Peers to connect to on startup. Generated from peers.json.
     initial_peers:
     - /ip4/65.109.51.37/udp/3000/quic-v1/p2p/12D3KooWFrouXfmrR4nsLMtE7wu15DoMJ6VtoUtHinREZCvbWHar
@@ -123,6 +131,8 @@ cryptarchia:
     sync:
       block_provider:
         batch_size: 1000             # Most blocks sent per request to a peer that is syncing from this node
+    # Finalized blocks between full ledger checkpoints. A larger value writes less to disk and replays more on restart.
+    checkpoint_interval_blocks: 120
   network:
     bootstrap:
       # Initial Block Download (IBD): how the node catches up when it starts.
@@ -178,14 +188,15 @@ sdp:
 api:
   backend:
     listen_address: 127.0.0.1:8080   # Keep it on 127.0.0.1 unless you protect it
-    cors_origins: []
+    cors_origins: []                 # Browser origins allowed to call the API. Empty allows none
+    allowed_hosts: []                # Host names, besides IP addresses and localhost, the API answers to
     timeout: 30s
     max_body_size: 10485760          # Bytes
     max_concurrent_requests: 500
 # Block database.
 storage:
   backend:
-    folder_name: ./db                # Relative to state.base_folder
+    folder_name: ./db                # Relative to state.base_folder. The node adds a state version suffix: ./db-v2 in 0.4.0
     read_only: false
     column_family: blocks
 # Key management.
@@ -227,6 +238,7 @@ pow:
   mining:
     max_threads: 1                   # CPU threads used for mining; null uses one per core
     max_tickets_per_block: 1
+    start_on_boot: false             # true: start mining each time the node goes Online
   auto_claim:
     # Keys that auto-claim pays, each up to its threshold. Empty turns auto-claim off.
     targets:

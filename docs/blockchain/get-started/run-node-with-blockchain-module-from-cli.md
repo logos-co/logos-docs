@@ -1,5 +1,5 @@
 ---
-title: Run a Blockchain node from the CLI
+title: Run a node with the Blockchain module from the CLI
 doc_type: procedure
 user_type: node_operator
 product: blockchain
@@ -8,16 +8,16 @@ steps_layout: sectioned
 authors: kashepavadan, davidrusu
 owner: logos
 doc_version: 3
-slug: run-blockchain-node-from-cli
+slug: run-node-with-blockchain-module-from-cli
 sidebar_position: 2
 ---
 
-# Run a Blockchain node from the CLI
+# Run a node with the Blockchain module from the CLI
 
-#### Start a node on the public testnet and verify runtime and consensus signals.
+#### Start a Logos node with the Blockchain module on the public testnet and verify runtime and consensus signals.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 With this tutorial, you will install the [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node, connect to the public testnet, and verify that your node is running. The Logos Blockchain is the blockchain component of the Logos technology stack, providing a privacy-preserving and censorship-resistant framework for decentralised applications. This procedure is for node operators setting up a node for the first time.

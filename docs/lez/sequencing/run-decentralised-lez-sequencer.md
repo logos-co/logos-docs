@@ -37,8 +37,8 @@ The stake is what makes misbehaviour costly. A member that inscribes an invalid 
 - [`just`](https://github.com/casey/just), Python 3.
 - Only to rebuild the zkVM artifacts: the [RISC Zero toolchain](https://dev.risczero.com/api/zkvm/install), installed with `rzup install`. The repository uses risc0 3.0.5 and commits the built artifacts, so [Step 1](#step-1-build-the-sequencer-from-the-release-tag) doesn't need it.
 - For the public testnet:
-  - A funded key in that node's wallet, such as the `PoWClaim` key funded by [mining](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
-  - A [Logos Blockchain node](../../blockchain/get-started/run-blockchain-node-from-cli.md) version [`0.3.4`](https://github.com/logos-blockchain/logos-blockchain/releases/tag/0.3.4).
+  - A funded key in that node's wallet, such as the `PoWClaim` key funded by [mining](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md#step-4-mine-tokens-to-fund-your-node).
+  - A [Logos Blockchain node](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md) version [`0.3.4`](https://github.com/logos-blockchain/logos-blockchain/releases/tag/0.3.4).
   - A [public account](../../get-started/glossary.md#public-account) holding at least the network's minimum stake, in an [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md).
 - For a local network:
    - [Docker](https://docs.docker.com/get-docker/).
@@ -101,7 +101,7 @@ The joining sequencer config for the public testnet isn't published with the v0.
    - `SEQUENCER_RPC` is any committee member's RPC. The node's own wallet talks to it.
    - The channel ID for each release is listed on [Testnet endpoints](../../get-started/testnet-endpoints.md).
 
-1. Set `FUNDING_KEY` to the public part of the funded key in your Bedrock node's wallet, such as the `public_key` of the auto-claim target printed in [Step 4](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node) of the Blockchain node page:
+1. Set `FUNDING_KEY` to the public part of the funded key in your Bedrock node's wallet, such as the `public_key` of the auto-claim target printed in [Step 4](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md#step-4-mine-tokens-to-fund-your-node) of the Blockchain node page:
 
    ```bash
    FUNDING_KEY=<bedrock-wallet-public-key>

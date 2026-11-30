@@ -227,7 +227,7 @@ Ongoing activityâ€”incoming messages, new conversations, delivery-state changesâ
    // Wait for delivery_state_changed with state == "online" before creating conversations.
    ```
 
-   - `delivery_module` runs one node per process, shared by every module that uses it. If another module already created that node, `chat_module` uses it as it is, with that module's preset, and reports `deliveryAdopted == true`.
+   - `delivery_module` runs one Delivery node per process, shared by every module that uses it. If another module already created that node, `chat_module` uses it as it is, with that module's preset, and reports `deliveryAdopted == true`.
    - The first `init()` creates the module's account and keeps its key in the instance directory. Every later `init()` runs as that account. The key is stored obfuscated, not encrypted, so anyone who can read the instance directory can run as the account.
    - `init()` publishes the account to the contact registry and fails when the registry can't be reached.
 
@@ -287,7 +287,7 @@ To create a group conversation, skip this step and proceed to [Step 6](#step-6-g
 
 ## Step 6: Group conversations
 
-A group conversation starts with its creator as the only member. Unlike a [direct conversation](#step-5-direct-conversations), membership changes are asynchronous by design: an add is applied about two minutes after it is made. Group messages and membership changes travel through [SDS](https://lip.logos.co/anoncomms/raw/sds.html), so each member gets the messages in causal order, a message no other member has acknowledged is sent again, and a member that missed one fetches it from a store node.
+A group conversation starts with its creator as the only member. Unlike a [direct conversation](#step-5-direct-conversations), membership changes are asynchronous by design: an add is applied about two minutes after it is made. Group messages and membership changes travel through [SDS](https://lip.logos.co/anoncomms/raw/sds.html), so each member gets the messages in causal order, a message no other member has acknowledged is sent again, and a member that missed one fetches it from a Delivery node with the [store protocol](../concepts/understand-logos-delivery-protocols.md#store) enabled.
 
 1. Create the group:
 

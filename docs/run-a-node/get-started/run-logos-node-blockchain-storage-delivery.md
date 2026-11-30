@@ -21,11 +21,11 @@ This document is accurate for **Testnet v0.4**.
 :::
 
 :::note
-This document describes how to run Blockchain, Storage, and Delivery nodes together via the CLI. To run these nodes separately (for example, just a Blockchain node or just a Storage node), see their respective tutorial pages:
+This document describes how to run a Logos node with the Blockchain, Storage, and Delivery modules via the CLI. To run a node with just one of these modules (for example, a node with just Blockchain or just Storage), see their respective tutorial pages:
 
-- [Run a Blockchain node from the CLI](../../blockchain/get-started/run-blockchain-node-from-cli.md)
-- [Run a Delivery node from the CLI](../../messaging/delivery/run-delivery-node-from-cli.md)
-- [Run a Storage node from the CLI](../../storage/get-started/run-storage-node-from-cli.md)
+- [Run a node with the Blockchain module from the CLI](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md)
+- [Run a node with the Delivery module from the CLI](../../messaging/delivery/run-node-with-delivery-module-from-cli.md)
+- [Run a node with the Storage module from the CLI](../../storage/get-started/run-node-with-storage-module-from-cli.md)
 :::
 
 This procedure covers installing and running a single [Logos node](../../get-started/glossary.md#logos-node) via one `logosctl` session. `logosctl` starts and controls the node and manages the `blockchain_module`, `storage_module`, and `delivery_module` from within that session. It is intended for node operators who want to join the testnet and contribute to the Logos network. The steps assume a Linux host.
@@ -50,7 +50,7 @@ The default paths used throughout this procedure are:
 - FUSE, required by the `logosctl` AppImage (Linux only). On Debian/Ubuntu: `sudo apt install fuse libfuse2t64`. Without it, `logosctl` fails with `No suitable fusermount binary found on the $PATH`.
 - Root or `sudo` access to install tools and create system users.
 
-Make sure your hardware meets the following requirements for running a blockchain node:
+Make sure your hardware meets the following requirements for running the blockchain module:
 - CPU: 2 Cores, 2Ghz. Modern multi-core processor. **Must have ADX instruction support (on x86_64)**, such as Intel Broadwell or later, or any AMD Zen. Generic CPU models such as `kvm64` and `qemu64` hide ADX and cause the blockchain module to crash with `signal 4`.
    - Check whether your CPU has ADX support by running:
 
@@ -435,7 +435,7 @@ Run these commands only while the node is `Online`. The chain-leader service is 
 
 ### Optional: Join the Blend Network
 
-With a running [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node, it is possible - but not necessary - to participate in the [Blend Network](../../get-started/glossary.md#blend-network).
+With a node running the [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) module, it is possible - but not necessary - to participate in the [Blend Network](../../get-started/glossary.md#blend-network).
 
 1. Fund both the `BlendZk` and `SdpFunding` keys from your `keystore.yaml` by mining into your `PoWClaim` key, then transferring funds from it to each key, as described in [Join the Blend Network as a core node](../../blockchain/blend/join-the-blend-network-as-a-core-node.md).
 

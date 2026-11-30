@@ -150,7 +150,7 @@ const config: Config = {
           },
           {
             from: '/run-an-app/blockchain-ui-app/build-and-run-logos-blockchain-node-app-ui',
-            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-app-from-basecamp',
           },
           {
             from: '/run-an-app/blockchain-ui-app/move-assets-using-logos-blockchain-app',
@@ -166,7 +166,7 @@ const config: Config = {
           },
           {
             from: '/run-an-app/blockchain-ui-app/readme',
-            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-app-from-basecamp',
           },
           {
             from: '/run-an-app/lez-wallet-ui/run-lez-wallet-ui-and-initiate-native-token-transfers',
@@ -179,27 +179,27 @@ const config: Config = {
           // run-a-node (-> blockchain / messaging / storage)
           {
             from: '/run-a-node/blockchain-node/run-a-logos-blockchain-node-from-cli',
-            to: '/blockchain/get-started/run-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-node-with-blockchain-module-from-cli',
           },
           {
             from: '/run-a-node/blockchain-node/readme',
-            to: '/blockchain/get-started/run-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-node-with-blockchain-module-from-cli',
           },
           {
             from: '/run-a-node/delivery-node/run-logos-delivery-node',
-            to: '/messaging/delivery/run-delivery-node-from-cli',
+            to: '/messaging/delivery/run-node-with-delivery-module-from-cli',
           },
           {
             from: '/run-a-node/delivery-node/readme',
-            to: '/messaging/delivery/run-delivery-node-from-cli',
+            to: '/messaging/delivery/run-node-with-delivery-module-from-cli',
           },
           {
             from: '/run-a-node/storage-node/run-logos-storage-node',
-            to: '/storage/get-started/run-storage-node-from-cli',
+            to: '/storage/get-started/run-node-with-storage-module-from-cli',
           },
           {
             from: '/run-a-node/storage-node/readme',
-            to: '/storage/get-started/run-storage-node-from-cli',
+            to: '/storage/get-started/run-node-with-storage-module-from-cli',
           },
           // build-an-app (-> core)
           // Note: /build-an-app itself is NOT redirected — it's a real
@@ -248,6 +248,28 @@ const config: Config = {
             from: '/blockchain/logos-sql/replicate-a-database',
             to: '/blockchain/logos-sql/build-application-with-logos-sql',
           },
+          // Node pages renamed for the 0.4.0 modules (each module runs
+          // inside a Logos node, not as a standalone node).
+          {
+            from: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-app-from-basecamp',
+          },
+          {
+            from: '/blockchain/get-started/run-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-node-with-blockchain-module-from-cli',
+          },
+          {
+            from: '/messaging/delivery/run-delivery-node-from-cli',
+            to: '/messaging/delivery/run-node-with-delivery-module-from-cli',
+          },
+          {
+            from: '/storage/get-started/run-storage-node-from-basecamp',
+            to: '/storage/get-started/run-storage-app-from-basecamp',
+          },
+          {
+            from: '/storage/get-started/run-storage-node-from-cli',
+            to: '/storage/get-started/run-node-with-storage-module-from-cli',
+          },
           // Pages renamed or moved by the journey audit. Every previous path
           // keeps redirecting to the page's new home.
           {
@@ -256,15 +278,15 @@ const config: Config = {
           },
           {
             from: '/blockchain/get-started/run-a-logos-blockchain-node-from-basecamp',
-            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-app-from-basecamp',
           },
           {
             from: '/blockchain/get-started/run-a-logos-blockchain-node-from-cli',
-            to: '/blockchain/get-started/run-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-node-with-blockchain-module-from-cli',
           },
           {
             from: '/blockchain/node-app/build-and-run-logos-blockchain-node-app-ui',
-            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-app-from-basecamp',
           },
           {
             from: '/blockchain/node-app/move-assets-using-logos-blockchain-app',
@@ -296,7 +318,7 @@ const config: Config = {
           },
           {
             from: '/messaging/delivery/run-logos-delivery-node',
-            to: '/messaging/delivery/run-delivery-node-from-cli',
+            to: '/messaging/delivery/run-node-with-delivery-module-from-cli',
           },
           {
             from: '/messaging/delivery/use-logos-delivery-module-api-from-app',
@@ -304,11 +326,11 @@ const config: Config = {
           },
           {
             from: '/storage/get-started/run-logos-storage-node',
-            to: '/storage/get-started/run-storage-node-from-cli',
+            to: '/storage/get-started/run-node-with-storage-module-from-cli',
           },
           {
             from: '/storage/get-started/set-up-and-use-logos-storage-ui',
-            to: '/storage/get-started/run-storage-node-from-basecamp',
+            to: '/storage/get-started/run-storage-app-from-basecamp',
           },
           {
             from: '/storage/get-started/run-mix-network-of-storage-nodes',

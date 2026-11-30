@@ -348,7 +348,7 @@ Production programs mix all three outputs in one `plan`. The bridge program's de
 
 ### Start a local sequencer and import wallet accounts (optional)
 
-While the programs below can also be deployed on testnet, deploying and running them is quicker on a local, standalone LEZ sequencer. The standalone sequencer runs a local LEZ with no Logos Blockchain node and no Docker. Its debug genesis funds two test accounts, so you need no tokens.
+While the programs below can also be deployed on testnet, deploying and running them is quicker on a local, standalone LEZ sequencer. The standalone sequencer runs a local LEZ with no Logos node and no Docker. Its debug genesis funds two test accounts, so you need no tokens.
 
 1. In the `logos-execution-zone` repository, start the local sequencer. It stays in the foreground, serves RPC on port `3040`, and produces a block every 15 seconds:
 

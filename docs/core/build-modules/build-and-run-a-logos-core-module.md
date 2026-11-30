@@ -478,7 +478,7 @@ These steps use a development build of Logos Basecamp, which installs the develo
    - **Call** passes no arguments, so a method that takes parameters reports `invalid_args`. Call those methods with `logosctl call` instead.
 
 :::tip
-Try running the [Blockchain module](../../blockchain/get-started/run-blockchain-node-from-cli.md), [Storage module](../../storage/get-started/run-storage-node-from-cli.md) or [Chat module](../../messaging/get-started/send-1-1-messages-logos-chat.md) or browse the [Logos module catalogue](https://github.com/logos-co/logos-modules-release#module-set). `logosctl package search` lists it from the command line.
+Try running the [Blockchain module](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md), [Storage module](../../storage/get-started/run-node-with-storage-module-from-cli.md) or [Chat module](../../messaging/get-started/send-1-1-messages-logos-chat.md) or browse the [Logos module catalogue](https://github.com/logos-co/logos-modules-release#module-set). `logosctl package search` lists it from the command line.
 :::
 
 ## Troubleshooting

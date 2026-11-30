@@ -1,5 +1,5 @@
 ---
-title: Run a Storage Node from Basecamp
+title: Run the Storage app from Basecamp
 doc_type: procedure
 user_type: gui_user
 product: storage
@@ -8,11 +8,11 @@ steps_layout: sectioned
 authors: gmega, kashepavadan, arnaud
 owner: logos
 doc_version: 1
-slug: run-storage-node-from-basecamp
+slug: run-storage-app-from-basecamp
 sidebar_position: 1
 ---
 
-# Run a Storage Node from Basecamp
+# Run the Storage app from Basecamp
 
 #### Get started sharing and downloading files on the Logos Storage network
 

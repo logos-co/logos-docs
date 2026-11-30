@@ -44,7 +44,7 @@ A Service that improves privacy protections for block proposers on the Logos Blo
 
 ### Blend node
 
-A Logos Blockchain node that participates in the Blend Network. Also known as a **core node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
+A Logos node running the Blockchain module that participates in the Blend Network. Also known as a **core node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
 ### Blend Protocol
 
@@ -52,7 +52,7 @@ The protocol underlying the Blend Network, which improves privacy protections fo
 
 ### Bootstrapping
 
-The process a Logos Blockchain or Delivery node undergoes when first connected to the network. For a Logos Blockchain node, this involves "catching up" on the history of the blockchain.
+The process a Logos Blockchain or Delivery module undergoes when first connected to the network. For the Logos Blockchain module, this involves "catching up" on the history of the blockchain.
 
 ---
 
@@ -88,7 +88,7 @@ A module that does not include a user interface view and provides backend functi
 
 ### Core node
 
-A Logos Blockchain node that chooses to participate in the Blend Network. Also known as a **Blend node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
+A Logos node running the Blockchain module that chooses to participate in the Blend Network. Also known as a **Blend node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
 ### Cover traffic
 
@@ -204,7 +204,7 @@ A helper tool for Logos modules.
 
 ### Locator
 
-An address assigned to a Logos Blockchain node participating in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
+An address assigned to a Logos node participating in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
 
 ### Logos Blockchain
 
@@ -416,7 +416,7 @@ A protocol that extends the GossipSub protocol to enable secure and censorship r
 
 ### SDP
 
-The **Service Declaration Protocol** - used to keep track of Logos Blockchain nodes that opted in to participate in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
+The **Service Declaration Protocol** - used to keep track of Logos nodes that opted in to participate in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
 
 ### Sealing keys
 
@@ -428,11 +428,11 @@ An opt-in protocol of the Logos Blockchain that requires a known and agreed-upon
 
 ### Service Declaration Protocol
 
-Used to keep track of Logos Blockchain nodes that opted in to participate in the Blend Network. Also known as the **SDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
+Used to keep track of Logos nodes that opted in to participate in the Blend Network. Also known as the **SDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
 
 ### Service Reward Distribution Protocol
 
-Enables reward distribution to Logos Blockchain nodes participating in the Blend Network. Also known as the **SRDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
+Enables reward distribution to Logos nodes participating in the Blend Network. Also known as the **SRDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
 
 ### Shard
 
@@ -444,7 +444,7 @@ The basic time unit used by the Logos Blockchain, equivalent to 1 second. See [A
 
 ### SRDP
 
-The **Service Reward Distribution Protocol** - enables reward distribution to Logos Blockchain nodes participating in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
+The **Service Reward Distribution Protocol** - enables reward distribution to Logos nodes participating in the Blend Network. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
 
 ### Storage module
 

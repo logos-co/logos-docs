@@ -31,14 +31,14 @@ The [LEZ](../../get-started/glossary.md#lez) Indexer is a service that reads the
 - An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) set up and funded.
 - [`just`](https://github.com/casey/just) installed.
 - [Docker](https://docs.docker.com/get-docker/) installed.
-- A running [Logos Blockchain node](../../blockchain/get-started/run-blockchain-node-from-cli.md) (if not deploying locally).
+- A Logos node running the [Blockchain module](../../blockchain/get-started/run-node-with-blockchain-module-from-cli.md) (if not deploying locally).
 - Port `8779` free on your machine.
 :::
 
 ## What to expect
 
 - You can query finalised LEZ blockchain state including blocks, transactions, and accounts via HTTP RPC on `http://localhost:8779`.
-- You have a running local stack with the Logos Blockchain node, LEZ Sequencer, and LEZ Indexer coordinated through `just` commands.
+- You have a running local stack with a node running the Blockchain module, LEZ Sequencer, and LEZ Indexer coordinated through `just` commands.
 - You can verify indexer health and confirm it is progressing by calling the `getLastFinalizedBlockId` and `checkHealth` RPC methods.
 
 ## Start the LEZ stack and run the indexer
@@ -149,7 +149,7 @@ The delay is caused by Logos Blockchain's block finality time. The indexer only 
 
 The indexer config used by `just run-indexer` is located at [lez/indexer/service/configs/debug/indexer\_config.json](https://github.com/logos-blockchain/logos-execution-zone/blob/main/lez/indexer/service/configs/debug/indexer_config.json) (a `configs/docker/indexer_config.json` variant is used for the Docker setup). Two fields control connectivity:
 
-- `bedrock_config`—the HTTP address of the Logos Blockchain node.
+- `bedrock_config`—the HTTP address of the Logos node.
 - `channel_id`—the channel that LEZ Sequencer writes into. This must match the sequencer you are using.
 
 ## Next steps

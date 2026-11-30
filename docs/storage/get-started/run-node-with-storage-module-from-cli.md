@@ -1,5 +1,5 @@
 ---
-title: Run a Storage node from the CLI
+title: Run a node with the Storage module from the CLI
 doc_type: procedure
 user_type: node_operator
 product: storage
@@ -10,13 +10,13 @@ steps_layout: flat
 authors: gmega, kashepavadan, arnaud
 owner: logos
 doc_version: 1
-slug: run-storage-node-from-cli
+slug: run-node-with-storage-module-from-cli
 sidebar_position: 2
 ---
 
-# Run a Storage node from the CLI
+# Run a node with the Storage module from the CLI
 
-#### Get started running a Logos Storage node and uploading your first file to the Logos network.
+#### Get started running a Logos node with the Storage module and uploading your first file to the Logos network.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.4**.
@@ -48,7 +48,7 @@ In this tutorial, you will:
 
 ## Load the Logos Storage module
 
-`logosctl` ships the Logos Storage [module](../../get-started/glossary.md#module) and loads it when the daemon starts, because the package downloader uses it as an optional dependency to fetch [packages](../../get-started/glossary.md#package). The package downloader may also have started the Storage node already, with the default configuration or the one saved by your last `init`. Stop it first so that you can start it with your own configuration.
+`logosctl` ships the Logos Storage [module](../../get-started/glossary.md#module) and loads it when the daemon starts, because the package downloader uses it as an optional dependency to fetch [packages](../../get-started/glossary.md#package). The package downloader may also have started the node already, with the default configuration or the one saved by your last `init`. Stop it first so that you can start it with your own configuration.
 
 1.  Start `logosctl`:
 
@@ -76,7 +76,7 @@ In this tutorial, you will:
     Individual module package versions (for example, Storage module version 3.0.0) are pinned independently and do not necessarily match the testnet version number (0.3.0).
     :::
 
-1.  Check whether the Storage node is already running:
+1.  Check whether the module is already running:
 
     ```sh
     logosctl call storage_module isRunning
@@ -244,7 +244,7 @@ We will now download the Logos book, [Farewell to Westphalia](https://logos.co/b
 
 ## Remove content and shut everything down
 
-To clear your local storage, destroy the Storage node, and stop the daemon, follow the steps below.
+To clear your local storage, destroy the node, and stop the daemon, follow the steps below.
 
 1.  Remove content from local storage by its CID. `remove` returns immediately; the outcome arrives as a `storageRemoveDone` event:
 
@@ -264,7 +264,7 @@ To clear your local storage, destroy the Storage node, and stop the daemon, foll
     # false
     ```
 
-1.  Stop the Storage node. `stop` is asynchronous like `start`; completion is signalled by a `storageStop` event (delivered to event subscribers, not written to the daemon log). The node can be started and stopped multiple times:
+1.  Stop the node. `stop` is asynchronous like `start`; completion is signalled by a `storageStop` event (delivered to event subscribers, not written to the daemon log). The node can be started and stopped multiple times:
 
     ```sh
     logosctl call storage_module stop

@@ -11,10 +11,10 @@ slug: blockchain-api-reference
 
 # Logos Blockchain API Reference
 
-This page describes every HTTP endpoint a [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node exposes. It's accurate for Logos Blockchain node `0.3.1`.
+This page describes every HTTP endpoint a [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node exposes. It's accurate for Logos Blockchain module `0.3.1`.
 
 :::tip
-If you have access to a running Blockchain node, you can view the OpenAPI specification at `/api-docs/openapi.json` and a Swagger UI at `/swagger-ui/` on the same port.
+If you have access to a running Blockchain module, you can view the OpenAPI specification at `/api-docs/openapi.json` and a Swagger UI at `/swagger-ui/` on the same port.
 :::
 
 ## Conventions

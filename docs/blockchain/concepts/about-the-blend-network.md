@@ -66,17 +66,17 @@ To avoid the network getting congested with too much message traffic, the Blend 
 
 ## Participating in the Blend Network
 
-Participation in the Blend Network as a Blend node is more complex than running a [Logos Blockchain node](../../get-started/glossary.md#logos-node). The protocol relies on an agreed-upon sets of active participants to ensure its correct operation, as Blend nodes must keep track of connections to other Blend nodes for message relaying. As a result, it is not possible to allow dynamic participation in the Blend Network as it exists for [Bedrock](../../get-started/glossary.md#bedrock). Participation in the Blend Network is therefore not incumbent upon a node unless it opts in.
+Participation in the Blend Network as a Blend node is more complex than running a [Logos node](../../get-started/glossary.md#logos-node). The protocol relies on an agreed-upon sets of active participants to ensure its correct operation, as Blend nodes must keep track of connections to other Blend nodes for message relaying. As a result, it is not possible to allow dynamic participation in the Blend Network as it exists for [Bedrock](../../get-started/glossary.md#bedrock). Participation in the Blend Network is therefore not incumbent upon a node unless it opts in.
 
 ### Node roles: core, edge, and broadcast
 
-A Logos Blockchain node operates in one of three modes in terms of its engagement with the Blend Network. These roles are refreshed every [epoch](../../get-started/glossary.md#epoch) based on the set of active Blend declarations for that epoch:
+A Logos node operates in one of three modes in terms of its engagement with the Blend Network. These roles are refreshed every [epoch](../../get-started/glossary.md#epoch) based on the set of active Blend declarations for that epoch:
 
 - **Core node**—a node that has opted in through the [Service Declaration Protocol](#service-declaration-protocol) and locked the required stake. Core nodes carry out the message blending: they relay and blend messages for others, resulting in maximum privacy for their own proposals. Core nodes receive rewards for their efforts via the [SRDP](#service-reward-distribution-protocol).
 - **Edge node**—a node sending a message through Blend (such as a block proposal or Mantle transaction) that has *not* declared as a core node but participates whenever there are enough core nodes in that epoch. An edge node sends its own messages through the core nodes for blending, gaining limited privacy without relaying for others.
 - **Broadcast**—a fallback method used when fewer than the minimum number of core nodes are active in an epoch. With too few core nodes to blend through, a sender will broadcast its message directly, without Blend privacy for that epoch.
 
-Only the **core** role requires operator action—an SDP declaration, a locked stake, and a publicly reachable Blend port (see [Join the Blend Network as a core node](../blend/join-the-blend-network-as-a-core-node.md)). By contrast, a Logos Blockchain node participates as an edge node if the chain is online and enough core nodes exist, and falls back to broadcast mode otherwise. The minimum number of core nodes needed for edge participation is set by the network.
+Only the **core** role requires operator action—an SDP declaration, a locked stake, and a publicly reachable Blend port (see [Join the Blend Network as a core node](../blend/join-the-blend-network-as-a-core-node.md)). By contrast, a Logos node running the Blockchain module participates as an edge node if the chain is online and enough core nodes exist, and falls back to broadcast mode otherwise. The minimum number of core nodes needed for edge participation is set by the network.
 
 ### Sending Mantle transactions via Proof of Work
 

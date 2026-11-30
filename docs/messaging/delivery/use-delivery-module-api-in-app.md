@@ -22,7 +22,7 @@ This document is accurate for **Testnet v0.4**.
 
 This procedure covers building a Logos [module](../../get-started/glossary.md#module) that calls the [Logos Delivery](../../get-started/glossary.md#logos-delivery) API to subscribe to content topics, send messages, react to delivery events, and exchange messages over a reliable channel. It gives application developers a working pattern for integrating Logos messaging into their C++ modules.
 
-The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.0`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.0)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.1) (tag `v0.4.0-rc.1`). The demo follows the message events this page describes, but it pins `delivery_module` v0.4.0-rc.1 and the RLN modules of Testnet v0.3, so use it to explore the API rather than to verify sending on `logos.test`.
+The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.0`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.0)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.2) (tag `v0.4.0-rc.2`).
 
 :::info[Prerequisites]
 
@@ -86,16 +86,16 @@ Add `delivery_module` to both `metadata.json` and `flake.nix`, pinning to the re
 The flake input name (`delivery_module`) must exactly match the dependency name in `metadata.json`. `logos-module-builder` uses this name to generate the typed wrapper at build time.
 :::
 
-1. In `metadata.json`, add `delivery_module` and `rln_module` to the dependencies array:
+1. In `metadata.json`, add `delivery_module` to the dependencies array:
 
    ```json
    {
-     "dependencies": ["delivery_module", "rln_module"],
+     "dependencies": ["delivery_module"],
      ...
    }
    ```
 
-   - `logos.test` rate-limits sends with RLN, and `delivery_module` only lists `rln_module` as optional. Declaring it puts the RLN module in your build, so the host loads it before your module calls `createNode`. A module that only joins `logos.dev`, which runs without RLN, can leave it out.
+   - `delivery_module` requires `rln_module`, which brings its registry provider `rln_lez_module` and its membership client `membership_allocation_client_module`. Your build bundles all three with `delivery_module`, and the host loads them with it on every network, so you don't declare them yourself. `logos.test` uses them to rate-limit sends with RLN.
 
 1. In `flake.nix`, add a matching pinned input:
 
@@ -109,12 +109,10 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
        # on the binary event wire format.
        inputs.logos-module-builder.follows = "logos-module-builder";
      };
-     # The RLN module, at the revision delivery_module v0.4.0 pins.
-     rln_module.follows = "delivery_module/rln_module";
    };
    ```
 
-   - The `rln_module` input name must match the dependency name in `metadata.json`, like `delivery_module`. Following the input of `delivery_module` keeps one copy of the RLN module in the build, at the revision `delivery_module` was tested with.
+   - A module that calls `rln_module` itself, for example to read the membership state, also adds `rln_module` to the dependencies array and `rln_module.follows = "delivery_module/rln_module";` to the inputs. Following the input of `delivery_module` keeps one copy of the RLN module in the build.
 
    :::warning
    Use `logos-module-builder` 0.2.5 or newer. On older builders, binary event payloads (`messageReceived`, `channelMessageReceived`) arrive empty.
@@ -402,7 +400,7 @@ Reliability shows only between two participants of the same channel. Use the sam
 Messages arriving on both sides, each attributed to the sending participant, confirms the channel journey: channel creation on a shared content topic and acknowledgement through SDS.
 
 :::tip
-[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.1) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its `v0.4.0-rc.1` tag pins older versions than this page does, so use it to explore the API rather than to verify sending on `logos.test`.
+[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.2) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its RLN panel shows the membership state and the messages left in the current epoch.
 :::
 
 ## Troubleshooting the Logos Delivery module
@@ -426,9 +424,13 @@ Other refusals are a content topic that maps to no shard, 50 sends already in fl
 
 On `logos.test`, check RLN too:
 
-- `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. The usual cause is that `rln_module` isn't installed next to `delivery_module`. Declare it in `metadata.json` and `flake.nix` as in [Step 2](#step-2-declare-delivery_module-as-a-dependency). `Failed` is final for that node.
+- `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. `Failed` is final for that node, so create the node again once the cause is gone.
 - `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives.
 - The node held a membership on Testnet v0.3: it doesn't carry over. `logos.test` names new registries in this release, so the node needs a new membership before it can send.
+
+### `delivery_module` fails to load?
+
+`delivery_module` requires `rln_module`, `rln_lez_module` and `membership_allocation_client_module`, on every network. A build made as in [Step 2](#step-2-declare-delivery_module-as-a-dependency) bundles them. A host you install packages into yourself needs all three installed next to `delivery_module`.
 
 ### `messageReceived` never fires?
 

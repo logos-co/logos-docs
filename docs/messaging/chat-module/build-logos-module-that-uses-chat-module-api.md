@@ -133,8 +133,8 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
 `chat_module` reaches `delivery_module` over IPC, but the builder still resolves each `metadata.json` dependency's runtime from a matching flake input. `delivery_module` therefore needs the `logos-delivery-module` input, mapped in through `flakeInputs`. Without it, `nix build` cannot resolve `delivery_module`. This mirrors how [`logos-chat-ui`](https://github.com/logos-co/logos-chat-ui/blob/v0.4.0/flake.nix) wires the two modules together.
 :::
 
-:::warning
-This build carries no RLN module. `logos.test` rate-limits sends with RLN, so on that network your module connects and receives but can't send. To try the module without an RLN membership, join `logos.dev`, which runs without RLN, as shown in [Step 4](#step-4-initialise-the-chat-client). To send on `logos.test`, the host also needs `rln_module`, an optional dependency of `delivery_module`, and an RLN membership.
+:::info
+`delivery_module` requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), and the build bundles them with it. `logos.test` uses them to rate-limit sends, so each instance that sends there needs an RLN membership.
 :::
 
 ## Step 3: Subscribe to `chat_module` events
@@ -209,14 +209,14 @@ Ongoing activityâ€”incoming messages, new conversations, delivery-state changesâ
 
 | Field | Type | Notes |
 |---|---|---|
-| `delivery_preset` | string | The delivery network to join. Absent or empty means `logos.test`, the Logos test network, where sending needs an RLN membership. `logos.dev` runs without RLN. Must match across all participants. |
+| `delivery_preset` | string | The delivery network to join. Absent or empty means `logos.test`, the Logos test network, where sending needs an RLN membership. Must match across all participants. |
 | `log_level` | string | The chat core's own log verbosity: `error`, `warn`, `info`, `debug`, or `trace` (default `info`) |
 
 1. Initialise the chat client, at the end of `onContextReady()`:
 
    ```cpp
    ChatModule::ChatConfig config;
-   config.delivery_preset = QStringLiteral("logos.dev");
+   config.delivery_preset = QStringLiteral("logos.test");
    config.log_level = QStringLiteral("info");
    const LogosResult res = chat.init(config);
    if (!res.success) {
@@ -421,7 +421,7 @@ The `delivery_preset` differs across instances, or delivery has not reached `onl
 
 ### Why does `send_message` succeed but peers never receive the message?
 
-`chat_module` sends through `delivery_module`, which rate-limits with RLN (Rate-Limiting Nullifier) wherever the network preset enables it. `logos.test` runs RLN, so sending there needs `rln_module` installed next to `delivery_module` and an active RLN membership. Without them, the node starts and receives, but `delivery_module` refuses each send. `logos.dev` runs without RLN: set `delivery_preset` to `logos.dev` on every instance to exchange messages without a membership.
+`chat_module` sends through `delivery_module`, which rate-limits with RLN (Rate-Limiting Nullifier) wherever the network preset enables it. `logos.test` runs RLN, so sending there needs an active RLN membership; see [Register an RLN membership from Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md). Without one, the node starts and receives, but `delivery_module` refuses each send.
 
 In a direct conversation a refused message is lost, while your history still shows it as sent. Group messages are sent again until another member acknowledges them.
 

@@ -68,7 +68,7 @@ One Basecamp instance is one chat identity, so use this option when the three pa
 
    **Expected result:** the group opens as the current conversation, with Alice as its only member. A right-hand column appears with the **Members** roster and **Add members** at its foot.
 
-   ![Logos Chat showing the new Book Club group with Alice as its only member, with the button to add members at the foot of the Members roster](../assets/send-group-messages-logos-chat/group-created.png)
+   ![Logos Chat showing the new Book Club group with Alice as its only member, and Add members at the foot of the Members roster](../assets/send-group-messages-logos-chat/group-created.png)
 
 ## Step 4: Invite Bob and Carol
 
@@ -78,6 +78,8 @@ Membership changes are asynchronous. An add is applied about two minutes after i
 
 1. In the **Members** card, click **Add members**.
 1. An explainer appears: "Adding members isn't instant. Membership updates apply on a timer, so new members take about two minutes to appear. Until then, adding more fails, so list everyone you want to invite before adding them." Click **Continue**.
+
+   ![The Adding members explainer with the Don't show this again option and the Continue button](../assets/send-group-messages-logos-chat/add-member-explainer.png)
 
    - Select **Don't show this again** to skip the explainer next time.
 
@@ -89,6 +91,8 @@ Membership changes are asynchronous. An add is applied about two minutes after i
 1. Click **Add 2 members**.
 
    **Expected result:** Bob and Carol appear on Alice's roster as dimmed rows reading **Waiting to join**. About two minutes later, the group appears in Bob's and Carol's conversation lists with the name Alice gave it, and their rows on the roster stop being dimmed.
+
+   ![Alice's Members roster with Bob and Carol as dimmed rows reading Waiting to join](../assets/send-group-messages-logos-chat/member-waiting-to-join.png)
 
    - Any member can add others, not only the group's creator.
 

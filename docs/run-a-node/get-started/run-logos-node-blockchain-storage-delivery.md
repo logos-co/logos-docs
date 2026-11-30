@@ -582,7 +582,7 @@ Create the kernel-only delivery config for a node operator and start the module.
    - The kernel-only entry layer intentionally omits the messaging client and reliable channel manager.
    - Calls to `send`, `subscribe`, and `channel*` are unavailable, while `getNodeInfo`, `storeQuery`, and metrics remain available.
    - Use fixed `tcpPort` and `discv5UdpPort`; do not leave public nodes on random ports.
-   - Delivery `0.3.0` enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
+   - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
    - The `logos.test` preset provides the delivery network bootstrap settings.
 
 1. Load and start the [delivery module](../../get-started/glossary.md#delivery-module):

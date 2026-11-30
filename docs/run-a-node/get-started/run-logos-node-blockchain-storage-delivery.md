@@ -197,8 +197,8 @@ Download and install the three module packages from the configured module [catal
    --root-hash 810c39c610c0f37cc6e48e5fb115df69f72de4df7c052cdb1e17f53b7897cc97 \
    --yes
    logosctl package install delivery_module \
-   --version 0.3.2 \
-   --root-hash 824ccb2cd21b54f196dd3d32659df7f67e6df4298b1ab8cab60b48f704e2feac \
+   --version 0.4.0 \
+   --root-hash <delivery_module-0.4.0-root-hash> \
    --yes
    ```
 
@@ -216,7 +216,7 @@ Download and install the three module packages from the configured module [catal
 
    ```text
    blockchain_module 0.4.0
-   delivery_module 0.3.2
+   delivery_module 0.4.0
    storage_module 3.0.2
    ```
 
@@ -541,6 +541,8 @@ In `logosctl` 0.3.2, the package downloader starts Storage automatically using i
    - On a freshly started node, the first calls can return `"error":"Failed to start download."` while the mix relays connect. Wait about 10 seconds and run `downloadToUrl` again.
    :::
 
+1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. A name is just a CID, but it carries an indirection that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
+
 ## Step 7: Configure and start the Delivery module
 
 Create the kernel-only Delivery config for a node operator and start the module. Replace `<public-ip>` with the node's public IPv4 address before running these commands.
@@ -583,7 +585,8 @@ Create the kernel-only Delivery config for a node operator and start the module.
    - Calls to `send`, `subscribe`, and `channel*` are unavailable, while `getNodeInfo`, `storeQuery`, and metrics remain available.
    - Use fixed `tcpPort` and `discv5UdpPort`; do not leave public nodes on random ports.
    - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
-   - The `logos.test` preset provides the Delivery network bootstrap settings.
+   - The `logos.test` preset provides the delivery network bootstrap settings.
+   - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.0` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
 
 1. Load and start the [Delivery module](../../get-started/glossary.md#delivery-module):
 
@@ -599,7 +602,7 @@ Create the kernel-only Delivery config for a node operator and start the module.
    ```sh
    logosctl call delivery_module getAvailableNodeInfoIDs
    logosctl call delivery_module getNodeInfo Version
-   logosctl call delivery_module getNodeInfo MyMultiaddresses
+   logosctl call delivery_module getNodeInfo Multiaddrs
    ```
 
 ## Step 8: Verify the full node is healthy
@@ -613,7 +616,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
    logosctl module ls --loaded
    ```
 
-   Expected modules in the output: `blockchain_module`, `capability_module`, `delivery_module`, `liblogos_lez_rln_module`, `liblogos_rln_module`, `libp2p_module`, `modules_state`, `package_downloader`, `package_manager`, `storage_module`.
+   Expected modules in the output: `blockchain_module`, `capability_module`, `delivery_module`, `libp2p_module`, `membership_allocation_client_module`, `modules_state`, `package_downloader`, `package_manager`, `rln_lez_module`, `rln_module`, `storage_module`.
 
 1. Verify all ports are bound correctly:
 

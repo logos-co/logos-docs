@@ -32,7 +32,7 @@ This procedure covers how to install and start a `logos-delivery-module` node co
    - TCP `30303`: P2P (`tcpPort`).
    - UDP `30303`: P2P over QUIC, on by default at the `tcpPort` number.
    - UDP `9000`: discv5 discovery (`discv5UdpPort`).
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 - `curl` and a shell
 :::

@@ -198,6 +198,7 @@ Download and install the three module packages from the configured module [catal
    --yes
    logosctl package install delivery_module \
    --version 0.4.0 \
+   --root-hash 9063e67c94dd862e7a13fa22fc778f1dedc079c7592c5cb64dc2a5a6b3e28571 \
    --yes
    ```
 

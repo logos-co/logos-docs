@@ -17,10 +17,10 @@ sidebar_position: 1
 #### Get started with group-owned private accounts where every member independently derives the same keys.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to create a shared [private account](../../get-started/glossary.md#private-account) (regular or [PDA](../../get-started/glossary.md#pda)) on the [LEZ](../../get-started/glossary.md#lez) that is jointly controlled by multiple members. From one 32-byte [Group Master Secret](../../get-started/glossary.md#group-master-secret) ([GMS](../../get-started/glossary.md#gms)), every member independently derives the same [account](../../get-started/glossary.md#account) keys ([NSK](../../get-started/glossary.md#nsk), [VSK](../../get-started/glossary.md#vsk), [NPK](../../get-started/glossary.md#npk), [VPK](../../get-started/glossary.md#vpk)), so any member can view and spend the shared balance without an interactive key exchange at spend time. It is intended for developers on testnet v0.3 who need multi-party custody of a private balance or a private PDA.
+This procedure covers how to create a shared [private account](../../get-started/glossary.md#private-account) (regular or [PDA](../../get-started/glossary.md#pda)) on the [LEZ](../../get-started/glossary.md#lez) that is jointly controlled by multiple members. From one 32-byte [Group Master Secret](../../get-started/glossary.md#group-master-secret) ([GMS](../../get-started/glossary.md#gms)), every member independently derives the same [account](../../get-started/glossary.md#account) keys ([NSK](../../get-started/glossary.md#nsk), [VSK](../../get-started/glossary.md#vsk), [NPK](../../get-started/glossary.md#npk), [VPK](../../get-started/glossary.md#vpk)), so any member can view and spend the shared balance without an interactive key exchange at spend time. It is intended for developers on the testnet who need multi-party custody of a private balance or a private PDA.
 
 This feature is 1-of-n at the key layer: any GMS holder can derive every key and spend the account. Threshold gating must be implemented at the [program](../../get-started/glossary.md#program) layer. View-only membership is not supported—any GMS holder gets both viewing and spending capability.
 
@@ -30,14 +30,14 @@ This feature is 1-of-n at the key layer: any GMS holder can derive every key and
    - Linux x86_64 or aarch64
    - macOS arm64 or x86_64 (requires full Xcode with the Metal toolchain for the Risc0 guest build)
 - A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone).
-- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) set up and funded.
+- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1, set up and funded.
 :::
 
 ## What to expect
 
-- You can create a shared private account from a single GMS so that every invited member independently derives the same NPK, VPK, NSK, and VSK without an interactive key exchange at spend time. (Members must agree on the same PDA `--seed`, `--program-id`, and `--identifier` values; see Step 4.)
+- You can create a shared private account from a single GMS so that every invited member independently derives the same NPK, VPK, NSK, and VSK without an interactive key exchange at spend time. (Members must agree on the same `--derivation-id` for a regular account, or the same `--seed` and `--program-id` for a PDA; see Step 4.)
 - You can admit new members by sealing the GMS to their sealing public key and having them unseal it locally, with no shared secrets transmitted in the clear.
-- You can create a group-owned PDA family where each PDA is distinguished by an identifier derived from the same group keys.
+- You can create group-owned private PDAs, each distinguished by its seed and program ID.
 
 ## Step 1: Generate a sealing key pair for each member
 
@@ -51,13 +51,13 @@ Each member who will join a group needs a one-time [sealing key](../../get-start
 
    - This prints the sealing public key. Each member shares the public key with the group owner.
    - Run this once per wallet. The secret key is stored locally and never shared.
-   - Save the printed public key. A wallet holds exactly one sealing key: running the command again
-     returns `Error: Sealing key already exists`, and there is no command to print the existing
+   - Save the printed public key, which follows `Public key:`. A wallet holds exactly one sealing key: running the command again
+     returns `Sealing key already exists. Each wallet has one sealing key.`, and there is no command to print the existing
      public key again.
 
 ## Step 2: Create the group and the shared account
 
-The group owner creates a local group with a fresh random GMS, then derives a shared account from it. Accounts derived from the same group with the same PDA parameters (`--seed`, `--program-id`, `--identifier`) have identical keys for every member who holds the GMS.
+The group owner creates a local group with a fresh random GMS, then derives a shared account from it. Accounts derived from the same group with the same derivation ID, or for a PDA the same `--seed` and `--program-id`, have identical keys for every member who holds the GMS.
 
 1. Create the group with a fresh random GMS:
 
@@ -67,22 +67,21 @@ The group owner creates a local group with a fresh random GMS, then derives a sh
 
    - The group is registered locally and visible in `wallet group list` (alias `ls`).
 
-1. Create the shared account derived from the group. Use the PDA form and record the `--seed`, `--program-id`, and `--identifier` values—the other members need exactly these values in Step 4 to derive the same account:
+1. Create the shared account derived from the group. Pick a 32-byte derivation ID and record it: the other members need exactly this value in Step 4 to derive the same account.
 
    ```sh
-   wallet account new private-gms test-group --pda \
-     --seed <32-byte-hex> --program-id <program-id-hex> --identifier 0 --label shared-acc
+   wallet account new private-gms test-group \
+     --derivation-id <32-byte-hex> --label shared-acc
    ```
 
-   `--identifier` diversifies one PDA from another within the same `(program_id, seed)` family; it defaults to a random value if omitted, so set it explicitly for a shared account.
-
-   - The plain form creates a regular private account owned by this wallet alone:
+   - This prints the `AccountId`, `NPK`, and `VPK` of the shared account.
+   - If you omit `--derivation-id`, the wallet picks a random one and doesn't print it, so other members can't derive the same account. Set it explicitly for a shared account.
+   - For a shared private PDA, use the PDA form instead, and record the `--seed` and `--program-id` values:
 
      ```sh
-     wallet account new private-gms test-group --label shared-acc
+     wallet account new private-gms test-group --pda \
+       --seed <32-byte-hex> --program-id <program-id-hex> --label shared-pda
      ```
-
-     It derives with a fresh random identifier on every invocation, so other members running the same command land on different accounts. Use it only when you do not need the account to be reproducible by other GMS holders.
 
 ## Step 3: Invite a new member by sealing the GMS
 
@@ -108,15 +107,16 @@ The new member unseals the GMS using their local sealing secret key and derives 
 
    - The GMS is now stored locally under `my-copy`. Both the owner and this member now hold the same GMS.
 
-1. Derive the shared account from the joined group.
-
-   :::warning
-   For regular (non-PDA) shared accounts, each `wallet account new private-gms` invocation diversifies the derived keys with a random identifier, so running the plain command in two wallets produces two different accounts even from the same GMS. To land on the same account as the other members, use the PDA form with an agreed `--seed`, `--program-id`, and `--identifier`—with identical values, every GMS holder derives identical keys.
-   :::
+1. Derive the shared account from the joined group, with the same derivation ID the owner used in Step 2:
 
    ```sh
-   wallet account new private-gms my-copy --pda \
-     --seed <32-byte-hex> --program-id <program-id-hex> --identifier 0
+   wallet account new private-gms my-copy --derivation-id <32-byte-hex>
    ```
 
-   - With the same `--seed`, `--program-id`, and `--identifier` values as the owner used, this produces the same account ID, NPK, VPK, NSK, and VSK as the owner's account derived in Step 2.
+   - With the same `--derivation-id`, this produces the same account ID, NPK, VPK, NSK, and VSK as the owner's account derived in Step 2.
+   - For a shared private PDA, run the PDA form with the owner's `--seed` and `--program-id` values instead:
+
+     ```sh
+     wallet account new private-gms my-copy --pda \
+       --seed <32-byte-hex> --program-id <program-id-hex>
+     ```

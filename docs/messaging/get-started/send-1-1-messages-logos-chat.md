@@ -26,7 +26,7 @@ The app creates an account on its first launch and keeps it, so your address and
 
 :::info[Prerequisites]
 
-- [RLN membership registered on Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md).
+- An RLN membership, which sending on `logos.test` needs. You don't register it yourself: on Testnet v0.4.0 the Delivery node that Chat starts gets one from the network's membership allocation service, usually within a few minutes. Only if that fails, [register one from Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md).
 - Network access, so that both instances can reach the `logos.test` network and the contact registry.
 :::
 

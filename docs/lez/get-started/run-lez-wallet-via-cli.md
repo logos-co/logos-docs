@@ -17,10 +17,10 @@ sidebar_position: 2
 #### Try the wallet CLI against the live LEZ testnet.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.2**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure explains how to install the wallet CLI from the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/) and point it at the public [LEZ](../../get-started/glossary.md#lez) testnet sequencer.
+This procedure explains how to install the wallet CLI from the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/) and point it at the public [LEZ](../../get-started/glossary.md#lez) testnet sequencer. It uses LEZ release [v0.4.1](https://github.com/logos-blockchain/logos-execution-zone/releases/tag/v0.4.1), which the testnet runs.
 
 For a description of all available `wallet` commands, see the [Wallet commands reference](#wallet-commands-reference) below.
 
@@ -48,6 +48,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 
 - You can run wallet commands against the live LEZ testnet sequencer.
 - Your wallet is configured to target `https://testnet.lez.logos.co` as the sequencer address.
+- Your wallet storage is encrypted with a password you choose, and every transaction pays a fee.
 
 ## Install the wallet and connect it to the testnet
 
@@ -56,7 +57,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
    ```sh
    git clone https://github.com/logos-blockchain/logos-execution-zone.git
    cd logos-execution-zone
-   git checkout v0.3.2
+   git checkout v0.4.1
    ```
 
    - The tag must match the programs the testnet runs.
@@ -78,6 +79,13 @@ For a description of all available `wallet` commands, see the [Wallet commands r
    ```sh
    wallet change-network testnet
    ```
+
+   The first `wallet` command you run creates the wallet, so this command also sets it up:
+
+   - At `New wallet password (empty for none):` and `Repeat the wallet password:`, enter a password for the wallet storage. A forgotten password can't be recovered. If you leave it empty, the storage isn't encrypted.
+   - Write down the recovery phrase that the wallet prints after `Recovery phrase:`, and store it securely.
+
+   Every later `wallet` command asks for the password at `Wallet password:`. To skip the prompt, for example in a script, set it in the `LEE_WALLET_PASSWORD` environment variable. To change the password later, run `wallet set-password`.
 
 ## Verify the connection
 
@@ -119,7 +127,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    wallet account get --account-id Public/14TYHiuzKiNR1ydETpr9mJMkjY6jf1hQFZ11d3X8Tc7N
    ```
 
-   You should see `Balance 0, nonce 0` in the output. New accounts start empty and not owned, and you don't need to initialise them: the `authenticated-transfer` program can credit native tokens to any account.
+   You should see `Account is Uninitialized` in the output. New accounts start empty and not owned, and you don't need to initialise them: the `authenticated-transfer` program can credit native tokens to any account.
 
 ### Fund the sender account
 
@@ -134,7 +142,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    wallet account get --account-id <sender_public_account_id>
    ```
 
-   In the output, the number after `Balance` should be greater than `0`.
+   In the output, the number after `Balance` should be greater than `0`. The sender pays the transfer's fee from this balance, so it needs to hold the amount you send plus the fee.
 
 ### Create and fund the recipient public account
 
@@ -143,6 +151,8 @@ In this task, wallet account and transfer commands interact with the `authentica
    ```bash
    wallet account new public
    ```
+
+1. Optional: check the fee before you send. Add `--dry-run` to the send command in the next step. The wallet then simulates the transfer and prints its cost, including `fee at head` and `reserve at head`, without sending anything. The sender needs to hold `37` plus the reserve.
 
 1. Send 37 tokens from sender to recipient:
 
@@ -169,7 +179,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    wallet account get --account-id <sender_public_account_id>
    ```
 
-The sender's `Balance` should be `37` lower than before the transfer.
+The sender's `Balance` should be `37` plus the transfer's fee lower than before the transfer.
 
    ```bash
    # Recipient account
@@ -182,16 +192,24 @@ This should show `Balance 37`.
 
 The following are all the commands available for the `wallet` CLI, what they are used for, and the parameters they require. Run `wallet help` for more information.
 
-| Command                | Description                                                 |
-|------------------------|-------------------------------------------------------------|
-| `wallet auth-transfer` | Authenticated transfer (send)                               |
-| `wallet chain-info`    | Chain info queries (current-block-id, block, transaction)   |
-| `wallet account`       | Account management (get, list, new, sync-private)           |
-| `wallet check-health`  | Health checks that the wallet is connected to the node      |
-| `wallet config`        | Config Setup (get, set)                                     |
-| `wallet restore-keys ` | Keys restore from a given password at given `depth`         |
-| `wallet deploy-program`| Program deployment                                          |
-| `wallet help`          | Help   
+| Command                  | Description                                                          |
+|--------------------------|----------------------------------------------------------------------|
+| `wallet auth-transfer`   | Authenticated transfer (send)                                        |
+| `wallet chain-info`      | Chain info queries (current-block-id, block, transaction)            |
+| `wallet account`         | Account management (id, get, new, sync-private, list, label, import, show-keys) |
+| `wallet bridge`          | Bridge withdrawals to the Logos Blockchain (withdraw)                |
+| `wallet program-loader`  | Program deployment and updates                                       |
+| `wallet program`         | Call any program with a message you encode yourself                  |
+| `wallet group`           | Group key management                                                 |
+| `wallet pending`         | Pending messages sent to this wallet's accounts (list, receive)      |
+| `wallet check-health`    | Health checks that the wallet is connected to the node               |
+| `wallet config`          | Config setup (get, set, description)                                 |
+| `wallet change-network`  | Point the wallet at `testnet`, `local`, or a custom sequencer URL    |
+| `wallet set-password`    | Set the password the wallet storage is encrypted under               |
+| `wallet restore-keys`    | Keys restore from the recovery phrase at given `depth`               |
+| `wallet help`            | Help                                                                 |
+
+Fee options, such as `--dry-run`, `--max-fee`, `--tip`, and `--fee-payer`, work with every command that sends a transaction. Run `wallet help` to list them.
 
 ## Next steps
 

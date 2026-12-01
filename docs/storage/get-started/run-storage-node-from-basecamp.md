@@ -28,7 +28,7 @@ The [Logos Storage](../../get-started/glossary.md#logos-storage) app is a file-s
     - Linux
     - Mac OS (should work, but not tested)
     - Windows 10 or 11 x86_64. The commands in this guide use POSIX shell syntax, so run them in Git Bash (part of [Git for Windows](https://git-scm.com/download/win)).
-- [Logos Basecamp](../../basecamp/install-logos-basecamp.md) version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later, installed and running.
+- [Logos Basecamp](../../basecamp/install-logos-basecamp.md) version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later, installed and running.
 :::
 
 ## What to expect
@@ -43,7 +43,7 @@ The [Logos Storage](../../get-started/glossary.md#logos-storage) app is a file-s
 
 1. In the left bar of Basecamp, select **Package Manager**.
 1. Select `Storage` in `Categories`, then click **INSTALL** in the **Storage** row.
-1. In the **Install Package?** dialogue, which lists the `storage_module` [module](../../get-started/glossary.md#module) as a dependency to install alongside the UI, click **Install**.
+1. In the **Install Package?** dialogue, click **Install anyway**. Basecamp already comes with the `storage_module` [module](../../get-started/glossary.md#module) the app needs, so the dialogue lists no other packages.
 1. Wait until the **Action** column of the **Storage** row reads **INSTALLED**. A new **Storage** icon appears in the left bar.
 1. In the left bar, select the **Storage** icon to launch the Logos Storage app.
 

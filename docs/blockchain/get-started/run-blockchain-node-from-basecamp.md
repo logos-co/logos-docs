@@ -26,7 +26,7 @@ This procedure covers running the Logos Blockchain app via Basecamp, setting up 
 
 :::info[Prerequisites]
 
-- [Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later.
+- [Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - A graphical desktop session on one of:
    - **Linux** (tested on Ubuntu 24.04)
    - **Windows 11 with WSL2** (plus WSLg for the GUI)
@@ -60,17 +60,19 @@ By the end of this procedure:
 
    ![Blockchain node application](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app.png)
 
-1. Make sure that `Blockchain` (the UI module) is set to `v0.3.2` and `Blockchain Module` (the core module) is set to `v0.3.2`, then click **Install**.
+1. In the **Details** panel, under **Required Packages**, make sure that `Blockchain` (the UI module) is set to `v0.4.0` and `Blockchain Module` (the core module) is set to `v0.4.0`, then click **Install**.
 
-   ![Install the Blockchain app](../assets/run-a-logos-blockchain-node-from-basecamp//blockchain-app-install.png)
+   ![Install the Blockchain app](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app-install.png)
 
    :::note
    Individual [package](../../get-started/glossary.md#package) versions are pinned independently and do not necessarily match the testnet version number.
    :::
 
-1. Once the modules are installed, press **Launch**.
+1. In the **Install App?** dialogue, click **Install anyway**. The Blockchain packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
 
-   ![Launch the Blockchain app](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app-launch.png)
+1. Once the modules are installed, press **Open**.
+
+   ![Open the Blockchain app](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app-launch.png)
 
    - The Blockchain app will open.
 

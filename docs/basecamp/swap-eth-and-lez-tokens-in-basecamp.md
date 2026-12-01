@@ -52,7 +52,7 @@ The time locks make the failure case safe. Each lock carries a deadline, and you
 
 :::info[Prerequisites]
 
-- [Basecamp installed and running](./install-logos-basecamp.md), version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later.
+- [Basecamp installed and running](./install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - Internet access.
 - A small amount of **Sepolia ETH**, sent to the throwaway Ethereum address the app generates for you in [Step 2](#step-2-set-up-your-accounts). The trade itself costs `0.00001` ETH, so roughly `0.01` Sepolia ETH covers it and the gas comfortably. The app can activate your LEZ account for you but cannot fund your Ethereum side, so this part is genuinely required: without it you cannot complete a swap.
     - **Setup** offers `https://sepolia-faucet.pk910.de/` for this, and any other [public Sepolia faucet](https://ethereum.org/en/developers/docs/networks/) works too. Most faucets just ask for the destination address, so you don't need a separate wallet app.
@@ -88,15 +88,11 @@ Basecamp arrives with the official Logos catalogue configured, and it merges tha
 
 1. Go back to **Package Manager** and search for `swap`.
 
-    **Expected:** two packages from the new repository, `swap` and `swap_ui`, both shown as **ETH ↔ LEZ Atomic Swap** and both at the same version. Tell them apart by the **Type** column: `core` is `swap` and `ui_qml` is `swap_ui`. The catalogue always serves the current release, so take whatever version it offers rather than looking for a particular number.
+    **Expected:** under the **ETH ↔ LEZ Atomic Swaps** heading, two packages from the new repository, `swap` and `swap_ui`, both shown as **ETH ↔ LEZ Atomic Swap** and both at the same version. Tell them apart by the **Type** column: `core` is `swap` and `ui_qml` is `swap_ui`. The catalogue always serves the current release, so take whatever version it offers rather than looking for a particular number. Packages from the official catalogue that match `swap` are listed above the heading.
 
-1. Install `swap` first, then install `swap_ui`.
+1. Install `swap_ui`, which brings `swap` with it.
 
-    Click **INSTALL** on the package's row. An **Install Package?** dialogue opens. Confirm with **Install** and wait for the row's **Action** column to read `INSTALLED`.
-
-    :::warning
-    Install `swap` before `swap_ui`. The UI package declares a dependency on the backend, and taking them the other way round leaves the interface with no backend to talk to.
-    :::
+    Click **INSTALL** on the `ui_qml` row. An **Install Package?** dialogue opens and lists `swap` under **Dependency changes**, together with `delivery_module` and the RLN modules that `delivery_module` needs, if you don't have them yet. A notice explains that the swap repository doesn't provide `delivery_module`, so Basecamp takes it from the official catalogue, or uses the copy you already have. Confirm with **Install anyway** and wait for the **Action** column of both rows to read `INSTALLED`.
 
 1. Open **ETH ↔ LEZ Atomic Swap** from the sidebar, where its tile reads `SW`. If the tile isn't there, restart Basecamp.
 

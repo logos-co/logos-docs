@@ -64,7 +64,7 @@ Because a program can only modify the state of actors keyed with its ID, and mus
 
 ### Authorisation and grants
 
-A grant represents authority over a single actor. A handler checks that the actor holds a grant over its own actor before making a change that needs authorisation, such as debiting a native token balance. Grants are created at the following points:
+A grant represents authority over a single actor. A handler checks that the message it is processing carries a grant over its own actor before making a change that needs authorisation, such as debiting a native token balance. Grants are created at the following points:
 
 - **Public account signature**: a transaction lists every public actor it involves and marks the ones the account owner chose to authorise. The account's signature grants authority over the marked actors only, and only to the message that starts the transaction.
 - **Private account authorisation secret key**: when proving a transaction, the account owner names the actors it authorises, and the message that starts the transaction receives grants over those actors only.

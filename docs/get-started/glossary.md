@@ -14,6 +14,10 @@ A list of some common terms and phrases specific to the Logos ecosystem.
 
 The basic organisational unit of the LEZ state, with all persistent data stored in accounts. Accounts can be either public or private, and can also represent LEZ programs. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
+### Actor
+
+In the LEE, a pairing of an account and a program that updates the account state for that program. An actor executes updates by processing messages from transactions or other actors, and can send messages to other actors as well. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
+
 ### App
 
 In the context of Logos modules, a user-facing bundle of a UI package combined with its core dependencies. See [Package](#package).
@@ -149,6 +153,10 @@ A **Group Master Secret** - a 32-byte secret used on the LEZ that, when sealed w
 ### GossipSub
 
 A protocol for efficient and scalable information dissemination in decentralised networks commonly used in blockchain systems. See [About network domains](../messaging/concepts/about-network-domains.md#gossip-domain).
+
+### Grant
+
+In the LEE, authority over a single actor. An actor holds the grants carried by the message it is processing, and needs one over itself before executing an update that requires authorisation.See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
 
 ### Group Master Secret
 

@@ -29,7 +29,7 @@ Recovering a wallet from its recovery phrase is not yet supported.
 :::
 
 :::info[Prerequisites]
-- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later.
+- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - macOS (Apple silicon) or Linux (x86-64 or ARM64) only.
 :::
 
@@ -43,8 +43,9 @@ Recovering a wallet from its recovery phrase is not yet supported.
 
 1. At the bottom of the sidebar, click **Applications**.
 1. Select `Wallet` in **Categories**, or search for `LEZ Wallet`, then click the **LEZ Wallet** card.
-1. In the **Add Application** dialogue, click **Install**. **Install** also installs the `lez_core` [module](../../get-started/glossary.md#module) listed under **Required Packages**.
-1. Wait until the button changes to **Launch**, then click it. A **LEZ Wallet** icon appears in the sidebar, so you can reopen the wallet from there later.
+1. In the **Details** panel, click **Install**. **Install** also installs the `lez_core` [module](../../get-started/glossary.md#module), listed as **LEZ Core Module** under **Required Packages**.
+1. In the **Install App?** dialogue, click **Install anyway**. The wallet packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
+1. Wait until the button changes to **Open**, then click it. A **LEZ Wallet** icon appears in the sidebar, so you can reopen the wallet from there later.
 
 To install [packages](../../get-started/glossary.md#package) one by one instead, see [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md).
 

@@ -48,11 +48,11 @@ You need two running instances to complete this procedure. Each instance can be 
 
     ![Logos Basecamp screenshot](../assets/send-1-1-messages-logos-chat/chat-app-in-applications.png)
 
-1. The **Install Package?** dialogue lists the `chat_module` and `delivery_module` packages it depends on. Click **Install** to confirm.
+1. In the **Details** panel, click **Install**. The **Install App?** dialogue lists the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs. Click **Install anyway** to confirm.
 
     ![Logos Basecamp package installation screenshot](../assets/send-1-1-messages-logos-chat/chat-app-install.png)
 
-1. Wait until the **Action** column reads **INSTALLED** for both **Chat** and **Chat Module**. Click **Launch**.
+1. Wait until the **Details** panel shows **INSTALLED** for every package under **Required Packages**. Click **Open**.
 
 ## Step 2: Start a conversation
 

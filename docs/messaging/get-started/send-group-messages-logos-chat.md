@@ -46,7 +46,7 @@ The app creates an account on its first launch and keeps it, so your address and
 One Basecamp instance is one chat identity, so use this option when the three participants are on separate machines.
 
 1. In the left bar, select **Package Manager**.
-1. Find **Chat** in the [package](../../get-started/glossary.md#package) list and click **INSTALL** in its row. Click **Install** in the **Install Package?** dialogue to confirm, along with the `chat_module` and `delivery_module` packages it depends on.
+1. Find **Chat** in the [package](../../get-started/glossary.md#package) list and click **INSTALL** in its row. Click **Install anyway** in the **Install Package?** dialogue to confirm, along with the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs.
 1. Wait until the **Action** column reads **INSTALLED** for both **Chat** and **Chat Module**.
 1. In the left bar, select the chat icon to launch the Logos Chat app.
 

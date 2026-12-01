@@ -37,7 +37,7 @@ The two repositories used in this tutorial are [`logos-delivery-module`](https:/
     mkdir -p ~/.config/nix
     echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
     ```
-- To send on the `logos.test` network: an [RLN membership](../../lez/rln/register-rln-membership-from-basecamp.md) on the registry the preset names. Receiving doesn't require an RLN membership.
+- To send on the `logos.test` network: a registered RLN membership. This is typically registered automatically by the `rln_module` Delivery depends on. If this fails, see [Troubleshooting](#messagesent-never-fires-after-a-successful-send).
 :::
 
 ## What to expect
@@ -425,7 +425,7 @@ Other refusals are a content topic that maps to no shard, 50 sends already in fl
 On `logos.test`, check RLN too:
 
 - `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. `Failed` is final for that node, so create the node again once the cause is gone.
-- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives.
+- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives. Try to [register the RLN membership manually](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md).
 - The node held a membership on Testnet v0.3: it doesn't carry over. `logos.test` names new registries in this release, so the node needs a new membership before it can send.
 
 ### `delivery_module` fails to load?

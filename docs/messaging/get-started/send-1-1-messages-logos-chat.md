@@ -26,6 +26,10 @@ The app creates an account on its first launch and keeps it, so your address and
 
 :::info[Prerequisites]
 
+- A supported OS:
+   - Linux
+   - macOS
+- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - Network access, so that both instances can reach the `logos.test` network and the contact registry.
 - A registered RLN membership. This is typically registered automatically by the `rln_module` Chat depends on. If this fails, see [Troubleshooting](#messages-send-but-never-arrive).
 :::

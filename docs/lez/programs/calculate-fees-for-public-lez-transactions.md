@@ -32,7 +32,7 @@ refund  = reserve − actual
 
 A transaction that reverts stays in the block and still pays: up to the point of the revert for a clean non-zero exit, or the full gas limit for a panic or out-of-gas.
 
-This procedure runs a standalone sequencer on your machine, simulates and sends native transfers, and checks each fee against the payer's balance. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users.
+This procedure runs a standalone sequencer on your machine, simulates and sends native transfers, and checks each fee against the transaction's receipt and the payer's balance. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users.
 
 :::info[Prerequisites]
 
@@ -68,7 +68,7 @@ This procedure runs a standalone sequencer on your machine, simulates and sends 
 ## What to expect
 
 - You can read a transaction's gas limit, reserve, and fee from the wallet's dry run before you send it.
-- You can work out the reserve, the charge, and the refund of a public transaction from its gas limit, its size, and the current base fees, and check the charge against the payer's balance.
+- You can work out the reserve, the charge, and the refund of a public transaction from its gas limit, its size, and the current base fees, and check them against the transaction's receipt and the payer's balance.
 - You can see how a tip and a lower gas limit change the fee, and how the wallet handles a transaction that would revert.
 
 ## Step 1: Start a local sequencer
@@ -197,13 +197,30 @@ A dry run executes the transaction against the sequencer's current state and pri
      --from Public/SENDER --to Public/RECIPIENT --amount 100
    ```
 
-   **Expected result:** `Transaction is included in block <n>`.
+   **Expected result:** `Transaction hash is <hash>`, then `Transaction is included in block <n>`.
 
-1. Read the sender's balance again, and work out the fee from the change. The wallet and the sequencer don't report the fee a transaction paid:
+1. Read the transaction's receipt. Replace `<hash>` with the transaction hash:
+
+   ```bash
+   curl -s -X POST http://127.0.0.1:3040 -H 'Content-Type: application/json' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<hash>"]}'
+   ```
+
+   **Expected result:** `{"success":true,"fee":{"gas_exec":…,"gas_stor":…,"fee_base":…,"tip":0,"refund":…}}` in `result`.
+
+   | Field | What it is |
+   |:---|:---|
+   | `success` | `true` if the transaction applied, `false` if it reverted and still paid. |
+   | `gas_exec` | The execution gas charged: the metered cycles, at most the gas limit. |
+   | `gas_stor` | The storage gas charged: the transaction's bytes. |
+   | `fee_base` | `gas_exec × base_fee_exec + gas_stor × base_fee_stor`. |
+   | `tip` | The tip paid to the block producer. |
+   | `refund` | The part of the reserve returned to the payer: `reserve − fee_base − tip`. |
+
+1. Read the sender's balance again, and check the fee against the change:
 
    ```text
-   fee    = 10000000000000 − 100 − <new balance>
-   refund = reserve − fee
+   fee = 10000000000000 − 100 − <new balance> = fee_base + tip
    ```
 
    **Expected result:** the nonce is `1`, and the fee equals the dry run's `fee at head`, as long as the base fees stayed at `8`. The sender needed to hold the whole reserve at admission, but paid only the fee.
@@ -230,7 +247,7 @@ The global fee options override the wallet's defaults for one command. Try them 
 
    **Expected result:** if the transfer meters any cycles, the report's last line reads `action REVERTS:` followed by the reason and `(fee is still charged)`. Sending it without `--dry-run` fails with `The transaction reverts when simulated and would still pay its fee, so it was not sent:` and the reason.
 
-   - To send a transaction whose simulation reverts anyway, add `--allow-revert`. It's included in a block and charged its full gas limit plus storage, its payer's nonce advances, and nothing else changes. The wallet still prints `Transaction is included in block <n>`.
+   - To send a transaction whose simulation reverts anyway, add `--allow-revert`. It's included in a block and charged its full gas limit plus storage, its payer's nonce advances, and nothing else changes. The wallet still prints `Transaction is included in block <n>`, and the transaction's receipt has `"success":false`.
 
 :::warning
 The imported private keys are public test keys from the local network configuration, so never use them outside a local chain.
@@ -248,9 +265,9 @@ The sequencer's message reads `payer <account> holds <balance> but the fee reser
 
 ### A transaction is included but nothing changed
 
-The payer's balance dropped and its nonce advanced, but the expected state change is missing. The transaction reverted, and the wallet doesn't report reverts of public transactions. Run the same command with `--dry-run` to see the revert reason, and raise the gas limit if it ran out of gas.
+The payer's balance dropped and its nonce advanced, but the expected state change is missing. The transaction reverted, and the wallet doesn't report reverts of public transactions: its receipt from `getTransactionReceipt` has `"success":false`. Run the same command with `--dry-run` to see the revert reason, and raise the gas limit if it ran out of gas.
 
 ### Known constraints
 
-- Neither the wallet nor the indexer reports the fee a public transaction paid. The dry run predicts it, and the payer's balance change confirms it.
+- The wallet doesn't print the fee a transaction paid. The dry run predicts it, and the transaction's receipt from `getTransactionReceipt` reports it.
 - Privacy-preserving transactions also pay fees, from inside the proof. Their fee covers a fixed proof verification charge plus the transaction's bytes, so a dry run of a private transfer reports a different set of values.

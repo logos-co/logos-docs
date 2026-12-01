@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every JSON-RPC method a LEZ sequencer serves.
 custom_edit_url: https://github.com/logos-blockchain/logos-execution-zone/blob/dev/lez/sequencer/service/rpc/src/lib.rs
 source_repo: logos-blockchain/logos-execution-zone
-source_version: v0.4.0
+source_version: v0.4.1
 ---
 
 # LEZ sequencer RPC reference
@@ -17,12 +17,12 @@ source_version: v0.4.0
 #### Look up every JSON-RPC method a LEZ sequencer serves.
 
 :::note[Mirrored page]
-This page mirrors [`lez/sequencer/service/rpc/src/lib.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.0/lez/sequencer/service/rpc/src/lib.rs) from
-`logos-execution-zone` v0.4.0, and is regenerated automatically after each release. To change it, edit
+This page mirrors [`lez/sequencer/service/rpc/src/lib.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/sequencer/service/rpc/src/lib.rs) from
+`logos-execution-zone` v0.4.1, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-blockchain/logos-execution-zone`](https://github.com/logos-blockchain/logos-execution-zone), not this page.
 :::
 
-The server speaks JSON-RPC 2.0. Parameter and return types are the Rust types the server is written against; most come from the [`sequencer_service_protocol`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.0/lez/sequencer/service/protocol) crate, and their JSON shape is their `serde` serialisation. A failed call returns a JSON-RPC error object.
+The server speaks JSON-RPC 2.0. Parameter and return types are the Rust types the server is written against; most come from the [`sequencer_service_protocol`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/lez/sequencer/service/protocol) crate, and their JSON shape is their `serde` serialisation. A failed call returns a JSON-RPC error object.
 
 ## Methods
 
@@ -46,6 +46,7 @@ The server speaks JSON-RPC 2.0. Parameter and return types are the Rust types th
 | [`getAccount`](#getaccount) | `account_id` | `Option<Account>` |
 | [`getProgramIds`](#getprogramids) | None | `BTreeMap<String, ProgramId>` |
 | [`getChannelId`](#getchannelid) | None | `ChannelId` |
+| [`getZoneId`](#getzoneid) | None | `ZoneId` |
 | [`getSequencerStatus`](#getsequencerstatus) | None | `SequencerStatus` |
 | [`submitSystemApproval`](#submitsystemapproval) | `approval` | None |
 | [`getSystemProposals`](#getsystemproposals) | None | `SystemProposalReport` |
@@ -223,6 +224,14 @@ Returns `BTreeMap<String, ProgramId>`.
 Takes no parameters.
 
 Returns `ChannelId`.
+
+### `getZoneId`
+
+The zone of the head state, which every signature is bound to.
+
+Takes no parameters.
+
+Returns `ZoneId`.
 
 ### `getSequencerStatus`
 

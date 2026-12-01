@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method and event the Storage module exposes.
 custom_edit_url: https://github.com/logos-co/logos-storage-module/blob/master/src/storage_module_plugin.h
 source_repo: logos-co/logos-storage-module
-source_version: v3.0.2
+source_version: v3.1.0
 ---
 
 # Storage module API reference
@@ -17,8 +17,8 @@ source_version: v3.0.2
 #### Look up every method and event the Storage module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.0.2/api_reference.html) published with
-`logos-storage-module` v3.0.2, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.1.0/api_reference.html) published with
+`logos-storage-module` v3.1.0, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-storage-module`](https://github.com/logos-co/logos-storage-module), not this page.
 :::
 
@@ -173,6 +173,75 @@ Emitted when [remove()](#remove) finishes.
 }
 ```
 
+### `storageNamePublishDone` {#storageNamePublishDone}
+
+```cpp
+void storageNamePublishDone(const std::string &payload)
+```
+
+Emitted when [namePublish()](#namePublish) finishes.
+
+```json
+{
+  "success": bool,
+  "label":   string,
+  "cid":     string,
+  "nameKey": string,         // present on success
+  "error":   string          // present on failure
+}
+```
+
+### `storageNameRefreshDone` {#storageNameRefreshDone}
+
+```cpp
+void storageNameRefreshDone(const std::string &payload)
+```
+
+Emitted when [nameRefresh()](#nameRefresh) finishes.
+
+```json
+{
+  "success": bool,
+  "nameKey": string,
+  "error":   string          // present on failure
+}
+```
+
+### `storageNameResolveDone` {#storageNameResolveDone}
+
+```cpp
+void storageNameResolveDone(const std::string &payload)
+```
+
+Emitted when [nameResolve()](#nameResolve) finishes. `cid` is empty when the DHT has no name record.
+
+```json
+{
+  "success": bool,
+  "nameKey": string,
+  "cid":     string,         // present on success
+  "error":   string          // present on failure
+}
+```
+
+### `storageNameResolveKeyDone` {#storageNameResolveKeyDone}
+
+```cpp
+void storageNameResolveKeyDone(const std::string &payload)
+```
+
+Emitted when [nameResolveKey()](#nameResolveKey) finishes. `cid` is empty when the DHT has no name record.
+
+```json
+{
+  "success": bool,
+  "peerId":  string,
+  "label":   string,
+  "cid":     string,         // present on success
+  "error":   string          // present on failure
+}
+```
+
 ## Public Functions
 
 ### `loadConfigOrDefault` {#loadConfigOrDefault}
@@ -183,9 +252,11 @@ StdLogosResult loadConfigOrDefault()
 
 Load the configuration saved by the last successful [init()](#init).
 
-The configuration is read from `~/.logos_storage/config.json` and migrated to this module version using its `config-version`. Depending on the updates of logos-storage-nim, some options can be removed or replaced with new ones. The data-dir and the Mix configuration are then filled in as [init()](#init) does.
+The configuration is read from `config.json` in the persistence directory that the host gives to the module. It is migrated to this module version using its `config-version`. Depending on the updates of logos-storage-nim, some options can be removed or replaced with new ones. The data-dir is then filled in as [init()](#init) does. An unknown `network` is reported as an error.
 
-When the file does not exist, returns a suitable default configuration. This call does not write anything to disk.
+Call it before [init()](#init) and pass its result to [init()](#init): [init()](#init) does not migrate and does not fill `log-file` and `log-format`.
+
+When there is no existing configuration, returns a suitable default configuration.
 
 Returns StdLogosResult::value as a JSON string.
 
@@ -214,12 +285,8 @@ Example of JSON config:
     "nat": "auto",
     "net-privkey": "key",
     "bootstrap-node": [],
-    "no-bootstrap-node": false,
     "network": "logos.test",
-    "dht-mix-proxy": [],
     "mix-enabled": false,
-    "mix-pool": "",
-    "mix-pool-json": "",
     "max-peers": 160,
     "num-threads": 0,
     "agent-string": "Logos Storage",
@@ -242,11 +309,13 @@ Example of JSON config:
 }
 ```
 
-`cfg` is taken as a configuration suitable for this version of the module - older configuration strings are not migrated automatically (see `loadConfigOrDefault`). The data-dir is set if it is not provided. With `mix-enabled` true and no custom bootstrap settings, the Mix configuration of the network is filled in.
+`cfg` is taken as a configuration suitable for this version of the module - older configuration strings are not migrated automatically (see `loadConfigOrDefault`). The data-dir is set if it is not provided. With no custom bootstrap settings, the node joins `network` through the bootstrap nodes this module ships for it. With `mix-enabled` true as well, the node finds the Mix relays and proxies of the network through service discovery. The bootstrap nodes are not saved but exposed via `nodeConfig()`. An unknown `network` is rejected.
+
+It is highly recommended to call `loadConfigOrDefault` first in order to get a configuration up to date and then to pass this configuration to `init`. `loadConfigOrDefault` is intended to be called outside of `init`, to avoid side effects in `init`.
 
 Do not call [init()](#init) more than once per instance.
 
-On success, `cfg` is saved in `~/.logos_storage/config.json`, where [loadConfigOrDefault()](#loadConfigOrDefault) reads it back. A `cfg` without `config-version` is saved with the current version.
+On success, `cfg` is saved in `config.json` in the persistence directory, where [loadConfigOrDefault()](#loadConfigOrDefault) reads it back. A `cfg` without `config-version` is saved with the current version.
 
 Returns true on success. The method is synchronous.
 
@@ -262,7 +331,7 @@ If the node is already running, the call succeeds and emits `storageStart` immed
 
 `storageStart` is emitted once the node is up.
 
-Returns true if the start command was accepted by libstorage. Actual completion is signalled asynchronously via the `storageStart` event.
+The returned bool only reports whether the start command was dispatched. The real outcome arrives later via the `storageStart` event.
 
 The method is asynchronous.
 
@@ -276,7 +345,9 @@ Stop the storage node.
 
 If the node is starting or stopping, the call fails.
 
-The node can be started and stopped multiple times. Returns a StdLogosResult indicating whether the stop command was sent; actual completion is signalled via the `storageStop` event.
+Calling [start()](#start) again after [stop()](#stop) is not supported. To restart the node, call [destroy()](#destroy), then [init()](#init), then [start()](#start).
+
+The returned StdLogosResult only reports whether the stop command was dispatched. The real outcome arrives later via the `storageStop` event.
 
 The method is asynchronous.
 
@@ -286,9 +357,7 @@ The method is asynchronous.
 StdLogosResult destroy()
 ```
 
-Destroy the storage context and free all resources.
-
-Internally calls storage\_close then storage\_destroy. The node should be stopped before calling [destroy()](#destroy). Not stopping first can lead to undefined behaviour (e.g. data loss or crashes).
+Destroy the storage context and free all resources. The context lives as long as its node, so this also stops and closes it.
 
 Fails while the node is starting or stopping.
 
@@ -316,9 +385,7 @@ Get the libstorage version string.
 
 Named for what it returns: this is the version of the underlying libstorage (Nim) library, NOT of this module. `version()` cannot be used for it &#8212; that name is reserved for module identity and must be `version() -> tstr`, which the generator injects from `metadata.json`.
 
-Does not require the node to be started.
-
-Returns StdLogosResult::value as a std::string on success. The method is synchronous.
+Requires neither a started node nor an initialized context. Returns StdLogosResult::value as a std::string on success. The method is synchronous.
 
 ### `moduleVersion` {#moduleVersion}
 
@@ -346,9 +413,21 @@ Returns StdLogosResult::value as a std::string on success. The method is synchro
 StdLogosResult network()
 ```
 
-Get the Logos network this node was configured for.
+Get the Logos network this node was configured for. The value is empty when the node was configured without network.
 
 Returns StdLogosResult::value as a std::string on success. The method is synchronous.
+
+### `nodeConfig` {#nodeConfig}
+
+```cpp
+StdLogosResult nodeConfig()
+```
+
+Get the configuration the node was created with.
+
+It is the configuration given to [init()](#init), where `network` is replaced by the bootstrap nodes of that network.
+
+Returns StdLogosResult::value as a JSON string on success. The method is synchronous.
 
 ### `peerId` {#peerId}
 
@@ -387,12 +466,22 @@ Returns StdLogosResult::value as a JSON object on success:
   "id": string,
   "addrs": [string],
   "spr": string,
+  "libp2pPubKey": string,
+  "mixPubKey": string,       // null when Mix is not enabled
   "table": {
     "localNode": { "peerId": string, "addresses": [string],
                    "lastSeen": null },
     "nodes": [{ "peerId": string, "addresses": [string],
                 "lastSeen": int }]
-  }
+  },
+  "storage": { "version": string, "revision": string },
+  "nat": {
+    "reachability": string,
+    "clientMode": bool,
+    "relayRunning": bool,
+    "portMapping": string
+  },
+  "connections": [{ "peerId": string, "direct": bool }]
 }
 ```
 
@@ -446,7 +535,7 @@ Connect to a peer.
 
 Uses `peerAddresses` as explicit dial targets when provided; otherwise the peer must be discoverable via the DHT using `peerId`.
 
-Returns a StdLogosResult indicating whether the connect command was sent; actual completion is signalled via the `storageConnect` event.
+The returned StdLogosResult only reports whether the connect command was dispatched. The real outcome arrives later via the `storageConnect` event.
 
 The method is asynchronous.
 
@@ -458,7 +547,7 @@ StdLogosResult uploadUrl(const std::string &filePath, int64_t chunkSize, bool ad
 
 Upload a local file by absolute path.
 
-Internally calls storage\_upload\_init followed by storage\_upload\_file. If init succeeds but the file upload command fails, the session is cancelled automatically.
+Internally calls storage\_ctx\_upload\_init followed by storage\_ctx\_upload\_file. If init succeeds but the file upload command fails, the session is cancelled automatically.
 
 `filePath` – absolute path to the file on disk. `chunkSize` – upload chunk size in bytes (default 65536). `advertise` – if false, neither announce the dataset to the DHT nor serve it to peers.
 
@@ -526,7 +615,7 @@ Download content by CID and write it to a local file.
 
 Internally fetches the manifest first to obtain the total size (required for progress throttling); returns an error if the manifest is unavailable.
 
-`cid` – content identifier to download. `filePath` – destination path on disk. `local` – if true, only reads from locally cached data (no network). `chunkSize` – download chunk size in bytes (default 65536). `isPrivate` – if true, tunnels the download over Mix. Complete privacy also requires setting `advertise=false`. `advertise` – if false, neither announce the dataset to the DHT nor serve it to peers.
+`cid` – content identifier to download. `filePath` – destination path on disk. `local` – has no effect. The manifest is always fetched first, from the network when it is not in local storage. `chunkSize` – download chunk size in bytes (default 65536). `isPrivate` – if true, tunnels the download over Mix. Complete privacy also requires setting `advertise=false`. `advertise` – if false, neither announce the dataset to the DHT nor serve it to peers.
 
 Returns StdLogosResult::value as the session ID (= CID) on success.
 
@@ -542,7 +631,7 @@ Download content by CID and deliver it as a stream of base64-encoded chunks.
 
 Use this when you want to process or forward the data without writing it to disk. For large files, [downloadToUrl()](#downloadToUrl) is more efficient as it avoids the base64 encoding overhead.
 
-`cid` – content identifier to download. `local` – if true, only reads from locally cached data (no network). `chunkSize` – download chunk size in bytes (default 65536). `isPrivate` – if true, tunnels the download over Mix. Complete privacy also requires setting `advertise=false`. Returns StdLogosResult::value as the session ID (= CID) on success.
+`cid` – content identifier to download. `local` – if true, the call fails when the CID is not in local storage. `chunkSize` – download chunk size in bytes (default 65536). `isPrivate` – if true, tunnels the download over Mix. Complete privacy also requires setting `advertise=false`. Returns StdLogosResult::value as the session ID (= CID) on success.
 
 The method is asynchronous; each chunk is delivered via the `storageDownloadProgress` event (one event per chunk, not throttled) and completion via the `storageDownloadDone` event.
 
@@ -574,9 +663,11 @@ StdLogosResult fetch(const std::string &cid, bool isPrivate, bool advertise)
 
 Fetch content from the network and cache it locally in the background.
 
-The method returns as soon as the fetch request is accepted; no event is emitted when the background download completes.
+The call first waits for the manifest. The manifest is read from local storage, or downloaded from the network when it is not there. The call fails when the manifest is not available after 30 seconds.
 
-Returns StdLogosResult::success = true if the request was accepted. The method is synchronous.
+The blocks are then downloaded in the background. No event is emitted when the background download completes.
+
+Returns StdLogosResult::success = true once the background download has started. The method is synchronous.
 
 `isPrivate` – if true, tunnels the download over Mix. Complete privacy also requires setting `advertise=false`. `advertise` – if false, neither announce the dataset to the DHT nor serve it to peers.
 
@@ -596,15 +687,73 @@ StdLogosResult setAdvertise(const std::string &cid, bool advertise)
 
 Enable or disable DHT announcements and serving to peers for a dataset. Published DHT records are not withdrawn; they stop being republished and expire. Returns StdLogosResult::success = true on success. The method is synchronous.
 
+### `namePublish` {#namePublish}
+
+```cpp
+StdLogosResult namePublish(const std::string &label, const std::string &cid, std::optional<int64_t> seqnum)
+```
+
+Share a dataset CID under a name. Publishing again with the same label points the name to a new dataset CID.
+
+This method doesn’t block: its result only says if the command was sent. The `storageNamePublishDone` event carries the outcome and the name key. The publish succeeds even when the DHT can’t be reached.
+
+`seqnum` – optional, the sequence number of the name record. Without it, or with 0, the node uses the current Unix time in seconds. It can’t be negative or lower than the stored one, and it can be equal to it only for the same dataset CID.
+
+### `nameStopPublishing` {#nameStopPublishing}
+
+```cpp
+StdLogosResult nameStopPublishing(const std::string &label)
+```
+
+Delete the name record of the label locally: the node stops advertising it. The name record stays in the DHT until it expires. This method is synchronous: its result says if the delete succeeded.
+
+### `nameRefresh` {#nameRefresh}
+
+```cpp
+StdLogosResult nameRefresh(const std::string &nameKey)
+```
+
+Read the name record of the name key in the DHT and advertise it again, unchanged, in the background. Any node can refresh any name.
+
+This method doesn’t block: its result only says if the command was sent. The `storageNameRefreshDone` event carries the outcome.
+
+### `nameResolve` {#nameResolve}
+
+```cpp
+StdLogosResult nameResolve(const std::string &nameKey)
+```
+
+Get the dataset CID that the name key points to, from the DHT.
+
+This method doesn’t block: its result only says if the command was sent. The `storageNameResolveDone` event carries the dataset CID.
+
+### `nameResolveKey` {#nameResolveKey}
+
+```cpp
+StdLogosResult nameResolveKey(const std::string &peerId, const std::string &label)
+```
+
+Get the dataset CID that the peer publishes for the label, from the DHT.
+
+This method doesn’t block: its result only says if the command was sent. The `storageNameResolveKeyDone` event carries the dataset CID.
+
+### `isNameKey` {#isNameKey}
+
+```cpp
+StdLogosResult isNameKey(const std::string &key)
+```
+
+Check whether the string is a name key. A dataset CID is not a name key. It doesn’t ask the DHT. Returns StdLogosResult::value as a bool on success: true for a name key. The method is synchronous.
+
 ### `remove` {#remove}
 
 ```cpp
 StdLogosResult remove(const std::string &cid)
 ```
 
-Remove content identified by CID from local storage in the background.
+Remove content identified by CID from local storage.
 
-The delete may touch the network and can take a while, so this method does not block: the returned StdLogosResult only reports whether the command was dispatched. The real outcome arrives later via the `storageRemoveDone` event.
+A large dataset takes a long time, so this method does not block: the returned StdLogosResult only reports whether the command was dispatched. The real outcome arrives later via the `storageRemoveDone` event.
 
 ### `space` {#space}
 

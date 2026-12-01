@@ -21,7 +21,7 @@ This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::note
-This document describes how to run Blockchain, Storage, and Delivery nodes together via the CLI. To run these nodes separately (for example, just a Blockchain node or just a Storage node), see their respective tutorial pages:
+This document describes how to run a Logos node with the Blockchain, Storage, and Delivery modules via the CLI. To run a node with just one of these modules (for example, a node with just Blockchain or just Storage), see their respective tutorial pages:
 
 - [Run a Blockchain node from the CLI](../../blockchain/get-started/run-blockchain-node-from-cli.md)
 - [Run a Delivery node from the CLI](../../messaging/delivery/run-delivery-node-from-cli.md)
@@ -540,7 +540,7 @@ In `logosctl` 0.3.2, the package downloader starts Storage automatically using i
    - On a freshly started node, the first calls can return `"error":"Failed to start download."` while the mix relays connect. Wait about 10 seconds and run `downloadToUrl` again.
    :::
 
-1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. A name is just a CID, but it carries an indirection that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
+1. Logos Storage also supports downloading a file by a _name_ - a stable identifier that might refer to different versions of a file over time. A name record contains a pointer to a CID that can be updated. See the [Logos Storage Name Service](../../storage/concepts/naming.md) for more details.
 
 ## Step 7: Configure and start the Delivery module
 

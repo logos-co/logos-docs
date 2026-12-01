@@ -37,7 +37,7 @@ The module keeps its account in the instance directory, so its address and displ
    mkdir -p ~/.config/nix
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
-- [RLN membership registered](../../lez/rln/register-rln-membership-from-basecamp.md).
+- [RLN membership registered](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md).
 - An understanding of [Logos modules](../../core/build-modules/build-a-logos-cpp-ui-module.md)
 :::
 

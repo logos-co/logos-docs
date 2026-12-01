@@ -52,9 +52,13 @@ When installing a module, Logos Basecamp extracts the variant for your platform 
 ### Install from the online catalogue
 
 1. At the bottom of the sidebar, click **Package Manager**.
-1. Browse and locate the module you want. Use the **Categories** and **Types** filters or the search box. The **Type** column shows `core` for core modules and `ui_qml` for UI modules. Click a row to open its **Details** panel on the right. To install an older version, pick it in the row's **Available** column first.
+1. Browse and locate the module you want. Use the **Categories** and **Types** filters or the search box. The **Type** column shows `core` for core modules and `ui_qml` for UI modules. Click a row to open its **Details** panel on the right. To install an older version, select it in the row's **Available** column first.
 1. Click **INSTALL** on the module's row. An **Install Package?** dialogue opens and lists any dependency changes. Click **Install anyway** to confirm.
-    - The dialogue says who signed the package and its dependencies. Most packages in the official catalogue aren't signed yet, so it warns `Not everything here is from a publisher you trust.` and the button reads **Install anyway**. When a package is signed by a publisher you don't trust yet, the dialogue also offers **Trust & install**, which adds that publisher to **Settings > Trusted Publishers**. While other packages in the list still aren't from a publisher you trust, that button reads **Trust & install anyway**.
+
+    :::note
+    The dialogue says who signed the package and its dependencies. Most packages in the official catalogue aren't signed yet, so it warns `Not everything here is from a publisher you trust.` and the button reads **Install anyway**. When a package is signed by a publisher you don't trust yet, the dialogue also offers **Trust & install**, which adds that publisher to **Settings > Trusted Publishers**. While other packages in the list still aren't from a publisher you trust, that button reads **Trust & install anyway**.
+    :::
+
 1. Wait until the row's **Action** column reads `INSTALLED`. Core modules then appear in **Settings > Module Inspector**. UI modules appear in the sidebar and in **Settings > Apps Inspector**.
 
 :::tip

@@ -90,11 +90,13 @@ You can install Logos Basecamp in two ways:
 
 When Basecamp starts for the first time, continue with [Set up Basecamp on first launch](#set-up-basecamp-on-first-launch).
 
-### Apps available on Windows
+:::note[Apps available on Windows]
 
 Not every module in the catalogue has a Windows build yet. Of the apps covered in these docs, only **Storage** runs on native Windows: the `storage_ui` [package](../get-started/glossary.md#package), with the `storage_module` module that comes with Basecamp. See [Run a Storage Node from Basecamp](../storage/get-started/run-storage-node-from-basecamp.md).
 
 The other apps, such as Chat, the blockchain node, the LEZ wallet, or the swap app, have no Windows build of the app or of a module it needs, such as `delivery_module`. Run the Linux AppImage under WSL2 for them.
+
+:::
 
 ## Build and run Logos Basecamp from source
 
@@ -119,7 +121,7 @@ The other apps, such as Chat, the blockchain node, the LEZ wallet, or the swap a
 
 ## Set up Basecamp on first launch
 
-The first time it starts, Basecamp asks where to download apps from: GitHub, the [Logos Storage](../get-started/glossary.md#logos-storage) network through a storage node on your computer, or both. If you used an earlier release of Basecamp, it skips this screen and keeps your download source.
+The first time it starts, Basecamp asks where to download apps from: GitHub, the [Logos Storage](../get-started/glossary.md#logos-storage) network through a Storage node on your computer, or both. If you used an earlier release of Basecamp, it skips this screen and keeps your download source.
 
 1. On the **Welcome to Basecamp** screen, click **Let's go**. Basecamp downloads apps from both GitHub and Logos Storage.
 

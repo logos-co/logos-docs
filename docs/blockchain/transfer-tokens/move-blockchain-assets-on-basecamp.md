@@ -17,14 +17,14 @@ sidebar_position: 1
 #### Get started with token transfers between wallet accounts directly from the dashboard UI.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure covers how to send funds from one of your wallet accounts to a recipient on the [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) using the **Transfer** form of the Logos Blockchain [app](../../get-started/glossary.md#app) on Basecamp. It is intended for users who need to move tokens between accounts without using the CLI or crafting transactions manually.
 
 :::info[Prerequisites]
 
-- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later, with the node in **Online** mode.
+- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later, with the node in **Online** mode.
 - At least one wallet account with a positive balance, for example one funded by [mining](../get-started/run-blockchain-node-from-basecamp.md#step-4-fund-your-node-and-propose-blocks).
 - The recipient's 64-hex-character public key.
 :::

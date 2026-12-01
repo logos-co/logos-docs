@@ -20,7 +20,7 @@ This document reflects the state of this Logos component as it will exist on mai
 
 A [CID](../../get-started/glossary.md#cid) identifies one version of a file. When the file changes, its CID changes too, and you have to share the new CID again.
 
-A name solves this. You publish a dataset under a label, and you get a _name key_. You share the name key once. Later, you point the name to another dataset, and the name key stays the same. From then on, anyone who fetches the name key gets the new dataset.
+A name solves this. You publish a dataset under an arbitrary string known as a *label*, and you get a _name key_. You share the name key once. Later, you point the name to another dataset, and the name key stays the same. From then on, anyone who fetches the name key gets the new dataset.
 
 ## Name key
 

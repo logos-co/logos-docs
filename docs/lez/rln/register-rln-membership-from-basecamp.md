@@ -135,9 +135,3 @@ The payer holds less than `182800000`. Check its balance as in [Step 4](#step-4-
 ### The balance check returns `0` long after a bridge deposit
 
 The deposit isn't final on the blockchain yet. Wait, and check that the deposit's recipient was the payer account ID from [Step 3](#step-3-find-the-payer-account).
-
-## Next steps
-
-- [Use the Delivery module API in an app](../../messaging/delivery/use-delivery-module-api-in-app.md)
-- [Send 1:1 messages with the Logos Chat app](../../messaging/get-started/send-1-1-messages-logos-chat.md)
-- [Send group messages with the Logos Chat app](../../messaging/get-started/send-group-messages-logos-chat.md)

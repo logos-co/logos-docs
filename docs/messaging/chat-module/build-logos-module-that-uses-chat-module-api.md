@@ -37,6 +37,7 @@ The module keeps its account in the instance directory, so its address and displ
    mkdir -p ~/.config/nix
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
+- A registered RLN membership. This is typically registered automatically by the `rln_module` Chat depends on. If this fails, see [Troubleshooting](#messages-send-but-never-arrive).
 - [RLN membership registered](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md).
 - An understanding of [Logos modules](../../core/build-modules/build-a-logos-cpp-ui-module.md)
 :::
@@ -422,7 +423,7 @@ The `delivery_preset` differs across instances, or delivery has not reached `onl
 
 ### Why does `send_message` succeed but peers never receive the message?
 
-`chat_module` sends through `delivery_module`, which rate-limits with RLN (Rate-Limiting Nullifier) wherever the network preset enables it. `logos.test` runs RLN, so sending there needs an active RLN membership; see [Register an RLN membership from Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md). Without one, the node starts and receives, but `delivery_module` refuses each send.
+`chat_module` sends through `delivery_module`, which rate-limits with RLN (Rate-Limiting Nullifier) wherever the network preset enables it. `logos.test` runs RLN, so sending there needs an active RLN membership which should be registered automatically; if that fails, you can try to [Register an RLN membership](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md) manually. Without one, the node starts and receives, but `delivery_module` refuses each send.
 
 In a direct conversation a refused message is lost, while your history still shows it as sent. Group messages are sent again until another member acknowledges them.
 

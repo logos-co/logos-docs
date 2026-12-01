@@ -14,26 +14,26 @@ sidebar_position: 2
 
 # Expose Logos node metrics to Prometheus
 
-#### Serve the blockchain, storage, and delivery metrics of a running Logos node on one OpenMetrics endpoint and scrape it with Prometheus.
+#### Serve the Blockchain, Storage, and Delivery metrics of a running Logos node on one OpenMetrics endpoint and scrape it with Prometheus.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure covers adding the `openmetrics` [module](../../get-started/glossary.md#module) to a [Logos node](../../get-started/glossary.md#logos-node) and pointing [Prometheus](https://prometheus.io/) at it. `openmetrics` runs a small HTTP server inside the node. On every scrape, it asks each module you list for its metrics and returns them as one [OpenMetrics](https://prometheus.io/docs/specs/om/open_metrics_spec/) document, with a `module` label on every series. It is intended for node operators who want dashboards and alerts for a node they already run.
 
-The steps continue from [Run a Logos node with blockchain, storage, and delivery](./run-logos-node-blockchain-storage-delivery.md) and use the same `logos` user, paths, and `logosctl` session.
+The steps continue from [Run a Logos node with Blockchain, Storage, and Delivery](./run-logos-node-blockchain-storage-delivery.md) and use the same `logos` user, paths, and `logosctl` session.
 
 :::info[Prerequisites]
 
-- A Logos node set up with [Run a Logos node with blockchain, storage, and delivery](./run-logos-node-blockchain-storage-delivery.md), with the daemon running and the blockchain, storage, and delivery modules started.
+- A Logos node set up with [Run a Logos node with Blockchain, Storage, and Delivery](./run-logos-node-blockchain-storage-delivery.md), with the daemon running and the Blockchain, Storage, and Delivery modules started.
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
 - A [Prometheus](https://prometheus.io/docs/prometheus/latest/installation/) server that can reach the node over TCP, on the same host or on your private network.
 :::
 
 ## What to expect
 
-- You can scrape blockchain, storage, and delivery metrics from a single `/metrics` endpoint on the node.
+- You can scrape Blockchain, Storage, and Delivery metrics from a single `/metrics` endpoint on the node.
 - You can see the node as a healthy target in Prometheus and query its series by `module` label.
 - You can keep the endpoint private and bring it back automatically after the node restarts.
 
@@ -64,9 +64,9 @@ runuser -u logos -- env HOME=/var/lib/logos-node bash
 
    - The output must include `"module":"openmetrics","status":"ok"`.
 
-## Step 2: Check the blockchain node's metrics
+## Step 2: Check the Blockchain node's metrics
 
-Since blockchain module `0.3.4`, the node reports its metrics by default. The setting is `tracing.metrics.open_metrics.enabled`, and it is `true` unless `user_config.yaml` sets it to `false`. A `0.3.2` configuration that the node upgrades on its first `0.3.4` start also has metrics on.
+Since Blockchain module `0.3.4`, the node reports its metrics by default. The setting is `tracing.metrics.open_metrics.enabled`, and it is `true` unless `user_config.yaml` sets it to `false`. A `0.3.2` configuration that the node upgrades on its first `0.3.4` start also has metrics on.
 
 1. Check that the node reports metrics:
 
@@ -81,7 +81,7 @@ Since blockchain module `0.3.4`, the node reports its metrics by default. The se
    grep -n -A1 open_metrics /var/lib/logos-node/user_config.yaml
    ```
 
-1. If the configuration has `enabled: false` under `tracing.metrics.open_metrics`, remove those lines or change the value to `true`, then restart the blockchain module so it reads the new setting:
+1. If the configuration has `enabled: false` under `tracing.metrics.open_metrics`, remove those lines or change the value to `true`, then restart the Blockchain module so it reads the new setting:
 
    ```sh
    logosctl module unload blockchain_module
@@ -175,7 +175,7 @@ Tell `openmetrics` which port to listen on and which modules to collect from.
    logos_storage_repostore_bytes_used{module="storage_module"} 31522926.0
    ```
 
-   - The full document holds a few hundred metric families and ends with `# EOF`. Storage metrics start with `logos_storage_` and delivery metrics with `logos_delivery_`. The [delivery module](../../get-started/glossary.md#delivery-module) also reports its libp2p, discovery, and mix network metrics.
+   - The full document holds a few hundred metric families and ends with `# EOF`. Storage metrics start with `logos_storage_` and delivery metrics with `logos_delivery_`. The [Delivery module](../../get-started/glossary.md#delivery-module) also reports its libp2p, discovery, and mix network metrics.
    - Blockchain metrics have no common prefix (`consensus_`, `chainsync_`, `mempool_`, `network_`, `storage_`, and others) and no `# HELP` lines. Filter them by `module="blockchain_module"`.
    - A blockchain series appears once the node has recorded it, so a node that just started reports fewer families.
    - A module that is not running, or that fails to answer, is left out of the scrape. The other modules are still reported.
@@ -228,7 +228,7 @@ The metrics server listens on all network interfaces, not only on `127.0.0.1`. T
 
 The endpoint does not persist across restarts: when the node daemon restarts, the `openmetrics` module is unloaded and the server stops.
 
-1. If you run the node with the [systemd service](./run-logos-node-blockchain-storage-delivery.md#optional-run-the-node-unattended-with-systemd), add these commands to the module bootstrap script, after the blockchain, storage, and delivery modules start:
+1. If you run the node with the [systemd service](./run-logos-node-blockchain-storage-delivery.md#optional-run-the-node-unattended-with-systemd), add these commands to the module bootstrap script, after the Blockchain, Storage, and Delivery modules start:
 
    ```sh
    logosctl module load openmetrics
@@ -236,7 +236,7 @@ The endpoint does not persist across restarts: when the node daemon restarts, th
    ```
 
    - Collection only reports modules that are running, so start `openmetrics` after the modules it scrapes.
-   - The blockchain module reports metrics after every restart, unless `user_config.yaml` turns them off.
+   - The Blockchain module reports metrics after every restart, unless `user_config.yaml` turns them off.
 
 1. To stop the endpoint without stopping the node, run:
 

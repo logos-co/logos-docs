@@ -10,7 +10,7 @@ sidebar_position: 100
 description: Look up every logosctl command, option and configuration key.
 custom_edit_url: https://github.com/logos-co/logos-logoscore-cli/blob/master/docs/logosctl.md
 source_repo: logos-co/logos-logoscore-cli
-source_version: 0.3.2
+source_version: 0.4.0
 ---
 
 # Logos CLI reference
@@ -18,23 +18,22 @@ source_version: 0.3.2
 #### Look up every logosctl command, option and configuration key.
 
 :::note[Mirrored page]
-This page mirrors [`docs/logosctl.md`](https://github.com/logos-co/logos-logoscore-cli/blob/0.3.2/docs/logosctl.md) from
-`logos-logoscore-cli` 0.3.2, and is regenerated automatically after each release. To change it, edit
+This page mirrors [`docs/logosctl.md`](https://github.com/logos-co/logos-logoscore-cli/blob/0.4.0/docs/logosctl.md) from
+`logos-logoscore-cli` 0.4.0, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-logoscore-cli`](https://github.com/logos-co/logos-logoscore-cli), not this page.
 :::
 
-The merged CLI: `logoscore` + `lgpd` + `lgpm` in one tool. It runs modules
-like [`logoscore`](https://github.com/logos-co/logos-logoscore-cli/blob/0.3.2/docs/logoscore.md) does, and it manages packages itself —
-bundling the `package_manager` and `package_downloader` modules, so searching
-a catalog, installing with dependencies resolved, loading and calling are all
-one binary's job.
+The Logos CLI: the module runtime, its client, and package management in one
+tool. It runs modules, and it manages packages itself — bundling the
+`package_manager` and `package_downloader` modules, so searching a catalog,
+installing with dependencies resolved, loading and calling are all one
+binary's job. Its session lives in `~/.logosctl`.
 
-**This is the binary releases ship.** It shares the runtime with
-`logoscore` but no state — its session lives in `~/.logosctl`, so nothing here
-can disturb a `logoscore` deployment.
+It replaces `logoscore` (and the separate `lgpd` and `lgpm`); earlier releases
+still carry those binaries.
 
 Build instructions, flake outputs and test targets are in the
-[main README](https://github.com/logos-co/logos-logoscore-cli/blob/0.3.2/README.md). The `.#ctl-*` outputs are the ones that ship this
+[main README](https://github.com/logos-co/logos-logoscore-cli/blob/0.4.0/README.md). The `.#ctl-*` outputs are the ones that ship this
 binary; the package commands need a **portable** build, because that is what
 the public catalog ships.
 
@@ -249,6 +248,15 @@ A failure to set the *directories* is not treated the same way: every directory
 fails closed on its own (an install refuses with `User modules directory is not
 set`), so that case warns and leaves the manager up.
 
+`access_group:` shares the daemon with an OS group: its module sockets are
+bound `0660` and its client artifacts (`client/config.yaml`, `client/auto.json`)
+written `0640`, both owned by that group. A member then drives the node with
+`LOGOSCTL_CONFIG_DIR` pointed at the session and no configuration of their own.
+Everyone in the group can read the daemon's own token, so the group is the trust
+boundary; `logosctl token issue` adds per-user accounting, expiry and revocation
+within it. [`doctests/logosctl-system-service.test.yaml`](https://github.com/logos-co/logos-logoscore-cli/blob/0.4.0/doctests/logosctl-system-service.test.yaml)
+walks through it for a systemd service.
+
 A `local` listener is always added to every module, so same-host clients and the
 daemon's own cross-module calls keep working whatever else you configure. Any
 `tcp`/`tcp_ssl` entries are additional, outward-facing listeners.
@@ -394,6 +402,10 @@ leaves it out of the count (a package with none reads `not available`), `show`
 lists it on a `not available:` line with the reason, and `install` never picks
 it. `--json` output carries the downloader's per-release `sourceAvailable` and
 `sourceUnavailableReason`.
+
+The daemon runs no storage node until a download picks a Logos Storage URL. That
+download starts the node, unless it already runs, and waits up to 90 s for it;
+under `any` it then falls back to HTTP.
 
 Two defaults are worth stating plainly, because they are the opposite of what
 some tools do:
@@ -701,7 +713,24 @@ These global flags work before or after any subcommand:
       --no-json,--human Force human-readable output even when piped
   -q, --quiet           Suppress non-essential output
       --config-dir DIR  Which session to act on (also LOGOSCTL_CONFIG_DIR)
+      --timeout MS      Per-call RPC timeout in milliseconds, applied to every
+                        daemon call (also LOGOSCTL_TIMEOUT). Overrides the
+                        built-in per-operation deadlines; 0 keeps them.
 ```
+
+`--timeout` is the one knob for a call that is slower or faster than the
+defaults assume. The defaults already stretch for the calls that need it — an
+install waits up to 30 minutes, a status query 20 seconds — so reach for it
+when a module method of your own runs long, or when you want a short deadline
+to fail fast against an unresponsive daemon.
+
+For `call`, the value is the module method's own budget: the daemon applies it
+to the call it makes into the module, and logosctl waits up to 5 seconds
+longer for the daemon's answer. A method that runs out its budget therefore
+fails as `METHOD_FAILED` with `error.code` `timeout`, rather than racing
+logosctl's own deadline into a bare `RPC_FAILED` that cannot say whether the
+method ran. The extra 5 seconds are only ever spent waiting on a daemon that
+has stopped answering.
 
 #### Access policy
 
@@ -732,11 +761,9 @@ access_policy: |
 The string is handed to the runtime (via `logos_core_set_access_policy`)
 before any module is loaded.
 
-> **Note:** the value must be a full policy document. The `enforce` shorthand
-> is a `logoscore` flag spelling (`--access-policy enforce`); here, write the
-> equivalent document — `{"version":1,"mode":"enforce","restrictions":{}}` —
-> which arms deny-by-default with the allow-lists derived from each module's
-> declared dependencies.
+> **Note:** the value must be a full policy document. For deny-by-default with
+> the allow-lists derived from each module's declared dependencies, write
+> `{"version":1,"mode":"enforce","restrictions":{}}`.
 
 > **Note:** the legacy inline mode (`-c "module.method(args)"` / `--quit-on-finish`,
 > which ran calls in a single short-lived process) has been removed. Use a daemon

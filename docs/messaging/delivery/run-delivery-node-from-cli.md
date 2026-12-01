@@ -17,10 +17,10 @@ sidebar_position: 2
 #### Use the Delivery module to run a Logos Delivery node on the CLI
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to install and start a `logos-delivery-module` node connected to the Logos testnet (v0.3). It is intended for node operators who want to run their own Delivery node and join the network.
+This procedure covers how to install and start a `logos-delivery-module` node connected to the Logos testnet (v0.4). It is intended for node operators who want to run their own Delivery node and join the network.
 
 :::info[Prerequisites]
 
@@ -61,12 +61,12 @@ This procedure covers how to install and start a `logos-delivery-module` node co
 
    ```bash
    logosctl package install delivery_module \
-   --version 0.3.0 \
+   --version 0.4.0 \
    --yes
    ```
 
    :::note
-   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.3.0) are pinned independently and do not necessarily match the testnet version number (0.3.0).
+   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
    :::
 
 1. Write the testnet config:

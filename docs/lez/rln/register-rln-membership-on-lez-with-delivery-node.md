@@ -27,7 +27,7 @@ This procedure shows how to register an Rate-Limiting Nullifier (RLN) membership
 - A supported OS:
    - macOS (Apple Silicon)
    - Linux (x86-64 or aarch64)
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 - `curl` and `python3`
 - Network access to `github.com` for the catalogue downloads, and to the testnet sequencer at `https://testnet.lez.logos.co/`

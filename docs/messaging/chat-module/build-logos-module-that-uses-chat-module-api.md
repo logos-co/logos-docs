@@ -38,7 +38,6 @@ The module keeps its account in the instance directory, so its address and displ
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
 - A registered RLN membership. This is typically registered automatically by the `rln_module` Chat depends on. If this fails, see [Troubleshooting](#messages-send-but-never-arrive).
-- [RLN membership registered](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md).
 - An understanding of [Logos modules](../../core/build-modules/build-a-logos-cpp-ui-module.md)
 :::
 

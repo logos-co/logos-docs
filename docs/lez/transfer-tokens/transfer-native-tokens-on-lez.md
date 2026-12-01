@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Use the wallet CLI to send native tokens to public and private accounts.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. It's a component of the Logos project. You can use the wallet CLI to invoke LEZ's authenticated-transfers [program](../../get-started/glossary.md#program) to transfer native tokens between public and private accounts.
@@ -34,8 +34,8 @@ On LEZ, public and private accounts differ in where their state lives and how tr
 - Private accounts
   - Structurally identical to public accounts, but their values are stored off-chain.
   - Use two keypairs: [nullifier keys](../../get-started/glossary.md#nullifier-keys) for privacy-preserving executions and [viewing keys](../../get-started/glossary.md#viewing-keys) for encrypting and decrypting values.
-  - The [private account](../../get-started/glossary.md#private-account) ID is derived from the [nullifier public key](../../get-started/glossary.md#nullifier-public-key), the viewing public key, and an identifier.
-  - Anyone can initialise private accounts, but once initialised they can only be modified by the owner's keys.
+  - The [private account](../../get-started/glossary.md#private-account) ID is derived from the [nullifier public key](../../get-started/glossary.md#nullifier-public-key) and the viewing public key.
+  - Only the owner's keys can modify a private account. Anyone else credits it with a pending message, which the owner then receives into the account.
 - Transfers involving any private account
   - The execution is privacy-preserving.
   - The transfer generates a zero-knowledge proof of correct execution locally, and submits the proof for validators to verify. Each update to the private state produces a new commitment (a 32-byte, hash-like binding to the actual values), and the previous commitment is marked as spent via a nullifier set so only the latest version can be used, while the actual private values remain local to the account owner.
@@ -47,7 +47,7 @@ Transfers are irreversible. Double-check all details before proceeding.
 
 :::info[Prerequisites]
 
-- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) set up and funded.
+- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1, set up and funded.
 :::
 
 ## What to expect
@@ -57,6 +57,7 @@ Transfers are irreversible. Double-check all details before proceeding.
 - You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer.
 - You can transfer native tokens to public accounts and verify balances on-chain.
 - Your private account balances are in your local wallet storage and rely on zero-knowledge proofs for privacy.
+- Every transfer pays a fee. A public transfer pays it from the sender. A transfer that involves a private account pays it from one of your private accounts that can cover it, or from the public sender when none can. To choose the account that pays, add `--fee-payer ACCOUNT-TYPE/ACCOUNT-ID` to the command. To see the fee before you send, add `--dry-run`.
 
 ## Step 1: Create and fund a sender account
 
@@ -74,7 +75,7 @@ Transfers are irreversible. Double-check all details before proceeding.
     wallet account new private
     ```
 
-    If you create a public account, the output is the account ID. If you create a private account, the output includes the account ID, nullifier public key (`npk`), and [viewing public key](../../get-started/glossary.md#viewing-public-key) (`vpk`).
+    If you create a public account, the output includes the account ID and its initial key. If you create a private account, the output includes the account ID, nullifier public key (`npk`), and [viewing public key](../../get-started/glossary.md#viewing-public-key) (`vpk`).
 
     :::info
     Your account keys and data are stored in the local file `$HOME/.lee/wallet/storage.json`.
@@ -93,7 +94,7 @@ Transfers are irreversible. Double-check all details before proceeding.
     wallet account get --account-id ACCOUNT-TYPE/ACCOUNT-ID
     ```
 
-    The output shows `Balance` followed by a number greater than `0`.
+    The output shows `Balance` followed by a number greater than `0`. The balance needs to cover the amount you send plus the fee.
 
 ## Step 2: Transfer tokens
 
@@ -117,11 +118,11 @@ Transfers involving private accounts may take a few minutes because the wallet n
 
 With the `npk` and `vpk` of the recipient account, you can transfer native tokens across the following account types:
 
-- Public → uninitialised private (someone else's)
-- Private → uninitialised private (someone else's)
+- Public → private (someone else's)
+- Private → private (someone else's)
 
 :::info
-Currently, only uninitialised private accounts can be modified without authorisation. Sending funds to initialised private accounts is not possible because only the owner can modify them.
+A transfer by `npk` and `vpk` doesn't change the recipient's account directly. It leaves a pending message for the recipient, who receives it into their account, as described in Method 2.
 :::
 
 ### Method 1: Transfer tokens using the recipient account ID
@@ -146,10 +147,10 @@ wallet auth-transfer send \
 
 ### Method 2: Transfer tokens using the recipient account `npk` and `vpk`
 
-When transferring someone else's private account, you need their account `npk` (nullifier public key)and `vpk` (viewing public key) instead of the account ID because LEZ uses the `npk` to confirm the ownership of the private account, and `vpk` to verify transactions without revealing the account owner. These keys do not expose sensitive information and allow others to verify transaction validity.
+When transferring to someone else's private account, you need their account `npk` (nullifier public key) and `vpk` (viewing public key) instead of the account ID because LEZ uses the `npk` to confirm the ownership of the private account, and `vpk` to verify transactions without revealing the account owner. These keys do not expose sensitive information and allow others to verify transaction validity.
 
 :::tip
-Check your account `npk` and `vpk` using the `wallet account get --account-id ACCOUNT-TYPE/ACCOUNT-ID` command.
+To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Private/ACCOUNT-ID > my.keys`. The file holds the `npk` and the `vpk` on separate lines, and a sender can pass it with `--to-keys my.keys` instead of `--to-npk` and `--to-vpk`.
 :::
 
 1.  Use the `wallet auth-transfer send` to transfer tokens to another user's private account. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
@@ -162,11 +163,29 @@ Check your account `npk` and `vpk` using the `wallet account get --account-id AC
         --amount TOKEN-AMOUNT
     ```
 
-1.  Once the transaction is accepted, run the following command to scan the chain for encrypted values in the transaction and update the local state accordingly.
+1.  Once the transaction is accepted, the recipient receives the transfer in their own wallet:
 
-    ```sh
-    wallet account sync-private
-    ```
+    1. Scan the chain for private account updates:
+
+       ```sh
+       wallet account sync-private
+       ```
+
+    1. List the pending messages sent to the wallet's accounts:
+
+       ```sh
+       wallet pending list
+       ```
+
+       Each line starts with `Message` followed by the message's position, then names the recipient account and the sender.
+
+    1. Receive the transfer. Replace `POSITION` with the position from the previous step:
+
+       ```sh
+       wallet pending receive --position POSITION
+       ```
+
+       Receiving is itself a transaction, and its fee is paid out of the received amount.
 
 ## Step 3: Verify the transfer
 
@@ -198,21 +217,10 @@ You can also use the `wallet account ls -l` command to check the balances of all
 
 ## Troubleshooting
 
-### Symptom
+### Why doesn't the recipient's balance change after a transfer by `npk` and `vpk`?
 
-The wallet command panics and fails during proof generation with an assertion error when you try to send native tokens to an initialised private account.
+A transfer by `npk` and `vpk` leaves a pending message instead of crediting the account. The recipient runs `wallet account sync-private`, finds the message with `wallet pending list`, and receives it with `wallet pending receive --position POSITION`, as in [Method 2](#method-2-transfer-tokens-using-the-recipient-account-npk-and-vpk).
 
-The error message looks like this:
+### Why does a transfer fail because the sender's balance can't cover the fee?
 
-```
-thread 'main' panicked at .../privacy_preserving_circuit/src/output.rs:58:17:
-assertion `left == right` failed: Found new private account with non default values
-  left: Account { ... }
-  right: Account { ... }
-...
-called `Result::unwrap()` on an `Err` value: CircuitProvingError("Guest panicked: assertion `left == right` failed: Found new private account with non default values ...")
-```
-
-### Explanation
-
-The transfer fails because the privacy-preserving circuit expects the recipient private account to be uninitialised (default state), but an initialised private account already contains non-default values and can only be modified by its owner.
+The sender, or the account that pays the fee, holds less than the amount plus the fee reserve. Run the same command with `--dry-run` to see the fee, then fund the account or choose another payer with `--fee-payer`.

@@ -27,16 +27,17 @@ The module keeps its account in the instance directory, so its address and displ
 :::info[Prerequisites]
 
 - A supported OS:
-    - Linux
-    - macOS
+   - Linux
+   - macOS
 - Network access.
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:
 
-    ```bash
-    mkdir -p ~/.config/nix
-    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
-    ```
+   ```bash
+   mkdir -p ~/.config/nix
+   echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
+   ```
+- [RLN membership registered](../../lez/rln/register-rln-membership-from-basecamp.md).
 - An understanding of [Logos modules](../../core/build-modules/build-a-logos-cpp-ui-module.md)
 :::
 

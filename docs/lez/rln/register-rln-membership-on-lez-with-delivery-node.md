@@ -366,3 +366,7 @@ The session's catalogue index is stale. Run `logosctl catalog refresh`. `logosct
 ### After a restart the membership reads `unknown` and sends fail
 
 A module process from the previous daemon outlived `daemon stop` and still holds the node's ports and the RLN keystore. Stop the daemon, look for processes left over from the previous daemon with `ps -ef | grep logos`, end them, and start again.
+
+## Next steps
+
+- [Build a Logos module that uses the Chat module API](../../messaging/chat-module/build-logos-module-that-uses-chat-module-api.md)

@@ -61,12 +61,12 @@ This procedure covers how to install and start a `logos-delivery-module` node co
 
    ```bash
    logosctl package install delivery_module \
-   --version 0.3.0 \
+   --version 0.4.0 \
    --yes
    ```
 
    :::note
-   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.3.0) are pinned independently and do not necessarily match the testnet version number (0.3.0).
+   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
    :::
 
 1. Write the testnet config:

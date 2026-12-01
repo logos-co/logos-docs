@@ -156,7 +156,7 @@ A protocol for efficient and scalable information dissemination in decentralised
 
 ### Grant
 
-In the LEE, authority over a single actor. An actor holds the grants carried by the message it is processing, and needs one over itself before executing an update that requires authorisation.See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
+In the LEE, authority over a single actor. An actor holds the grants carried by the message it is processing, and needs one over itself before executing an update that requires authorisation. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
 
 ### Group Master Secret
 

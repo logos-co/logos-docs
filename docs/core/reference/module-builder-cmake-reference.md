@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up the CMake functions, variables and targets logos-module-builder provides.
 custom_edit_url: https://github.com/logos-co/logos-module-builder/blob/master/docs/cmake-reference.md
 source_repo: logos-co/logos-module-builder
-source_version: 0.3.3
+source_version: 0.4.0
 ---
 
 # Module builder CMake reference
@@ -17,8 +17,8 @@ source_version: 0.3.3
 #### Look up the CMake functions, variables and targets logos-module-builder provides.
 
 :::note[Mirrored page]
-This page mirrors [`docs/cmake-reference.md`](https://github.com/logos-co/logos-module-builder/blob/0.3.3/docs/cmake-reference.md) from
-`logos-module-builder` 0.3.3, and is regenerated automatically after each release. To change it, edit
+This page mirrors [`docs/cmake-reference.md`](https://github.com/logos-co/logos-module-builder/blob/0.4.0/docs/cmake-reference.md) from
+`logos-module-builder` 0.4.0, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-module-builder`](https://github.com/logos-co/logos-module-builder), not this page.
 :::
 
@@ -342,7 +342,7 @@ For a module named `my_module`, the following are created:
 |--------|-------------|
 | `my_module_module_plugin` | Main library target |
 | `run_cpp_generator_my_module` | Code generation target (source layout) |
-| `my_module_replica_factory` | QML replica-factory plugin (only if `REP_FILE`) |
+| `my_module_replica_factory` | QML replica-factory plugin (only if `REP_FILE`, for a deprecated `ui-host` backend) |
 
 ## Output Files
 

@@ -32,7 +32,7 @@ You write a core module as one plain C++ class: its public methods are the modul
    - Windows 10 or 11 x86_64, building inside WSL2. Nix does not run on Windows itself, so Windows [packages](../../get-started/glossary.md#package) are cross-compiled from Linux. See [Build a Windows package](#build-a-windows-package).
 - At least 10 GB of disk space
 - Git
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
    - The Linux build is an AppImage and needs FUSE. If `logosctl` reports `No suitable fusermount binary found on the $PATH`, install it with `sudo apt install fuse3`.
 - **Nix** with flakes enabled.

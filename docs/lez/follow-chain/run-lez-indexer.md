@@ -28,6 +28,7 @@ The [LEZ](../../get-started/glossary.md#lez) Indexer is a service that reads the
    - Linux
    - macOS
 - A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone), checked out at the `v0.4.1` tag.
+- For a local deployment, the RISC Zero `r0vm` server at version 3.1: install [`rzup`](https://dev.risczero.com/api/zkvm/install), then run `rzup install r0vm 3.1.0`. With another version, `just run-sequencer` fails with `Your installation of the r0vm server is not compatible with your host's risc0-zkvm crate`.
 - An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) set up and funded.
 - [`just`](https://github.com/casey/just) installed.
 - [Docker](https://docs.docker.com/get-docker/) installed.

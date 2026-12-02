@@ -442,10 +442,6 @@ Used to keep track of Logos Blockchain nodes that opted in to participate in the
 
 Enables reward distribution to Logos Blockchain nodes participating in the Blend Network. Also known as the **SRDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
 
-### Shard
-
-A portion of an LEZ account's data, keyed by the program that owns it and writable only by that program. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
-
 ### Slot
 
 The basic time unit used by the Logos Blockchain, equivalent to 1 second. See [About Cryptarchia](../blockchain/concepts/about-cryptarchia.md#time-units).

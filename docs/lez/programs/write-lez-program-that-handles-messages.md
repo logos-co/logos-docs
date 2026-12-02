@@ -10,7 +10,7 @@ steps_layout: sectioned
 authors: kashepavadan
 owner: logos
 doc_version: 2
-slug: write-lez-program-with-plan-and-apply
+slug: write-lez-program-that-handles-messages
 sidebar_position: 2
 ---
 

@@ -328,7 +328,7 @@ To deploy to the testnet today, set up a standalone wallet as described in [Run 
 
 ## Next steps
 
-- [Write an LEZ program that handles messages](./write-lez-program-with-plan-and-apply.md)
+- [Write an LEZ program that handles messages](./write-lez-program-that-handles-messages.md)
 
 ## Related documentation
 

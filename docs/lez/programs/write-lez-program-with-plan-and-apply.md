@@ -24,7 +24,7 @@ This document is accurate for **Testnet v0.3.2**.
 
 When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it does not receive full account states or return full post-states. Instead, it has two distinct entry points that have access only to what the execution engine gives them:
 
-- **`plan`** sees the instruction and a list of account handles, but no account data. It turns the instruction into a list of intents: effects on account data [shards](../../get-started/glossary.md#shard), chained calls to other programs, and events.
+- **`plan`** sees the instruction and a list of account handles, but no account data. It turns the instruction into a list of intents: effects on account data shards, chained calls to other programs, and events.
 - **`apply`** materialises one effect against exactly one shard of one account, and sees nothing else.
 
 For more information about this two-step update process, see [About the LEE program model](../concepts/about-the-lee-program-model.md#how-programs-update-account-state).

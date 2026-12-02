@@ -22,13 +22,11 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-In LEZ v0.4, a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) is an actor. It doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Each time it receives a message, its handler sees only:
+When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Instead, LEE actors execute changes for their own portions of the state, communicating with other actors via the use of messages.
 
-- the message,
-- the program's own state on the receiving account, called its **actor state**,
-- who sent the message, and which accounts the delivery authorises.
-
-The handler returns a `Response`: the new actor state, the messages it sends to other actors, and the events it emits. Programs written for LEZ v0.3 with `plan` and `apply` don't compile against v0.4.
+:::note
+For more information about the LEE actor model, see [About the LEE program model](../../lez/introduction-to-the-logos-execution-zone.md).
+:::
 
 This procedure walks through the example programs in the [`examples/program_deployment`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment) directory of the LEZ repository, from a short program to ones that send messages and authorise program derived accounts. It follows the tutorial in that directory's README. It is intended for developers writing or reviewing LEZ programs who want to understand the interface before writing their own.
 
@@ -75,7 +73,7 @@ This procedure walks through the example programs in the [`examples/program_depl
 
 Before writing a program, you need to know what it is allowed to change.
 
-1. Note how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account. There is no claiming of accounts: any program can write its own actor state on any account it receives a message at.
+1. Note how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account. There is no claiming of accounts: any program can write its own actor state on any account where it receives a message.
 
 1. Note the types that address an actor state:
 
@@ -84,13 +82,13 @@ Before writing a program, you need to know what it is allowed to change.
    | `Actor` | `account_id`, `program_account_id` | Names one program's actor state on one account. A client sends a transaction's message to an `Actor`, and a program sends its messages to `Actor`s. |
    | `ActorState` | Wrapped `Vec<u8>` | The contents of one actor state, as the handler receives it and returns it. |
 
-1. Note where the native balance lives. An account's balance is the actor state of the native token program, whose account ID is all zeros and prints as `11111111111111111111111111111111`. `Actor::native_balance(account_id)` addresses it. A program moves native tokens by sending a transfer message to the native token program.
+1. Note where the native balance lives. An account's balance is the actor state of the native token program, whose account ID is 32 zero bytes, which base58 displays as 11111111111111111111111111111111. The balance can be obtained by calling `Actor::native_balance(account_id)`. A program moves native tokens by sending a transfer message to the native token program.
 
 ## Step 3: Wire the entry point with `actor_entrypoint!`
 
 Every example program starts the same way. `actor_entrypoint!` generates `main`: it reads the delivery from the zkVM, decodes the message with `borsh` into the handler's message type, calls the handler, and writes the returned `Response` to the journal.
 
-1. Open `examples/program_deployment/methods/guest/src/bin/hello_world.rs`:
+1. Open `hello_world.rs`. It appends the bytes in `greeting` to the existing Actor state:
 
    ```rust
    use lee_core::program::{ReceiveInput, Response};
@@ -129,7 +127,7 @@ The program logic doesn't know whether the receiving account is public or privat
 
 ## Step 5: Require authorisation
 
-`hello_world` writes its actor state on any account it receives a message at, without checking authorisation. `hello_world_with_authorization` refuses unless the delivery authorises the receiving account.
+`hello_world` writes its actor state on any account where it receives a message, without checking authorisation. `hello_world_with_authorization` refuses unless the delivery authorises the receiving account.
 
 1. Open `hello_world_with_authorization.rs`. It differs from `hello_world` by one line, before the write:
 
@@ -160,35 +158,65 @@ A program can send messages to other actors. A **synchronous** message is handle
 
    The receiving actor is named in the message, not in the program, because a deployed program's address isn't known until deploy time.
 
-1. Open `hello_world_with_move_function.rs`. It handles three messages:
-
-   - `Write(data)` appends `data` to its actor state on the receiving account.
-   - `MoveData { data, to }` clears its actor state on the receiving account and sends `Append(data)` to its own actor on `to`. The caller states the bytes in `data`, and the program refuses unless its actor state holds exactly those bytes, so the destination appends a pinned value, not a caller's claim:
+1. Open `hello_world_with_move_function.rs`. It handles three types of messages, as shown below:
 
      ```rust
-     assert_eq!(
-         input.pre_state.as_ref(),
-         data.as_slice(),
-         "the source account does not hold the bytes the instruction moves out of it"
-     );
-     Response::set_state(Vec::new()).send_sync(
-         Actor::new(to, input.receiver.program_account_id),
-         &Message::Append(data),
-     )
-     ```
+      fn handle_message(input: &ReceiveInput, message: Message) -> Response {
+         match message {
 
-   - `Append(data)` appends `data`, but only on a message from this same program: `input.from_own_program()` checks that.
+            // Appends data to the actor state
+            Message::Write(data) => append(input, &data),
+
+            // Clears its actor state on the receiving account and sends `Append(data)` to its own actor on `to`.
+            // The caller states the bytes in `data`, and the program refuses unless its actor state holds exactly those bytes,
+            // so the destination appends a pinned value, not a caller's claim.
+            Message::MoveData { data, to } => {
+
+                  // Checks that source account holds bytes being moved out
+                  assert_eq!(
+                     input.pre_state.as_ref(),
+                     data.as_slice(),
+                     "the source account does not hold the bytes the instruction moves out of it"
+                  );
+                  Response::set_state(Vec::new()).send_sync(
+                     Actor::new(to, input.receiver.program_account_id),
+                     &Message::Append(data),
+                  )
+            }
+
+            // Append data only from a message from the actor's own program
+            Message::Append(data) => {
+                  assert!(
+
+                     // Check that message came from its own program
+                     input.from_own_program(),
+                     "only a move of this program appends to its destination"
+                  );
+                  append(input, &data)
+            }
+         }
+      }
+
+      // Append helper
+      fn append(input: &ReceiveInput, data: &[u8]) -> Response {
+         Response::set_state([input.pre_state.as_ref(), data].concat())
+      }
+     ```
 
 1. Open `tail_call_with_pda.rs`. It receives a message at one of its program derived accounts (PDA), derived from its own address and a fixed seed. It sends a greeting to the actor of `hello_world_with_authorization` on that PDA, with the seed attached, so the delivery authorises the PDA:
 
    ```rust
-   Response::keep_state().send(
-       SyncMessage::new(
-           Actor::new(input.receiver.account_id, callee_account_id),
-           &greeting,
-       )
-       .with_pda_seeds(vec![PDA_SEED]),
-   )
+   fn handle_message(input: &ReceiveInput, callee_account_id: AccountId) -> Response {
+      let greeting: Vec<u8> = b"Hello from tail call with Program Derived Account ID".to_vec();
+
+      Response::keep_state().send(
+         SyncMessage::new(
+               Actor::new(input.receiver.account_id, callee_account_id),
+               &greeting,
+         )
+         .with_pda_seeds(vec![PDA_SEED]),
+      )
+   }
    ```
 
    Nobody signs for the PDA. `tail_call_with_pda` stays its authority.
@@ -292,9 +320,10 @@ Each runner deploys its program first, sending one transaction per bytecode segm
 
    - Only the fee payer signs the transaction. The account doesn't exist on chain yet, so the runner admits it as an actor with evidence: its public key, which hashes to the account ID.
 
-1. Inspect the account:
+1. Wait for the next block, about 15 seconds on the local network, then inspect the account:
 
    ```bash
+   sleep 20
    wallet account get --raw --scope all --account-id Public/<public_account_id>
    ```
 

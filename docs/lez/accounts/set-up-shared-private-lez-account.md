@@ -29,8 +29,7 @@ This feature is 1-of-n at the key layer: any GMS holder can derive every key and
 - A supported OS:
    - Linux x86_64 or aarch64
    - macOS arm64 or x86_64 (requires full Xcode with the Metal toolchain for the Risc0 guest build)
-- A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone).
-- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1, set up and funded.
+- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1.
 :::
 
 ## What to expect

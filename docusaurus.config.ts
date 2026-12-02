@@ -282,6 +282,11 @@ const config: Config = {
             from: '/lez/get-started/run-lez-wallet-ui-and-initiate-native-token-transfers',
             to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
           },
+          // The plan-and-apply page was rewritten for the LEZ v0.4 actor model.
+          {
+            from: '/lez/programs/write-lez-program-with-plan-and-apply',
+            to: '/lez/programs/write-lez-program-that-handles-messages',
+          },
           {
             from: '/lez/transfer-tokens/create-and-transfer-custom-tokens-on-the-logos-execution-zone',
             to: '/lez/transfer-tokens/transfer-native-tokens-on-lez',

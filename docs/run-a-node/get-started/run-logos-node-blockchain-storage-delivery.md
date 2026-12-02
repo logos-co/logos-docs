@@ -89,19 +89,19 @@ Install the system dependencies and download the `logosctl` CLI.
    apt-get install -y curl jq tar
    ```
 
-1. Download the release archive for `logosctl` version 0.3.2. For x86_64 Linux, download:
+1. Download the release archive for `logosctl` version 0.4.0. For x86_64 Linux, download:
 
    ```sh
    curl -fL \
    -o logosctl-x86_64-linux.tar.gz \
-   https://github.com/logos-co/logos-logoscore-cli/releases/download/0.3.2/logosctl-x86_64-linux.tar.gz
+   https://github.com/logos-co/logos-logoscore-cli/releases/download/0.4.0/logosctl-x86_64-linux.tar.gz
    ```
 
    Verify the archive against the SHA-256 digest for the pinned GitHub release asset, then extract it:
 
    ```sh
    sha256sum --check <<'EOF'
-   294fbcc6409a8851b7471582bdad2dbfaf681b5d1c67dfffec38ada925dc6762  logosctl-x86_64-linux.tar.gz
+   3b466ff4053c0a5fb70d8a7c8dd4b435a6910fe6e5f6e5e9f7e3e14e224d4349  logosctl-x86_64-linux.tar.gz
    EOF
    
    tar -xzf logosctl-x86_64-linux.tar.gz
@@ -111,7 +111,7 @@ Install the system dependencies and download the `logosctl` CLI.
 
    ```sh
    sha256sum --check <<'EOF'
-   dc2a7e67c7326dada2b9302fb15f9df2cacbe6de3b9db50502ad7831608ffd56  logosctl-x86_64.AppImage
+   b76445c7677198c1f926ff6e5161b3ab665a12531ed2dd0d5f1c5bc660117de0  logosctl-x86_64.AppImage
    EOF
    ```
 
@@ -503,15 +503,23 @@ With a running [Logos Blockchain](../../get-started/glossary.md#logos-blockchain
 
 ## Step 6: Configure and start the Storage module
 
-In `logosctl` 0.3.2, the package downloader starts Storage automatically using its saved configuration, or defaults on first use.
+In `logosctl` 0.4.0, the package downloader starts Storage only when it downloads a package from Logos Storage, so the node may not be running yet.
 
-1. Check that the [Storage module](../../get-started/glossary.md#storage-module) is running:
+1. Check whether the [Storage module](../../get-started/glossary.md#storage-module) is running:
 
    ```bash
    logosctl call storage_module isRunning
    ```
 
-   Repeat this check until `result` is `true` before downloading. Startup can take a few minutes.
+1. If `result` is `false`, start the node with its saved configuration, or the defaults on first use:
+
+   ```bash
+   logosctl call storage_module loadConfigOrDefault | jq ".result.value | fromjson" > storage-config.json
+   logosctl call storage_module init @storage-config.json
+   logosctl call storage_module start
+   ```
+
+   - `start` returns as soon as the command is accepted. Run `isRunning` again, and repeat it until `result` is `true` before downloading. Startup can take a few minutes.
 
 1. Try downloading the book [Farewell to Westphalia](https://logos.co/book):
 

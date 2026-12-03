@@ -69,7 +69,7 @@ If you don't want to run your own LEZ explorer instance, navigate instead to the
 
     ![Account detail view](../assets/start-and-use-instance-of-lez-explorer/account-details.png)
 
-    The account page shows the account's **Balance:** and **Nonce:**, then an **ActorStates** list with each program that holds state on the account and the size of that state, then the account's **Transactions**. The screenshot is from an earlier release, which showed **Program Owner:** and **Data:** instead of the **ActorStates** list.
+    The account page shows the account's **Balance:** and **Nonce:**, then an **ActorStates** list with each program that holds state on the account and the size of that state, then the account's **Transactions**.
 
 ## Troubleshooting LEZ Explorer
 

@@ -402,5 +402,6 @@ After a restart, the node first replays the blocks it already stored. The `start
 - [Build an application with Logos SQL](../logos-sql/build-application-with-logos-sql.md)
 - [Bridge assets between Logos Blockchain and a Zone](../zone-sdk/bridge-assets-between-blockchain-and-zone.md)
 - [Inscribe data on-chain using the Zone SDK](../zone-sdk/inscribe-data-on-chain-using-zone-sdk.md)
+- [Run an LEZ wallet via the CLI](../../lez/get-started/run-lez-wallet-via-cli.md)
 - [Run an LEZ Indexer](../../lez/follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../../lez/sequencing/run-decentralised-lez-sequencer.md)

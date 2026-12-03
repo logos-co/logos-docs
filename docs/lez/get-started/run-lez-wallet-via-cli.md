@@ -42,6 +42,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
   xcode-select --install
   brew install pkg-config openssl
   ```
+ - [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
 :::
 
 ## What to expect
@@ -49,6 +50,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 - You can run wallet commands against the live LEZ testnet sequencer.
 - Your wallet is configured to target `https://testnet.lez.logos.co` as the sequencer address.
 - Your wallet storage is encrypted with a password you choose, and every transaction pays a fee.
+- You can bridge tokens from Bedrock to fund your LEZ wallet.
 
 ## Install the wallet and connect it to the testnet
 
@@ -80,12 +82,13 @@ For a description of all available `wallet` commands, see the [Wallet commands r
    wallet change-network testnet
    ```
 
-   The first `wallet` command you run creates the wallet, so this command also sets it up:
+1. At `New wallet password (empty for none):` and `Repeat the wallet password:`, enter a password for the wallet storage. A forgotten password can't be recovered. If you leave it empty, the storage isn't encrypted.
 
-   - At `New wallet password (empty for none):` and `Repeat the wallet password:`, enter a password for the wallet storage. A forgotten password can't be recovered. If you leave it empty, the storage isn't encrypted.
-   - Write down the recovery phrase that the wallet prints after `Recovery phrase:`, and store it securely.
+1. Write down the recovery phrase that the wallet prints after `Recovery phrase:`, and store it securely.
 
-   Every later `wallet` command asks for the password at `Wallet password:`. To skip the prompt, for example in a script, set it in the `LEE_WALLET_PASSWORD` environment variable. To change the password later, run `wallet set-password`.
+:::note
+Every later `wallet` command asks for the password at `Wallet password:`. To skip the prompt, for example in a script, set it in the `LEE_WALLET_PASSWORD` environment variable. To change the password later, run `wallet set-password`.
+:::
 
 ## Verify the connection
 
@@ -109,7 +112,7 @@ In this task, wallet account and transfer commands interact with the `authentica
 
 ### Create and initialise the sender public account
 
-1. Create a sender [public account](../../get-started/glossary.md#public-account) and record the `account_id` value:
+1. Create a sender [public account](../../get-started/glossary.md#public-account) and record the `account_id` and `initial_key` values:
 
    ```bash
    wallet account new public
@@ -129,14 +132,63 @@ In this task, wallet account and transfer commands interact with the `authentica
 
    You should see `Balance 0, nonce 0` in the output. New accounts start empty and not owned, and you don't need to initialise them: the `authenticated-transfer` program can credit native tokens to any account.
 
-### Fund the sender account
+### Bridge tokens from the Logos Blockchain to fund the sender account
 
-1. Send native tokens to the sender account in one of these ways:
+1. Bridging tokens from the Logos Blockchain to the LEZ requires metadata with the LEZ recipient's `initial_key` to be provided. To build the correct Zone metadata from the sender's `initial key`, run:
 
-   - Bridge tokens from the Logos Blockchain with a [channel deposit](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md). In **Metadata**, paste the sender account ID without its `Public/` prefix.
-   - Have another testnet user transfer native tokens to the sender account ID.
+   ```bash
+   # Build metadata from initial key in base58
+   python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <SENDER_INITIAL_KEY>
+   ```
 
-1. Check the sender account balance:
+   :::warning
+   Do not use the account ID when generating the metadata, and do not use the initial key without the `0100` prefix, or without converting to base58! Bridging notes with faulty metadata will result in a loss of funds.
+   :::
+
+1. Create a note with the value you wish to bridge via a transfer transaction:
+
+   ```bash
+   # Create a note with the value you wish to bridge. FUNDING_KEY is the public wallet key from which you want to bridge tokens
+   #
+   # Arguments: key to receive UTXO change, list of keys to fund the transaction, recipient key, amount
+   logosctl call blockchain_module wallet_transfer_funds \
+      str:<FUNDING_KEY> \
+      'json:["<FUNDING_KEY>"]' \
+      str:<FUNDING_KEY> \
+      str:<AMOUNT> \
+      ""
+   ```
+
+   - Make sure you have enough value to pay for transaction fees in addition to the amount being sent.
+
+1. Get the new note's ID with the following script:
+
+   ```bash
+   logosctl call blockchain_module wallet_get_notes str:<FUNDING_KEY> "" | jq -r .result.value | jq '.notes[] | select(.value == "<AMOUNT>")'
+   ```
+
+ 1. With the note ID from the previous step, initiate a channel deposit to the LEZ:
+
+   ```bash
+   # Send channel deposit from Blockchain node to LEZ account
+   #
+   # Arguments: 
+   # Channel ID
+   # Note IDs to send
+   # Metadata
+   # Key to receive UTXO change
+   # List of keys to fund the transaction
+   # Amount
+   logosctl call blockchain_module channel_deposit_with_notes \
+      str:<LEZ_CHANNEL_ID> \
+      'json:["<NOTE_ID>"]' \
+      str:<METADATA> \
+      str:<FUNDING_KEY> \
+      'json:["<FUNDING_KEY>"]' \
+      str:<AMOUNT> \
+     ```
+
+1. After the transaction is finalised (about 7 hours on testnet), check the sender account balance:
 
    ```bash
    wallet account get --account-id <sender_public_account_id>

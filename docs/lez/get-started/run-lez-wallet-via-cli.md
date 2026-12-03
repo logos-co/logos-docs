@@ -198,31 +198,24 @@ In this task, wallet account and transfer commands interact with the `authentica
 
 ### Create and fund the recipient public account
 
-1. Create a recipient public account and record the `account_id` value:
+1. Create a recipient public account and record the `account_id` and `initial_key` values:
 
    ```bash
    wallet account new public
    ```
 
-1. Optional: check the fee before you send. Add `--dry-run` to the send command in the next step. The wallet then simulates the transfer and prints its cost, including `fee at head` and `reserve at head`, without sending anything. The sender needs to hold `37` plus the reserve.
+ - Optional: check the fee before you send. Add `--dry-run` to the send command in the next step. The wallet then simulates the transfer and prints its cost, including `fee at head` and `reserve at head`, without sending anything. The sender needs to hold `37` plus the reserve.
 
 1. Send 37 tokens from sender to recipient:
 
    ```bash
    wallet auth-transfer send \
        --from <sender_public_account_id> \
-       --to <recipient_public_account_id> \
+       --to-initial-key <recipient_initial_key> \
        --amount 37
    ```
 
-   Example:
-
-   ```bash
-   wallet auth-transfer send \
-       --from Public/14TYHiuzKiNR1ydETpr9mJMkjY6jf1hQFZ11d3X8Tc7N \
-       --to Public/74zHyMW81mtfcd6VMaLnpnAna8k2V4AN2Ygyy9LcEAQQ \
-       --amount 37
-   ```
+   - Use `--to` with the recipient's account ID instead of `--to-initial-key` when sending to an account that has already been used.
 
 1. Check sender and recipient balances:
 

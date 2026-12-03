@@ -134,15 +134,14 @@ In this task, wallet account and transfer commands interact with the `authentica
 
 ### Bridge tokens from the Logos Blockchain to fund the sender account
 
-1. Bridging tokens from the Logos Blockchain to the LEZ requires metadata with the LEZ recipient's `initial_key` to be provided. To build the correct Zone metadata from the sender's `initial key`, run:
+1. Bridging tokens from the Logos Blockchain to the LEZ requires metadata with the LEZ recipient's `initial_key` to be provided. The metadata is the prefix `0100` followed directly by the sender's `initial key`, in hex:
 
-   ```bash
-   # Build metadata from initial key in base58
-   python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <SENDER_INITIAL_KEY>
+   ```text
+   0100<SENDER_INITIAL_KEY>
    ```
 
    :::warning
-   Do not use the account ID when generating the metadata, and do not use the initial key without the `0100` prefix, or without converting to base58. Bridging notes with faulty metadata will result in a loss of funds.
+   Do not use the account ID as the metadata, and do not use the initial key without the `0100` prefix. Bridging notes with faulty metadata will result in a loss of funds.
    :::
 
 1. Create a note with the value you wish to bridge via a transfer transaction:
@@ -167,25 +166,30 @@ In this task, wallet account and transfer commands interact with the `authentica
    logosctl call blockchain_module wallet_get_notes str:<FUNDING_KEY> "" | jq -r .result.value | jq '.notes[] | select(.value == "<AMOUNT>")'
    ```
 
- 1. With the note ID from the previous step, initiate a channel deposit to the LEZ:
+1. With the note ID from the previous step, initiate a channel deposit to the LEZ. For `<LEZ_CHANNEL_ID>`, use the **Blockchain channel** value in [Testnet endpoints](../../get-started/testnet-endpoints.md):
 
    ```bash
    # Send channel deposit from Blockchain node to LEZ account
    #
-   # Arguments: 
+   # Arguments:
    # Channel ID
-   # Note IDs to send
+   # Note IDs to send (the full value of each note is deposited)
    # Metadata
    # Key to receive UTXO change
-   # List of keys to fund the transaction
-   # Amount
+   # List of keys to fund the transaction fee
+   # Maximum transaction fee
+   # Optional tip (leave empty for the current tip)
    logosctl call blockchain_module channel_deposit_with_notes \
       str:<LEZ_CHANNEL_ID> \
       'json:["<NOTE_ID>"]' \
-      str:<METADATA> \
+      str:0100<SENDER_INITIAL_KEY> \
       str:<FUNDING_KEY> \
       'json:["<FUNDING_KEY>"]' \
-      str:<AMOUNT> \
+      str:<MAX_TX_FEE> \
+      str:
+   ```
+   
+   - The fee is paid from the funding key's other notes, not from the note you deposit. If the call returns `tx_fee(...) exceeds max_tx_fee(...)`, set `<MAX_TX_FEE>` above the `tx_fee` value it shows.
      ```
 
 1. After the transaction is finalised (about 7 hours on testnet), check the sender account balance:

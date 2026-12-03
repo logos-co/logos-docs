@@ -27,7 +27,7 @@ The steps continue from [Run a Logos node with Blockchain, Storage, and Delivery
 :::info[Prerequisites]
 
 - A Logos node set up with [Run a Logos node with Blockchain, Storage, and Delivery](./run-logos-node-blockchain-storage-delivery.md), with the daemon running and the Blockchain, Storage, and Delivery modules started.
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
 - A [Prometheus](https://prometheus.io/docs/prometheus/latest/installation/) server that can reach the node over TCP, on the same host or on your private network.
 :::
 

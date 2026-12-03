@@ -45,7 +45,7 @@ With this tutorial, you will install the [Logos Blockchain](../../get-started/gl
    - For joining the testnet or a short-lived node: SSD with 1-2 GB free.
    - Expected for a long-lived mainnet node: SSD with 100+ GB free with ability to expand storage on demand.
 - Network: Relatively reliable network connection. 1Mbps of free bandwidth.
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 :::
 
@@ -402,5 +402,6 @@ After a restart, the node first replays the blocks it already stored. The `start
 - [Build an application with Logos SQL](../logos-sql/build-application-with-logos-sql.md)
 - [Bridge assets between Logos Blockchain and a Zone](../zone-sdk/bridge-assets-between-blockchain-and-zone.md)
 - [Inscribe data on-chain using the Zone SDK](../zone-sdk/inscribe-data-on-chain-using-zone-sdk.md)
+- [Run an LEZ wallet via the CLI](../../lez/get-started/run-lez-wallet-via-cli.md)
 - [Run an LEZ Indexer](../../lez/follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../../lez/sequencing/run-decentralised-lez-sequencer.md)

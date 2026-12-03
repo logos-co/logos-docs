@@ -36,7 +36,7 @@ You can install Logos Basecamp in two ways:
 - A supported OS:
     - Linux x86_64 or aarch64 with glibc 2.39 or later, such as Ubuntu 24.04 or later
     - macOS 14 or later on Apple silicon
-    - Windows 10 or 11 x86_64 (native installer; see [apps available on Windows](#apps-available-on-windows))
+    - Windows 10 or 11 x86_64 (native installer; see the "Apps available on Windows" callout in [Install from a prebuilt release](#install-from-a-prebuilt-release))
     - WSL2 with Ubuntu 24.04 or later on Windows 11 (or Windows 10 21H2+ with WSLg for GUI support) is also supported
 - 4 GB RAM minimum (8 GB recommended) and ~2 GB free disk space.
 - For the source build only: **Nix** with flakes enabled.

@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up the Nix functions logos-module-builder provides for building modules.
 custom_edit_url: https://github.com/logos-co/logos-module-builder/blob/master/docs/nix-api.md
 source_repo: logos-co/logos-module-builder
-source_version: 0.3.3
+source_version: 0.4.0
 ---
 
 # Module builder Nix API reference
@@ -17,8 +17,8 @@ source_version: 0.3.3
 #### Look up the Nix functions logos-module-builder provides for building modules.
 
 :::note[Mirrored page]
-This page mirrors [`docs/nix-api.md`](https://github.com/logos-co/logos-module-builder/blob/0.3.3/docs/nix-api.md) from
-`logos-module-builder` 0.3.3, and is regenerated automatically after each release. To change it, edit
+This page mirrors [`docs/nix-api.md`](https://github.com/logos-co/logos-module-builder/blob/0.4.0/docs/nix-api.md) from
+`logos-module-builder` 0.4.0, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-module-builder`](https://github.com/logos-co/logos-module-builder), not this page.
 :::
 
@@ -52,7 +52,7 @@ mkLogosModule {
   configOverrides = { };
   preConfigure = "";           # String or function: { externalLibs }: "..."
   postInstall = "";
-  logosStandalone = null;      # Override logos-standalone-app for `nix run`
+  postFixup = "";              # After strip and re-signing: for prebuilt, signed payloads
 }
 ```
 
@@ -111,7 +111,7 @@ externalLibInputs = {
 };
 ```
 
-**Per-system overrides** — `systems.<system>` reads one target from another package set, under other names, for an input that does not publish that target as `packages.<system>` (see [external-libraries.md](https://github.com/logos-co/logos-module-builder/blob/0.3.3/docs/external-libraries.md#builds-published-under-another-system)):
+**Per-system overrides** — `systems.<system>` reads one target from another package set, under other names, for an input that does not publish that target as `packages.<system>` (see [external-libraries.md](https://github.com/logos-co/logos-module-builder/blob/0.4.0/docs/external-libraries.md#builds-published-under-another-system)):
 
 ```nix
 externalLibInputs = {
@@ -229,11 +229,15 @@ postInstall = ''
 '';
 ```
 
-#### logosStandalone (optional)
-Override the `logos-standalone-app` used for `nix run`. By default, `logos-module-builder` bundles `logos-standalone-app` internally and automatically wires up `apps.default` for UI modules (`"type": "ui"` or QML modules). You only need this parameter if you want to use a custom build of `logos-standalone-app`.
+#### postFixup (optional)
+Shell commands run after the fixup phase, as a string or a function of `{ pkgs, system }`. Files added
+here skip strip, patching and the darwin re-signing hook, so a prebuilt payload that must arrive byte for
+byte, such as a signed app the module starts, keeps its signature.
 
 ```nix
-logosStandalone = my-custom-standalone-app;
+postFixup = { pkgs, system }: ''
+  cp -R ${helperFor system}/LogosQR.app $out/lib/
+'';
 ```
 
 ### Return Value
@@ -315,7 +319,6 @@ mkLogosQmlModule {
   configOverrides = { };
   preConfigure = "";
   postInstall = "";
-  logosStandalone = null;
 }
 ```
 
@@ -343,7 +346,8 @@ mkLogosQmlModule {
 
   apps = {
     <system> = {
-      default = <logos-standalone-app runner>;  # always present
+      default = <the module in Basecamp standalone mode>;  # always present
+      ui-tests = <tests/*.mjs, headless, in Basecamp>;     # when tests/*.mjs exist
     };
   };
 
@@ -475,7 +479,7 @@ logos-module-builder.lib.common.getPluginFilename pkgs "my_module"
 
 ### collectAllModuleDeps
 
-Recursively resolve all module dependencies (direct + transitive) from flake inputs. Returns a flat attrset mapping module names to their LGX derivations. Used internally by `mkStandaloneApp` to bundle dependencies.
+Recursively resolve all module dependencies (direct + transitive) from flake inputs. Returns a flat attrset mapping module names to their LGX derivations.
 
 ```nix
 logos-module-builder.lib.common.collectAllModuleDeps system flakeInputs depNames
@@ -516,22 +520,6 @@ logos-module-builder.lib.mkExternalLib.buildExternalLibs {
   pkgs = ...;
   config = ...;
   externalInputs = { };
-}
-```
-
-### mkStandaloneApp
-
-Build the `apps.default` entry for `nix run`.
-
-```nix
-logos-module-builder.lib.mkStandaloneApp {
-  pkgs = ...;
-  standalone = logos-standalone-app.packages.${system}.default;
-  plugin = self.packages.${system}.default;
-  metadataFile = ./metadata.json;
-  dirName = "logos-my-module-plugin-dir";  # optional
-  format = "qt-plugin";                    # or "qml"
-  moduleDeps = { };                        # resolved module deps (LGX packages)
 }
 ```
 

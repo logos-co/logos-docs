@@ -20,26 +20,26 @@ sidebar_position: 3
 #### Emit typed events from an LEZ program and read them back from an LEZ Indexer by program, selector, transaction or block range.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) can emit typed **events** while it runs: a deposit, a swap, a delivery, or anything else off-chain consumers should see without re-deriving it from state changes. An LEZ Indexer stores the events it is configured to keep and serves them over JSON-RPC with exact-match filtering. Events are the basis for explorers, bots, bridges and any service that reacts to on-chain activity.
 
-This procedure uses the bridge program's `Deposit` event in the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.3.2) as its example. It walks through how a program defines and emits an event, how an indexer decides which events to keep, and how a client queries and streams them. It is for program developers who want to expose activity, and for developers building services that consume it.
+This procedure uses the bridge program's `Deposit` event in the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1) as its example. It walks through how a program defines and emits an event, how an indexer decides which events to keep, and how a client queries and streams them. It is for program developers who want to expose activity, and for developers building services that consume it.
 
 Events are not stored in blocks and no hash commits to them. Re-executing a block produces them again, so any party holding the chain can re-derive the same event stream.
 
 :::info[Prerequisites]
 
-- A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone) at `v0.3.2`, to read the example code.
+- A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone) at `v0.4.1`, to read the example code.
 - A running [LEZ Indexer](./run-lez-indexer.md). The indexer serves JSON-RPC on `http://localhost:8779` by default.
 - [`curl`](https://curl.se/) and [`jq`](https://jqlang.org/). To stream events, a WebSocket client such as [`websocat`](https://github.com/vi/websocat).
-- An understanding of [how LEZ programs update account state](../introduction-to-the-logos-execution-zone.md#how-programs-update-account-state). It is also helpful to have gone through [Write an LEZ program that updates an account via `plan` and `apply`](../programs/write-lez-program-with-plan-and-apply.md).
+- An understanding of [how LEZ programs update account state](../introduction-to-the-logos-execution-zone.md#how-programs-update-account-state). It is also helpful to have gone through [Write an LEZ program that handles messages](../programs/write-lez-program-that-handles-messages.md).
 :::
 
 ## What to expect
 
-- You can define an event type with a stable selector and emit it from a program's `plan` function.
+- You can define an event type with a stable selector and emit it from a program's message handler.
 - You can configure an LEZ Indexer to keep all events, or only the programs and selectors you care about.
 - You can query stored events with `getEvents` and stream new ones with `subscribeToEvents`.
 
@@ -47,20 +47,21 @@ Events are not stored in blocks and no hash commits to them. Re-executing a bloc
 
 An event is defined as a `ProgramEvent { selector: [u8; 8], data: Vec<u8> }`. The selector here tells consumers which event type the data holds. By convention, it is the first 8 bytes of `sha256("<program>::<EventName>")`, so consumers can compute it without a registry. Nothing enforces the convention at runtime.
 
-1. Open [`lez/programs/bridge/core/src/event.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.3.2/lez/programs/bridge/core/src/event.rs). It defines the event as a struct that derives the `borsh` traits, pins the selector as a constant next to the name it is derived from, and provides byte conversions:
+1. Open [`lez/programs/bridge/core/src/event.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/programs/bridge/core/src/event.rs). It defines the event as a struct that derives the `borsh` traits, pins the selector as a constant next to the name it is derived from, and provides byte conversions:
 
    ```rust
    #[derive(Debug, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
    pub struct Deposit {
        pub l1_deposit_op_id: [u8; 32],
        pub recipient_id: AccountId,
-       pub amount: u64,
+       pub amount: BridgeAmount,
    }
 
    impl Deposit {
        pub const SELECTOR: [u8; 8] = [0xcd, 0x49, 0x9a, 0xe5, 0x48, 0xcd, 0xf2, 0x3d];
        pub const SELECTOR_NAME: &str = "bridge::Deposit";
 
+       #[must_use]
        pub fn to_bytes(&self) -> Vec<u8> {
            borsh::to_vec(self).expect("Deposit serializes")
        }
@@ -71,37 +72,43 @@ An event is defined as a `ProgramEvent { selector: [u8; 8], data: Vec<u8> }`. Th
    }
    ```
 
-   Put the event types in a `core` crate that both the program and its off-chain consumers depend on, so both sides decode the same layout.
+   `BridgeAmount` is a `u64`, defined in the same crate. Put the event types in a `core` crate that both the program and its off-chain consumers depend on, so both sides decode the same layout.
 
    :::tip
    To compute a selector from the command line, run `printf 'bridge::Deposit' | sha256sum | cut -c1-16`. The output here is `cd499ae548cdf23d`, the same hex string you use in queries.
    :::
 
-## Step 2: Emit the event from `plan`
+## Step 2: Emit the event from the message handler
 
-Events are declared in a program's `plan` function, the [state-blind entrypoint](../introduction-to-the-logos-execution-zone.md#how-programs-update-account-state) that also declares the program's effects and chained calls.
+In LEZ v0.4, a program handles each message it receives and returns a `Response`: the actor's new state, the messages it sends, and the events it emits.
 
-1. Open [`lez/programs/bridge/src/main.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.3.2/lez/programs/bridge/src/main.rs) and find the end of `plan`. After declaring its effect and its chained transfer, the bridge emits the deposit:
+1. Open [`lez/programs/bridge/src/main.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/programs/bridge/src/main.rs) and find the end of `handle_message`. After it writes the deposit receipt and sends the transfer to the recipient, the bridge emits the deposit:
 
    ```rust
-   plan.event(ProgramEvent {
-       selector: bridge_core::event::Deposit::SELECTOR,
-       data: bridge_core::event::Deposit {
-           l1_deposit_op_id,
+   Response::set_state(RECEIPT_MARKER.to_vec())
+       .send(custody_transfer(
+           bridge_core::compute_bridge_account_id(bridge),
+           bridge_core::compute_bridge_seed(),
            recipient_id,
-           amount,
-       }
-       .to_bytes(),
-   });
-   plan
+           u128::from(amount),
+       ))
+       .event(ProgramEvent {
+           selector: bridge_core::event::Deposit::SELECTOR,
+           data: bridge_core::event::Deposit {
+               l1_deposit_op_id,
+               recipient_id,
+               amount,
+           }
+           .to_bytes(),
+       })
    ```
 
-   `plan.event(..)` adds the event to `PlanOutput.events`. It changes no state.
+   `.event(..)` adds the event to the `events` of the `Response`. It changes no state.
 
-1. Note how the runtime records the event. When the transaction executes, the runtime stamps each event with the emitting program's account ID and stores it as a `TransactionEvent { account_id, event }`. A program cannot emit an event that appears to come from another program. Within a transaction:
+1. Note how the runtime records the event. When the transaction executes, the runtime stamps each event with the account ID of the program that emitted it and stores it as a `TransactionEvent { account_id, event }`. A program cannot emit an event that appears to come from another program. Within a transaction:
 
-   - Events come out in emission order, and events from chained calls follow depth-first pre-order.
-   - An event from a chained call is attributed to the program that was called, not to its caller.
+   - Events come out in the order they are emitted.
+   - An event from a program that received a message from another program is attributed to the receiving program, not to the sender.
    - Events are grouped per transaction as `TxEvents { tx_index, tx_hash, events }`.
 
 :::warning
@@ -219,7 +226,7 @@ The indexer only ingests finalised blocks, so an event becomes available to quer
 
    **Expected result:** the indexer replies with a subscription ID, then sends one notification per matching event record as new blocks finalise.
 
-1. To read events from C or another language with C bindings, use the FFI instead of RPC. The indexer FFI exposes `query_events(indexer, from_block, to_block, tx_hash, program_account_id, selector)` in [`lez/indexer/ffi/src/api/query.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.3.2/lez/indexer/ffi/src/api/query.rs), and the sequencer FFI exposes `sequencer_ffi_query_events` with the same filter fields and span cap. `from_block` is required and `to_block` is an optional value, not a pointer; pass a null pointer for any of `tx_hash`, `program_account_id` and `selector` you do not set, and free the returned vector when you are done.
+1. To read events from C or another language with C bindings, use the FFI instead of RPC. The indexer FFI exposes `query_events(indexer, from_block, to_block, tx_hash, program_account_id, selector)` in [`lez/indexer/ffi/src/api/query.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/indexer/ffi/src/api/query.rs), and the sequencer FFI exposes `sequencer_ffi_query_events` with the same filter fields and span cap. `from_block` is required and `to_block` is an optional value, not a pointer; pass a null pointer for any of `tx_hash`, `program_account_id` and `selector` you do not set, and free the returned vector when you are done.
 
 ## Troubleshooting
 

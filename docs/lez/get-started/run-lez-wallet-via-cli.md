@@ -142,7 +142,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    ```
 
    :::warning
-   Do not use the account ID when generating the metadata, and do not use the initial key without the `0100` prefix, or without converting to base58! Bridging notes with faulty metadata will result in a loss of funds.
+   Do not use the account ID when generating the metadata, and do not use the initial key without the `0100` prefix, or without converting to base58. Bridging notes with faulty metadata will result in a loss of funds.
    :::
 
 1. Create a note with the value you wish to bridge via a transfer transaction:

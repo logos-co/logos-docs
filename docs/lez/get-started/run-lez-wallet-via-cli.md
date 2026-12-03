@@ -261,7 +261,7 @@ The following are all the commands available for the `wallet` CLI, what they are
 | `wallet restore-keys`    | Keys restore from the recovery phrase at given `depth`               |
 | `wallet help`            | Help                                                                 |
 
-Fee options, such as `--dry-run`, `--max-fee`, `--tip`, and `--fee-payer`, work with every command that sends a transaction. Run `wallet help` to list them.
+Fee options are global flags that apply to any command that sends a transaction: `--dry-run` and `--tip` for both kinds, `--max-fee` and `--gas-limit` for public transactions, and `--fee-payer` and `--refund-to` for privacy-preserving ones. Run `wallet help` to list them.
 
 ## Next steps
 

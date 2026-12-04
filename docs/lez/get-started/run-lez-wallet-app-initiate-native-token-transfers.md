@@ -186,7 +186,7 @@ The password doesn't decrypt the wallet's storage file. Enter the password again
 
 ### Why does Send stay disabled in the Review fee dialogue?
 
-The dialogue enables **Send** only for the fee it last simulated. After you change a fee field, click **Update estimate**. If the dialogue says that the maximum fee is below the lowest the sequencer accepts, raise **Maximum fee** or clear the field.
+The dialogue enables **Send** only for the fee it last simulated. After you change a fee field, click **Update estimate**. If the dialogue says that the maximum fee is below the lowest the sequencer accepts, raise **Maximum fee** or clear the field. If it says that the transaction would revert, **Send** stays disabled unless you tick **Send anyway (the fee is still charged)**. Don't: the transaction would fail and still pay its fee. Click **Cancel** and check the transfer details instead.
 
 ## Next steps
 

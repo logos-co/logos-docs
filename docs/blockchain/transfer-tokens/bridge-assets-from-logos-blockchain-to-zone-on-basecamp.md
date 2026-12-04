@@ -65,7 +65,8 @@ An LEZ deposit names the account it credits in its metadata. The metadata is not
 1. Read the account's initial key from a copy of the wallet folder, replacing `<ACCOUNT_ID>` with the account ID you copied. On Linux:
 
    ```bash
-   cp -r ~/.local/share/Logos/LogosBasecamp/module_data/lez_core/*/wallet /tmp/lez-wallet
+   rm -rf /tmp/lez-wallet
+   cp -r ~/.local/share/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet /tmp/lez-wallet
    LEE_WALLET_HOME_DIR=/tmp/lez-wallet wallet account get --keys --account-id Public/<ACCOUNT_ID>
    rm -r /tmp/lez-wallet
    ```

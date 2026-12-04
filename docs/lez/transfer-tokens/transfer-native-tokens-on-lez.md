@@ -169,4 +169,4 @@ A transfer by `npk` and `vpk` leaves a pending message instead of crediting the 
 
 ### Why does a transfer fail because the sender's balance can't cover the fee?
 
-The sender, or the account that pays the fee, holds less than the amount plus the fee reserve. Run the same command with `--dry-run` to see the fee, then fund the account or choose another payer with `--fee-payer`.
+The sender, or the account that pays the fee, holds less than the amount plus the fee reserve. If the sender holds at least the amount you are sending, run the same command with `--dry-run` to see the fee; if it holds less than the amount, the dry run fails the same way, so fund the account first or choose another payer with `--fee-payer`.

@@ -20,26 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. It's a component of the Logos project. You can use the wallet CLI to invoke LEZ's authenticated-transfers [program](../../get-started/glossary.md#program) to transfer native tokens between public and private accounts.
-
-On LEZ, public and private accounts differ in where their state lives and how transfers update that state.
-
-- Public accounts
-  - Live on-chain.
-  - Identified by a 32-byte [account](../../get-started/glossary.md#account) ID derived from the public key
-  - The private key signs transactions and authorises program executions.
-- Transfers between public accounts
-  - Validators execute the authenticated-transfers program transparently.
-  - The public state (the on-chain map from [public account](../../get-started/glossary.md#public-account) IDs to their account states) is updated in place by debiting the sender's public account and crediting the recipient's public account.
-- Private accounts
-  - Structurally identical to public accounts, but their values are stored off-chain.
-  - Use two keypairs: [nullifier keys](../../get-started/glossary.md#nullifier-keys) for privacy-preserving executions and [viewing keys](../../get-started/glossary.md#viewing-keys) for encrypting and decrypting values.
-  - The [private account](../../get-started/glossary.md#private-account) ID is derived from the [nullifier public key](../../get-started/glossary.md#nullifier-public-key) and the viewing public key.
-  - Only the owner's keys can modify a private account. Anyone else credits it with a pending message, which the owner then receives into the account.
-- Transfers involving any private account
-  - The execution is privacy-preserving.
-  - The transfer generates a zero-knowledge proof of correct execution locally, and submits the proof for validators to verify. Each update to the private state produces a new commitment (a 32-byte, hash-like binding to the actual values), and the previous commitment is marked as spent via a nullifier set so only the latest version can be used, while the actual private values remain local to the account owner.
-  - Any public accounts involved are still updated visibly on-chain.
+The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. You can use the wallet CLI to invoke LEZ's authenticated-transfers [program](../../get-started/glossary.md#program) to transfer native tokens to both public and private accounts.
 
 :::danger
 Transfers are irreversible. Double-check all details before proceeding.
@@ -52,58 +33,19 @@ Transfers are irreversible. Double-check all details before proceeding.
 
 ## What to expect
 
-- The authenticated-transfers program manages native token transfers and enforces authenticated debits. When making transfers, you use the wallet CLI to interact with the program.
-  - The authenticated-transfers program is built into LEZ rather than published in [`lez-programs`](https://github.com/logos-blockchain/lez-programs) with an IDL, so the [SPEL CLI](https://github.com/logos-co/spel) can't drive it.
-- You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer. To send to a public account that has never been used, pass its initial key with `--to-initial-key` instead of its account ID with `--to`.
+- You can use the LEZ wallet CLI to interact with the native token program.
+- You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer.
+  - To send to a public account that has never been used, pass its initial key with `--to-initial-key` instead of its account ID with `--to`.
 - You can transfer native tokens to public accounts and verify balances on-chain.
-- Your private account balances are in your local wallet storage and rely on zero-knowledge proofs for privacy.
-- Every transfer pays a fee. A public transfer pays it from the sender. A transfer that involves a private account pays it from one of your private accounts that can cover it, or from the public sender when none can. To choose the account that pays, add `--fee-payer ACCOUNT-TYPE/ACCOUNT-ID` to the command. To see the fee before you send, add `--dry-run`.
 
-## Step 1: Create and fund a sender account
-
-1.  Create a public account or private account according to your needs.
-
-    - Public account:
-
-    ```sh
-    wallet account new public
-    ```
-
-    - Private account:
-
-    ```sh
-    wallet account new private
-    ```
-
-    If you create a public account, the output includes the account ID and its initial key. If you create a private account, the output includes the account ID, nullifier public key (`npk`), and [viewing public key](../../get-started/glossary.md#viewing-public-key) (`vpk`).
-
-    :::info
-    Your account keys and data are stored in the local file `$HOME/.lee/wallet/storage.json`.
-    :::
-
-1.  Use the `wallet account ls` command to confirm the accounts are created successfully. You should see a list showing all of your accounts.
-
-    ```sh
-    wallet account ls
-    ```
-    
-1.  Fund the sender account. Bridge tokens from the Logos Blockchain with a [channel deposit](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), pasting the account ID without its `Public/` prefix in **Metadata**, or have another testnet user transfer native tokens to it. A deposit can only fund a public account.
-1.  Confirm your account balance after funding using the `wallet account get` command:
-
-    ```sh
-    wallet account get --account-id ACCOUNT-TYPE/ACCOUNT-ID
-    ```
-
-    The output shows `Balance` followed by a number greater than `0`. The balance needs to cover the amount you send plus the fee.
-
-## Step 2: Transfer tokens
+## Step 1: Transfer tokens
 
 When transferring native tokens using the `wallet auth-transfer send` command, you specify the sender account with its account ID.
 
 There are two ways to specify the recipient account depending on the account type:
 
-- [Method 1: Use the recipient account ID](transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id)
-- [Method 2: Use the recipient account `npk` and `vpk`](transfer-native-tokens-on-lez.md#method-2-transfer-tokens-using-the-recipient-account-npk-and-vpk)
+- [Method 1: Use the recipient account ID](#method-1-transfer-tokens-using-the-recipient-account-id)
+- [Method 2: Use the recipient account `npk` and `vpk`](#method-2-transfer-tokens-using-the-recipient-account-npk-and-vpk)
 
 With the recipient account ID, you can transfer native tokens across the following account types:
 
@@ -135,6 +77,10 @@ wallet auth-transfer send \
     --to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID \
     --amount TOKEN-AMOUNT
 ```
+
+:::warning
+A public recipient account that has never been used can't receive via its ID. To send to it, replace `--to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID` with `--to-initial-key RECIPIENT-INITIAL-KEY`, using the initial key that `wallet account new public` printed for that account.
+:::
 
 For example, to transfer 17 tokens from the public account with ID `Ev1JprP9BmhbFVQyBcbznU8bAXcwrzwRoPTetXdQPAWS` to the private account with ID `HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL`, you run:
 
@@ -187,7 +133,7 @@ To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Pr
 
        Receiving is itself a transaction, and its fee is paid out of the received amount.
 
-## Step 3: Verify the transfer
+## Step 2: Verify the transfer
 
 Confirm the transfer by checking the balances of both accounts using the `wallet account get` command.
 

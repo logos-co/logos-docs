@@ -28,10 +28,15 @@ The node first asks one of the network's membership allocators, which grants a m
 
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - Network access to the testnet sequencer [`https://testnet.lez.logos.co/`](https://testnet.lez.logos.co/).
-- Only if no allocator grants a membership: `250000000` units of native LEZ tokens for the payer account, from one of these sources:
+- Approximately 1 GB free disk for the downloaded module packages.
+
+**The following are required only if no allocator grants a membership**
+
+- `250000000` units of native LEZ tokens for the payer account, from one of these sources:
    - A [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) wallet you can [bridge assets](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md) from.
    - A LEZ account you already hold on the testnet Zone, with enough extra to cover the transfer's own fee.
-- Approximately 1 GB free disk for the downloaded module packages.
+- [The LEZ wallet CLI installed](../get-started/run-lez-wallet-via-cli.md)
+
 :::
 
 ## What to expect
@@ -68,13 +73,13 @@ The node first asks one of the network's membership allocators, which grants a m
 
    ![The RLN panel of Delivery Demo showing Membership active, 600 / 600 messages left, and the membership hash](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-active.png)
 
-1. If **Membership** reads `active`, you are done. If it still reads `unknown` after 15 minutes, no allocator granted a membership: continue with [Step 4](#step-4-find-the-payer-account) to fund the registration yourself.
+1. If **Membership** reads `active`, you are done. If it still reads `unknown` after 15 minutes, no allocator granted a membership: continue with [Step 4](#step-4-find-the-payer-initial-key) to fund the registration yourself.
 
 The membership is stored with the node's keystore in Basecamp's data directory. Later launches of Basecamp pick it up, and nothing is requested, registered, or paid again.
 
-## Step 4: Find the payer account
+## Step 4: Find the payer initial key
 
-Creating the node also creates its LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer has to pay for the registration.
+Creating the Delivery node also creates a related LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer has to pay for the registration.
 
 1. Read the payer account ID from the wallet in Basecamp's data directory. On Linux, with the default data directory:
 
@@ -101,6 +106,14 @@ Creating the node also creates its LEZ wallet and derives a payer account from i
        s = A[r] + s
    print("1" * ((len(h) - len(h.lstrip("0"))) // 2) + s)' $ACCOUNT
    ```
+
+1. The payer is a new account, so fund it by its initial key, not its account ID. To read the initial key, [install the wallet CLI](../get-started/run-lez-wallet-via-cli.md) and run it on a copy of the payer's wallet folder, replacing `<BASE58>` with the value above:
+
+     ```bash
+     cp -r ~/.local/share/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home /tmp/payer-wallet
+     LEE_WALLET_HOME_DIR=/tmp/payer-wallet wallet account get --keys --account-id Public/<BASE58>
+     rm -r /tmp/payer-wallet
+     ```
 
 ## Step 5: Fund the payer account
 

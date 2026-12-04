@@ -394,7 +394,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
      -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<tx-hash>"]}'
    ```
 
-   **Expected result:** the call succeeded, and the fee and refund match the dry run in Step 6:
+   **Expected result:** the call succeeded, and the fee and refund match your own dry run in Step 6. If your dry run reported different metered cycles from the sample, `gas_exec`, `fee_base`, and `refund` differ here too:
 
    ```json
    {"jsonrpc":"2.0","id":1,"result":{"success":true,"fee":{"gas_exec":6761,"gas_stor":455,"fee_base":57728,"tip":0,"refund":13528}}}
@@ -418,7 +418,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
    just run-wallet account get --account-id Public/$A
    ```
 
-   **Expected result:**
+   **Expected result:** the nonce is `4`. The balance is `9999999920804` if your dry run in Step 6 reported 6761 metered cycles. Otherwise it is `9999999978532` minus your `fee at head` from Step 6:
 
    ```text
    Balance 9999999920804, nonce 4
@@ -465,7 +465,7 @@ The wallet simulated the transaction, and it reverted for the reason shown. Corr
 
 ### The wallet prints `Incorrect fee`
 
-The sequencer refused the transaction at admission, and the payer's nonce didn't advance. The error gives no further detail. The usual causes are:
+The sequencer refused the transaction at admission, and the payer's nonce didn't advance. The text after `Incorrect fee:` gives the reason, for example `max_fee 4000 below the fee reserve 4432` or `payer <account-id> holds 3000 but the fee reserve is 4696`. The usual causes are:
 
 - `--max-fee` is below the reserve that a dry run reports. Raise it or leave it out.
 - Base fees rose past the headroom between the quote and the submission. Send the transaction again, or raise `--fee-headroom`.

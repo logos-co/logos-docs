@@ -151,7 +151,11 @@ The **Bridge** section withdraws native tokens from one of your public accounts 
 1. In **Amount (TestToken)**, enter the amount to withdraw.
 1.  Click **Withdraw**, then click **Send** in the **Review fee** dialogue.
 
-    A result line displays below the **Withdraw** button. On success, it reads `Success. Tx:` followed by the transaction hash.
+:::warning
+In LEZ v0.4.1, which the testnet runs, withdrawals are disabled. The **Review fee** dialogue says `This transaction would revert: Failed to execute program: Guest panicked: Withdraws are disabled in the current version of LEZ`, and **Send** stays disabled. Click **Cancel**. Don't tick **Send anyway (the fee is still charged)**: the withdrawal would fail and still pay its fee.
+:::
+
+- A result line displays below the **Withdraw** button. On success, it reads `Success. Tx:` followed by the transaction hash.
 
 ## Troubleshooting wallet app setup
 

@@ -17,10 +17,10 @@ sidebar_position: 2
 #### Send public transactions on a local LEZ sequencer and work out what each one reserved, paid, and got refunded.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-Every [public](../../get-started/glossary.md#public-account) transaction you submit to the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) (LEZ) carries a signed fee declaration. The sequencer rejects a transaction without one instead of running it for free. The declaration names a payer, which must be one of the transaction's signers, along with a gas limit, a tip, and a maximum fee. The LEZ wallet builds it for you on every public transaction.
+Every [public](../../get-started/glossary.md#public-account) transaction you submit to the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) (LEZ) carries a signed fee declaration. The sequencer rejects a transaction without one instead of running it for free. The declaration names a payer, which must be one of the transaction's signers, along with a gas limit, a tip, and a maximum fee. The LEZ wallet simulates every public transaction it sends by default, and builds the declaration from the result.
 
 The fee has two parts, each priced by its own per-block base fee: execution gas for the [program](../../get-started/glossary.md#program) cycles a transaction uses, and storage gas for its serialised size in bytes. The sequencer first holds a reserve from the payer that covers the whole gas limit. It then runs the transaction metered under that limit and refunds the part it didn't use:
 
@@ -30,9 +30,9 @@ actual  = min(cycles, gas_limit) × base_fee_exec + tx_bytes × base_fee_stor + 
 refund  = reserve − actual
 ```
 
-A transaction that reverts stays in the block and still pays: up to the point of the revert for a clean non-zero exit, or the full gas limit for a panic or out-of-gas.
+A transaction that reverts stays in the block and still pays: up to the point of the revert for a clean non-zero exit, or the full gas limit for a panic, out-of-gas, or most other failures.
 
-This procedure runs a standalone sequencer on your machine, sends a native transfer and two program calls, and derives each fee from the payer's balance. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users. It uses a local LEZ sequencer because program deployment is not yet fully supported on Testnet v0.3.
+This procedure runs a standalone sequencer on your machine, sends native transfers and program calls, and works out each fee. The wallet reports the cost before sending with `--dry-run`, and the sequencer reports it after inclusion through `getTransactionReceipt`. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users. It uses a local LEZ sequencer, so you need no testnet tokens.
 
 :::info[Prerequisites]
 
@@ -54,11 +54,12 @@ This procedure runs a standalone sequencer on your machine, sends a native trans
      ```
 
 - [Rust](https://www.rust-lang.org/tools/install), installed with `rustup`. The repository's `rust-toolchain.toml` selects Rust 1.98.1 for you.
-- The Risc0 toolchain:
+- The Risc0 toolchain, with `r0vm` at version 3.1.0. Restart your shell after the first command:
 
    ```bash
    curl -L https://risczero.com/install | bash
    rzup install
+   rzup install r0vm 3.1.0
    ```
 
 - [`just`](https://github.com/casey/just) (**1.38 or later**), `curl`, and `git`.
@@ -67,25 +68,25 @@ This procedure runs a standalone sequencer on your machine, sends a native trans
 
 ## What to expect
 
-- You can work out the reserve, the charge, and the refund of a public transaction from its gas limit, its size, and the current base fees.
+- You can work out the reserve, the charge, and the refund of a public transaction, and check them against a dry run and the transaction's receipt.
 - You can tell a transaction that pays storage gas only from one that also pays execution gas.
-- You can see a reverted transaction get charged without changing any state, and fix it by raising the gas limit.
+- You can recognise a reverted transaction from its receipt, and see that it was charged without changing any other state.
 
 ## Step 1: Start a local sequencer
 
-The standalone sequencer runs a local LEZ with no Logos Blockchain node and no Docker. Its debug genesis funds two test accounts, so you need no tokens.
+The standalone sequencer runs a local LEZ with no Logos Blockchain node and no Docker. Its genesis funds two test accounts, so you need no tokens.
 
-1. Clone the LEZ repository and check out the `v0.3.0` release:
+1. Clone the LEZ repository and check out the `v0.4.1` release:
 
    ```bash
    git clone https://github.com/logos-blockchain/logos-execution-zone
    cd logos-execution-zone
-   git checkout v0.3.0
+   git checkout v0.4.1
    ```
 
-   - Use `v0.3.0` for this tutorial even though the Testnet v0.3 zone runs `v0.3.1`. The fee rules are the same in both, but `v0.3.1` removed the wallet's `token` commands that Steps 5 to 7 use.
+   - If you reuse an existing clone, run `just clean` to start from an empty chain. It deletes the local chain data and the wallet storage in `lez/wallet/configs/debug`.
 
-1. Start the sequencer. It stays in the foreground, serves RPC on port `3040`, and produces a block every 15 seconds:
+1. Start the sequencer. It stays in the foreground, serves RPC on `127.0.0.1:3040`, and produces a block every 15 seconds:
 
    ```bash
    RISC0_DEV_MODE=1 just run-sequencer-standalone
@@ -93,16 +94,16 @@ The standalone sequencer runs a local LEZ with no Logos Blockchain node and no D
 
    The first run builds the sequencer in release mode, which takes several minutes.
 
-   **Expected result:** the log shows the RPC server starting, then a new block every 15 seconds:
+   **Expected result:** the log shows that the RPC server started, then a new block every 15 seconds:
 
    ```text
-   INFO  sequencer_rpc_server_actor::actor] Starting RPC Server on 0.0.0.0:3040
-   INFO  sequencer_core] Publishing block 2 on pin <msg-id>
+   RPC Server Actor spawned
+   Publishing block block_id=2 pin=<msg-id>
    ```
 
    - `RISC0_DEV_MODE=1` skips proof generation and verification. Use it on a local chain only.
 
-Run every command in the following steps in a second terminal, from the repository root.
+Run every command in the following steps in a second terminal, from the repository root. Keep using the same terminal, because later steps use variables that earlier steps export.
 
 ## Step 2: Read the current base fees
 
@@ -132,238 +133,357 @@ Run every command in the following steps in a second terminal, from the reposito
 
 ## Step 3: Import the funded test accounts
 
+1. Set an empty wallet password, which skips the password prompt and leaves the wallet storage unencrypted:
+
+   ```bash
+   export LEE_WALLET_PASSWORD=
+   ```
+
 1. Import the two funded genesis accounts that the recipe ships private keys for:
 
    ```bash
    just wallet-import-test-accounts
    ```
 
-   The first wallet command builds the wallet, asks you to set a password, and prints a recovery phrase for the new local wallet.
+   The first wallet command builds the wallet and prints a recovery phrase for the new local wallet.
 
-   **Expected result:** the command lists both accounts, above the local pair the wallet just derived for itself:
+   **Expected result:** the output includes both accounts:
 
    ```text
-   Public/2RHZhw9h534Zr3eq2RGhQete2Hh667foECzXPmSkGni2
-   Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r
-   / Public/<derived-public-id>
-   / Private/<derived-private-id>
+   Imported public account Public/7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain
+   Imported public account Public/6AtC7ekAeMXh9QgiBoUnsb69SVEnCy9DMhCy4nmJDbkh
    ```
 
-   `CbgR6tj5…` starts with a balance of `10000000000000` and `2RHZhw9h…` with `20000000000000`.
+1. Export the account IDs. Account A starts with a balance of `10000000000000` and account B with `20000000000000`:
+
+   ```bash
+   export A=7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain
+   export B=6AtC7ekAeMXh9QgiBoUnsb69SVEnCy9DMhCy4nmJDbkh
+   ```
 
 ## Step 4: Calculate the fee of a native transfer
 
-A native transfer meters no execution gas, so it pays storage gas only. The wallet still reserves the full gas limit up front.
+A native transfer meters no execution gas, so it pays storage gas only.
 
-1. Send 100 from `CbgR6tj5…` to `2RHZhw9h…`:
+1. Dry-run a transfer of 100 from A to B. The wallet simulates it and reports the cost without sending anything:
+
+   ```bash
+   just run-wallet --dry-run auth-transfer send \
+     --from Public/$A --to Public/$B --amount 100
+   ```
+
+   **Expected result:**
+
+   ```text
+   Dry run: nothing sent
+     fee payer:        7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain
+     declared gas:     0
+     metered cycles:   0
+     wire bytes:       587
+     base fees:        exec 8 / stor 8 (height 30)
+     fee at head:      4696 (tip 0)
+     reserve at head:  4696 (max fee 7631)
+     signer authority: 7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain under 11111111111111111111111111111111
+     action:           applies
+   ```
+
+   With no declared gas and no tip, the reserve equals the fee, so nothing is refunded:
+
+   ```text
+   fee     = 587 wire bytes × 8 = 4696
+   reserve = 0 declared gas × 8 + 587 × 8 = 4696
+   max fee = 587 × 13 = 7631
+   ```
+
+1. Send the transfer:
 
    ```bash
    just run-wallet auth-transfer send \
-     --from Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r \
-     --to Public/2RHZhw9h534Zr3eq2RGhQete2Hh667foECzXPmSkGni2 --amount 100
+     --from Public/$A --to Public/$B --amount 100
    ```
 
    **Expected result:** the wallet prints the transaction hash, the block that includes it, and the transaction data, which contains the fee declaration the wallet built:
 
    ```text
+   Transaction hash is <tx-hash>
    Transaction is included in block <n>
-   ... fee: Some(FeeDeclaration { payer: CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r, gas_limit: 2000000, tip: 0, max_fee: 134400000 }) ...
+   Transaction data is ... fee: Some(FeeDeclaration { payer: 7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain, gas_limit: 0, tip: 0, max_fee: 7631 }) ...
    ```
 
    | Field | Value the wallet sets |
    |:---|:---|
-   | `payer` | The first funded signing account of the transaction, here the sender. |
-   | `gas_limit` | The wallet's `gas_limit` setting, `2000000` by default. |
-   | `tip` | Always `0`. |
-   | `max_fee` | `(gas_limit + 100000) × 64`, which is `134400000` at the default gas limit. It caps the reserve, not the charge, and assumes a base fee of at most `64`. |
+   | `payer` | A funded signing account of the transaction, here the sender. |
+   | `gas_limit` | The cycles the simulation measured plus 25%, up to the wallet's `gas_limit` setting. Override it with `--gas-limit`. |
+   | `tip` | `0` unless you pass `--tip`. |
+   | `max_fee` | The reserve priced at the base fees after five blocks of the steepest climb, which is `13` from a base fee of `8`. It caps the reserve, not the charge. Override it with `--max-fee`, or change the number of blocks with `--fee-headroom`. |
 
-1. Read the sender's balance:
+1. Read the receipt, replacing `<tx-hash>` with the hash the wallet printed:
 
    ```bash
-   just run-wallet account get --account-id Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r
+   curl -s -X POST http://127.0.0.1:3040 -H 'Content-Type: application/json' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<tx-hash>"]}'
    ```
 
    **Expected result:**
 
-   ```text
-   Balance 9999999996932, nonce 1
+   ```json
+   {"jsonrpc":"2.0","id":1,"result":{"success":true,"fee":{"gas_exec":0,"gas_stor":587,"fee_base":4696,"tip":0,"refund":0}}}
    ```
 
-1. Work out the fee from the balance change. The wallet and the sequencer don't report it anywhere else:
+   | Field | Meaning |
+   |:---|:---|
+   | `success` | `false` if the transaction reverted. |
+   | `gas_exec` | Execution gas charged, in cycles. |
+   | `gas_stor` | Storage gas charged, in bytes. |
+   | `fee_base` | The fee without the tip. The payer is charged `fee_base + tip`. |
+   | `tip` | The tip paid to the block producer. |
+   | `refund` | The part of the reserve returned to the payer. |
 
-   ```text
-   fee     = 10000000000000 − 100 − 9999999996932 = 2968
-           = 371 tx bytes × 8
-   reserve = 2000000 × 8 + 371 × 8 = 16002968
-   refund  = 16002968 − 2968      = 16000000
-   ```
-
-   The sender paid only for the 371 bytes of the transaction, but needed to hold over 16 million for the reserve.
-
-## Step 5: Calculate the fee of a program call
-
-Running a program requires execution gas for its cycles on top of storage gas. The payer must hold the reserve, and a new account holds nothing, so fund it first. Below, you'll use the custom token program as an example of how transaction fees are calculated for programs in general.
-
-1. Create the token definition and supply accounts:
+1. Read A's balance:
 
    ```bash
-   just run-wallet account new public --label tokdef
-   just run-wallet account new public --label toksupply
+   just run-wallet account get --account-id Public/$A
    ```
 
-1. Fund the definition account, which pays for creating the token:
-
-   ```bash
-   just run-wallet auth-transfer send \
-     --from Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r \
-     --to tokdef --amount 100000000
-   ```
-
-1. Create a token with a supply of 1000:
-
-   ```bash
-   just run-wallet token new --definition-account-id tokdef \
-     --supply-account-id toksupply --name DOC --total-supply 1000
-   ```
-
-1. Read the definition account's balance:
-
-   ```bash
-   just run-wallet account get --account-id tokdef
-   ```
-
-   **Expected result:**
+   **Expected result:** `10000000000000 − 100 − 4696`:
 
    ```text
-   Balance 99746000, nonce 1
+   Balance 9999999995204, nonce 1
    ```
 
-   The fee is `100000000 − 99746000 = 254000`, which is `31750` gas at a base fee of `8`. That gas is the cycles the token program ran plus the transaction's bytes.
+1. Send the same transfer with a tip, which is paid on top of the base fee:
 
-## Step 6: Watch a reverted transaction get charged
+   ```bash
+   just run-wallet --tip 500 auth-transfer send \
+     --from Public/$A --to Public/$B --amount 100
+   ```
+
+   **Expected result:** the fee declaration includes the tip:
+
+   ```text
+   ... fee: Some(FeeDeclaration { payer: 7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain, gas_limit: 0, tip: 500, max_fee: 7702 }) ...
+   ```
+
+   This transfer is 554 bytes, smaller than A's first one, so A pays `554 × 8 + 500 = 4932`, and `max_fee` is `554 × 13 + 500 = 7702`.
+
+## Step 5: Deploy a program to call
+
+Running a program requires execution gas for its cycles on top of storage gas. This procedure uses the `hello_world` example program, which appends the message it receives to its state on an account. Account B pays for the deployment, so A's balance stays easy to follow.
+
+1. Build the example programs:
+
+   ```bash
+   cargo build --release -p example_program_deployment_methods
+   export EXAMPLE_PROGRAMS_BUILD_DIR=$(pwd)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release
+   ```
+
+1. Point the example runner at the wallet home that `just run-wallet` uses:
+
+   ```bash
+   export LEE_WALLET_HOME_DIR=$(pwd)/lez/wallet/configs/debug
+   ```
+
+1. Run the `hello_world` runner, which deploys the program and calls it once on account B:
+
+   ```bash
+   (cd examples/program_deployment && \
+     cargo run --bin run_hello_world $EXAMPLE_PROGRAMS_BUILD_DIR/hello_world.bin $B $B)
+   ```
+
+   The deployment sends one transaction per bytecode segment plus one for the header, so it takes a couple of minutes after the build.
+
+   **Expected result:** the output includes the ID of the deployed program, which differs on every deployment:
+
+   ```text
+   Deployed Program with {"program_id":"<program-id>"}
+   ```
+
+1. Export the program ID, replacing `<program-id>` with the one the runner printed:
+
+   ```bash
+   export HELLO=<program-id>
+   ```
+
+## Step 6: Calculate the fee of a program call
+
+1. Dry-run a call to the program on account B, paid by A. The message is the `borsh` encoding of the bytes `Hola mundo!`:
+
+   ```bash
+   just run-wallet --dry-run program call --program $HELLO \
+     --message-hex 0b000000486f6c61206d756e646f21 --to Public/$B --payer Public/$A
+   ```
+
+   **Expected result:** a report like the following:
+
+   ```text
+   Dry run: nothing sent
+     fee payer:        7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain
+     declared gas:     8452
+     metered cycles:   6761
+     wire bytes:       455
+     base fees:        exec 8 / stor 8 (height 71)
+     fee at head:      57728 (tip 0)
+     reserve at head:  71256 (max fee 115791)
+     signer authority: none
+     action:           applies
+   ```
+
+   The declared gas is the metered cycles plus 25%, rounded up. The payer is refunded the difference:
+
+   ```text
+   fee     = (6761 cycles + 455 wire bytes) × 8        = 57728
+   reserve = (8452 declared gas + 455 wire bytes) × 8  = 71256
+   refund  = 71256 − 57728                             = 13528
+   max fee = (8452 + 455) × 13                         = 115791
+   ```
+
+## Step 7: Watch a reverted transaction get charged
 
 A transaction that runs out of gas reverts but stays in the block. The payer is charged the full gas limit plus storage, and the payer's nonce advances. No other state changes.
 
-1. Fund the supply account, which pays for the token transfers in this step and the next:
+1. Call the program with a gas limit far below what it needs:
 
    ```bash
-   just run-wallet auth-transfer send \
-     --from Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r \
-     --to toksupply --amount 50000000
+   just run-wallet --gas-limit 1000 program call --program $HELLO \
+     --message-hex 0b000000486f6c61206d756e646f21 --to Public/$B --payer Public/$A
    ```
 
-1. Create an account to receive the token:
-
-   ```bash
-   just run-wallet account new public --label holder
-   ```
-
-1. Lower the wallet's gas limit far below what a token transfer needs:
-
-   ```bash
-   just run-wallet config set gas_limit 1000
-   ```
-
-1. Send one token to the new account:
-
-   ```bash
-   just run-wallet token send --from toksupply --to holder --amount 1
-   ```
-
-   **Expected result:** the wallet prints `Transaction is included in block <n>`, even though the transfer reverted. The wallet doesn't report reverts.
-
-1. Read the supply account, including its token holding:
-
-   ```bash
-   just run-wallet account get --scope all --account-id toksupply
-   ```
-
-   **Expected result:**
+   **Expected result:** the wallet simulates the call and refuses to send it:
 
    ```text
-   Balance 49988768, nonce 2
-   Token program holding record
-   {"Fungible":{"definition_id":"<tokdef-id>","balance":1000}}
+   Error: The transaction reverts when simulated and would still pay its fee, so it was not sent: Execution exceeded its cycle budget of 1000 cycles
    ```
 
-   The token balance is still `1000`, so nothing moved, but the account paid `50000000 − 49988768 = 11232`. That's `(1000 gas limit + 404 tx bytes) × 8`, and the nonce went from `1` to `2`.
-
-## Step 7: Retry with the default gas limit
-
-1. Restore the default gas limit:
+1. Send it anyway with `--allow-revert`:
 
    ```bash
-   just run-wallet config set gas_limit 2000000
+   just run-wallet --gas-limit 1000 --allow-revert program call --program $HELLO \
+     --message-hex 0b000000486f6c61206d756e646f21 --to Public/$B --payer Public/$A
    ```
 
-1. Send the token again:
+   **Expected result:** the wallet prints the transaction hash and `Transaction is included in block <n>`, even though the call reverted. The wallet doesn't report reverts of public transactions.
+
+1. Read the receipt, replacing `<tx-hash>` with the hash the wallet printed:
 
    ```bash
-   just run-wallet token send --from toksupply --to holder --amount 1
+   curl -s -X POST http://127.0.0.1:3040 -H 'Content-Type: application/json' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<tx-hash>"]}'
    ```
 
-1. Read the supply account:
+   **Expected result:** `success` is `false`:
+
+   ```json
+   {"jsonrpc":"2.0","id":1,"result":{"success":false,"fee":{"gas_exec":1000,"gas_stor":455,"fee_base":11640,"tip":0,"refund":0}}}
+   ```
+
+   The fee is `(1000 gas limit + 455 bytes) × 8 = 11640`. Running out of gas is billed at the whole gas limit, so nothing is refunded.
+
+## Step 8: Retry with the wallet's defaults
+
+1. Send the same call without `--gas-limit`, so the wallet declares the gas it measures:
 
    ```bash
-   just run-wallet account get --scope all --account-id toksupply
+   just run-wallet program call --program $HELLO \
+     --message-hex 0b000000486f6c61206d756e646f21 --to Public/$B --payer Public/$A
    ```
 
-   **Expected result:**
+1. Read the receipt, replacing `<tx-hash>` with the hash the wallet printed:
+
+   ```bash
+   curl -s -X POST http://127.0.0.1:3040 -H 'Content-Type: application/json' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<tx-hash>"]}'
+   ```
+
+   **Expected result:** the call succeeded, and the fee and refund match your own dry run in Step 6. If your dry run reported different metered cycles from the sample, `gas_exec`, `fee_base`, and `refund` differ here too:
+
+   ```json
+   {"jsonrpc":"2.0","id":1,"result":{"success":true,"fee":{"gas_exec":6761,"gas_stor":455,"fee_base":57728,"tip":0,"refund":13528}}}
+   ```
+
+1. Read account B with all of its program state:
+
+   ```bash
+   just run-wallet account get --raw --scope all --account-id Public/$B
+   ```
+
+   **Expected result:** `actor_states` has an entry for your program ID. Its value is the hex encoding of `Hola mundo!` twice: once from the runner in Step 5, and once from this call. The reverted call added nothing:
 
    ```text
-   Balance 49708872, nonce 3
-   Token program holding record
-   {"Fungible":{"definition_id":"<tokdef-id>","balance":999}}
+   "<program-id>": "486f6c61206d756e646f21486f6c61206d756e646f21"
    ```
 
-   The transfer succeeded and cost `49988768 − 49708872 = 279896`, which is `(34583 cycles + 404 tx bytes) × 8`. It used only part of its 2,000,000 gas limit, and the wallet refunded the rest.
-
-1. Check the total that the genesis account paid across this procedure:
+1. Check the total that A paid across this procedure:
 
    ```bash
-   just run-wallet account get --account-id Public/CbgR6tj5kWx5oziiFptM7jMvrQeYY3Mzaao6ciuhSr2r
+   just run-wallet account get --account-id Public/$A
    ```
 
-   **Expected result:**
+   **Expected result:** the nonce is `4`. The balance is `9999999920804` if your dry run in Step 6 reported 6761 metered cycles. Otherwise it is `9999999978532` minus your `fee at head` from Step 6:
 
    ```text
-   Balance 9999849990996, nonce 3
+   Balance 9999999920804, nonce 4
    ```
 
-   The account sent `100`, `100000000`, and `50000000`, and paid `2968` in fees for each of the three native transfers.
+   A sent `100` twice and paid `4696 + 4932 + 11640 + 57728 = 78996` for its four transactions. The refund is already back in the balance.
 
 :::warning
-The imported private keys are public test keys from the debug configuration, so never use them outside a local chain. The sequencer's RPC has no authentication and listens on all interfaces. On a shared network, start it with `RISC0_DEV_MODE=1 just run-sequencer-standalone --listen-address 127.0.0.1`.
+The imported private keys are public test keys from the debug configuration, so never use them outside a local chain. The sequencer's RPC has no authentication. It listens on `127.0.0.1:3040` by default, so only widen it with `--rpc-listen-address` behind a firewall.
 :::
+
+## Fee flags and settings
+
+These global wallet flags apply to one command:
+
+| Flag | Effect |
+|:---|:---|
+| `--dry-run` | Simulates the transaction and reports its cost without sending it. |
+| `--allow-revert` | Sends a public transaction even though its simulation reverts. |
+| `--gas-limit <GAS>` | Declares this execution gas limit instead of the measured cycles plus the margin. |
+| `--max-fee <AMOUNT>` | Caps the fee at this amount instead of the reserve at the base fees after the headroom. |
+| `--tip <AMOUNT>` | Adds a tip on top of the base fees. The default is `0`. |
+| `--fee-headroom <BLOCKS>` | Prices `max_fee` this many blocks of the steepest climb past the quote. |
+
+Passing both `--gas-limit` and `--max-fee` skips the simulation, and with it the check for reverts.
+
+These settings in `lez/wallet/configs/debug/wallet_config.json` apply to every command:
+
+| Setting | Default | Meaning |
+|:---|:---|:---|
+| `gas_limit` | `10000000` | The most execution gas a transaction declares when you don't pass `--gas-limit`, and the budget it is simulated within. Change it with `just run-wallet config set gas_limit <n>`. |
+| `public_gas_margin_percent` | `25` | Gas declared above the measured cycles, as a percentage. Change it in the file only. |
+| `fee_headroom_blocks` | `5` | Blocks of the steepest climb that `max_fee` covers, about 80% above the quote at the 12.5% cap. Change it in the file only. |
 
 ## Troubleshooting
 
-### Step 1 panics with `Failed to execute genesis transaction: ProgramExecutionFailed("No such file or directory (os error 2)")`
+### `Your installation of the r0vm server is not compatible with your host's risc0-zkvm crate`, or `No such file or directory (os error 2)`
 
-`r0vm`, the Risc0 zkVM the guest programs run in, is not installed or not on `PATH`. The build succeeds without it and only the genesis execution fails, so this appears after the full release build. Run `r0vm --version` - it should report `risc0-r0vm 3.0.5`, matching the `risc0-zkvm` version the repository pins. If the command is missing, run `rzup install` again and make sure `~/.risc0/bin` is on your `PATH`.
+The LEZ programs run in `r0vm`, the Risc0 zkVM server, which is missing or at the wrong version. The build succeeds without it, so the error appears only when a program first runs. Run `r0vm --version`: it should report `risc0-r0vm 3.1.0`, matching the `risc0-zkvm` version the repository pins. If it doesn't, run `rzup install r0vm 3.1.0` and make sure that version is the one on your `PATH`.
+
+### `The transaction reverts when simulated and would still pay its fee, so it was not sent: <reason>`
+
+The wallet simulated the transaction, and it reverted for the reason shown. Correct the call, for example by removing a `--gas-limit` that is too low. During development, if you want to test a revert or are sure the transaction will succeed by the time it is included, pass `--allow-revert` to send it anyway.
 
 ### The wallet prints `Incorrect fee`
 
-The sequencer refused the transaction at admission, and the payer's nonce didn't advance. The error gives no further detail. The usual causes are:
+The sequencer refused the transaction at admission, and the payer's nonce didn't advance. The text after `Incorrect fee:` gives the reason, for example `max_fee 4000 below the fee reserve 4432` or `payer <account-id> holds 3000 but the fee reserve is 4696`. The usual causes are:
 
-- The payer's balance is below the reserve. At the default gas limit and base fees the reserve is about 16,003,000, even for a transfer whose fee is 2,968. Fund the payer above the reserve, or lower the gas limit with `just run-wallet config set gas_limit <n>`.
-- The gas limit is above `10000000`, the most execution gas a block can hold. Lower it.
-- `max_fee` is below the reserve, which happens when base fees climb above `64`. The wallet doesn't let you set `max_fee` yet.
+- `--max-fee` is below the reserve that a dry run reports. Raise it or leave it out.
+- Base fees rose past the headroom between the quote and the submission. Send the transaction again, or raise `--fee-headroom`.
+- The payer's balance is below the reserve, which a high `--gas-limit` makes larger. Fund the payer, or lower the gas limit.
 
 A different error, `Can not pay for operation`, comes from the wallet's own check that the sender holds less than the amount it's sending.
 
 ### A transaction is included but nothing changed
 
-The wallet printed `Transaction is included in block <n>`, the payer's balance dropped and its nonce advanced, but the expected state change is missing. The transaction reverted, most often because its gas limit was too low. Raise the limit with `just run-wallet config set gas_limit <n>` and send the transaction again.
+The wallet printed `Transaction is included in block <n>`, the payer's balance dropped and its nonce advanced, but the expected state change is missing. Read the transaction's receipt with `getTransactionReceipt`. If `success` is `false`, the transaction reverted. If its `gas_exec` equals the gas limit it declared, the limit was probably too low: raise it with `--gas-limit <n>`, or leave the flag out, and send the transaction again.
 
-### Token balances are missing from `account get`
+### Program state is missing from `account get`
 
-`account get` shows only the native `Balance` and `nonce` by default. Add `--scope all` to include program state such as custom token holdings.
+`account get` shows only the native `Balance` and `nonce` by default. Add `--scope all` to include program state.
 
 ### Known constraints
 
-- Private transactions don't pay fees yet.
-- The wallet always sets `tip` to `0` and derives `max_fee` from the gas limit. Neither is settable from the CLI yet.
-- There is no gas estimation or dry run. Pick a gas limit from experience, or start at the default and lower it.
-- Neither the wallet nor the indexer reports the fee a transaction paid. Explorers show only the declared values. Derive the fee from the payer's balance change, as this procedure does.
-- Native transfers and program deployment pay storage gas only.
+- This procedure covers public transactions only. Privacy-preserving transactions also pay fees in LEZ v0.4, under different rules.
+- The wallet doesn't report reverts of public transactions. Read the receipt from the sequencer or indexer with `getTransactionReceipt`.
+- A tip is paid to the block producer, but doesn't change the order of transactions in a block. Leave it at `0` for now.
+- Native transfers pay storage gas only. Deploying a program pays storage gas plus one cycle for each byte of state that the program loader reads.

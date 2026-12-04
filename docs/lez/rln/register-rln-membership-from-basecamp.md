@@ -56,7 +56,7 @@ The node first asks one of the network's membership allocators, which grants a m
 1. Open **Delivery Demo** from its icon in the sidebar.
 1. In the `createNode` panel, keep `preset` set to `logos.test`, `mode` set to `Core`, and `anonymityLevel` set to `None`, then click **Call**.
 
-   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet.
+   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet. If an allocator answers quickly, **Membership** may already read `pending`.
 
    ![Delivery Demo after creating the node, with the RLN panel showing Membership unknown and 0 / 0 messages left](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-unknown.png)
 

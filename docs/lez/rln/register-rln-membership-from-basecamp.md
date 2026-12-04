@@ -20,16 +20,16 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to get an RLN membership on the [LEZ](../../get-started/glossary.md#lez) testnet registry for a Logos Delivery node that runs in Logos Basecamp. On the `logos.test` network, a node needs an active membership before any message it sends goes out. You create the node from the Delivery Demo [app](../../get-started/glossary.md#app), and the node gets its membership by itself. Use this procedure when an app that sends on `logos.test`, such as Logos Chat, can't send because its node has no membership, or to watch a node get one.
+This procedure covers how to get an RLN membership on the [LEZ](../../get-started/glossary.md#lez) testnet registry for a Logos Delivery node that runs in Logos Basecamp. On the `logos.test` network, a node needs an active membership before any message it sends goes out. When you create the node from the Delivery Demo [app](../../get-started/glossary.md#app), the node typically receives its membership automaticallu.
 
-The node first asks one of the network's membership allocators, which grants a membership at no cost to you. If no allocator grants one, the node registers the membership itself and pays with native tokens from a payer [account](../../get-started/glossary.md#account) that it derives. There is no faucet: in that case, you fund the payer yourself, for example by bridging tokens from the Logos Blockchain.
+The node first asks one of the network's membership allocators, which grants a membership at no cost to you. If no allocator grants one, the node registers the membership itself and pays with native tokens from a payer [account](../../get-started/glossary.md#account) that it derives. In that case, you fund the payer yourself, for example by bridging tokens from the Logos Blockchain.
 
 :::info[Prerequisites]
 
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - Network access to the testnet sequencer [`https://testnet.lez.logos.co/`](https://testnet.lez.logos.co/).
 - Only if no allocator grants a membership: `250000000` units of native LEZ tokens for the payer account, from one of these sources:
-   - A [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) wallet you can [bridge assets](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md) from. Testnet has no faucet.
+   - A [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) wallet you can [bridge assets](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md) from.
    - A LEZ account you already hold on the testnet Zone, with enough extra to cover the transfer's own fee.
 - Approximately 1 GB free disk for the downloaded module packages.
 :::
@@ -74,7 +74,7 @@ The membership is stored with the node's keystore in Basecamp's data directory. 
 
 ## Step 4: Find the payer account
 
-Creating the node also creates its LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer pays for the registration.
+Creating the node also creates its LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer has to pay for the registration.
 
 1. Read the payer account ID from the wallet in Basecamp's data directory. On Linux, with the default data directory:
 
@@ -108,7 +108,7 @@ To register, the payer must hold the registry's price plus a fee reserve. At the
 
 1. Send `250000000` native units to the payer account.
 
-   - To bridge from the Logos Blockchain, follow [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), with the payer account ID as the deposit's recipient. A deposit is credited on LEZ only once it is final on the blockchain.
+   - To bridge from the Logos Blockchain, follow [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), but use `0100` followed by the payer's initial key as the deposit's metadata, encoded in base58 for the Basecamp app. A deposit is credited on LEZ only once it is final on the blockchain.
 
 1. Check the payer's balance. Replace `<BASE58>` with the value from Step 4:
 

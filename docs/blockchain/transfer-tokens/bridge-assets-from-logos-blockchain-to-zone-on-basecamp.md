@@ -43,16 +43,24 @@ This procedure covers how to lock one or more of your Logos Blockchain wallet [n
 
 ## Build the deposit metadata for the LEZ
 
-A LEZ deposit names the account it credits in its metadata. The metadata is not the account ID: it is the bytes `01 00` followed by the account's initial key, the key the account was created with, encoded in base58. The LEZ derives the account ID from that key. The LEZ wallet app does not show the initial key, so read it with the wallet CLI. Skip this section for a deposit to another Zone.
+An LEZ deposit names the account it credits in its metadata. The metadata is not the account ID: it is the bytes `01 00` followed by the account's initial key (the key with which the account was created) encoded in base58. The LEE derives the account ID from that key. The LEZ wallet app does not show the initial key, so read it with the wallet CLI. Skip this section for a deposit to another Zone.
 
-1. Find the LEZ wallet app's wallet folder. With the default Basecamp data directory, it is:
+1. Find the LEZ wallet app's wallet folder. With the default Basecamp data directory, find it on Linux as shown below:
 
-   - Linux: `~/.local/share/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet`
-   - macOS: `~/Library/Application Support/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet`
 
-   `<id>` is a folder name that Basecamp generates. The wallet folder holds `config.json` and `storage.json`.
+   ```bash
+   ls ~/.local/share/Logos/LogosBasecamp/module_data/lez_core/*/wallet
+   ```
+   
+   - The wallet folder holds `config.json` and `storage.json`.
 
-1. In the LEZ wallet app, click the copy button next to the public account that receives the deposit, to copy its account ID.
+   :::note
+   On macOS, the wallet folder is in: `~/Library/Application Support/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet`, where `<id>` is a folder name that Basecamp generates.
+   :::
+
+1. In the LEZ wallet app, click the copy button next to the public account that will receive the deposit, to copy its account ID.
+
+   ![Copy account ID from the LEZ wallet](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/lez-wallet-copy-address.png)
 
 1. Read the account's initial key from a copy of the wallet folder, replacing `<ACCOUNT_ID>` with the account ID you copied. On Linux:
 
@@ -68,10 +76,10 @@ A LEZ deposit names the account it credits in its metadata. The metadata is not 
    **Expected result:** the output ends with the initial key, 66 hex characters that start with `00`:
 
    ```text
-   initial key 00<64-hex-characters>
+   initial key <66-hex-characters>
    ```
 
-1. Encode the metadata, replacing `<INITIAL_KEY>` with the 66 hex characters from the previous step:
+1. Encode the metadata, replacing `<INITIAL_KEY>` with the initial key from the previous step:
 
    ```bash
    python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <INITIAL_KEY>
@@ -85,12 +93,11 @@ Never use the account ID, or the initial key without the `01 00` prefix, as the 
 
 ## Submit a deposit
 
-The wizard collects the deposit payload across two input steps and a review step, then submits it on confirmation. A **Step N of 4** counter in the top-right corner shows where you are.
+In the Blockchain app, the bridging wizard collects the deposit payload across two input steps and a review step, then submits it on confirmation. A **Step N of 4** counter in the top-right corner shows where you are.
 
-1. Click the **Wallet** tab, then click **Channel Deposit** in the left menu.
+1. Click the **Wallet** tab in the Blockchain app, then click **Channel Deposit** in the left menu.
 
    - The deposit wizard opens at **Step 1 of 4**.
-   - While the node cannot answer, a notice at the top of the wizard says why, for example `Start the node from the Node tab.`
 
 1. On **Step 1 of 4**, choose the account to deposit from in **Deposit from**.
 
@@ -102,21 +109,14 @@ The wizard collects the deposit payload across two input steps and a review step
 
 1. On **Step 2 of 4**, enter the deposit parameters:
 
-   - **Channel ID hex**: the target channel. For the public LEZ testnet, tick **LEZ testnet**, which fills in the **Blockchain channel** listed in [Testnet endpoints](../../get-started/testnet-endpoints.md), `0404040404040404040404040404040404040404040404040404040404040404`. For any other Zone, paste the 64-hex-character channel ID.
-
-      :::warning
-      In `Blockchain` UI module versions before `v0.4.0`, the **LEZ testnet** checkbox fills in `0303030303030303030303030303030303030303030303030303030303030303`, the Testnet v0.3 channel. The LEZ testnet no longer reads it, so a deposit sent to it locks your notes but never arrives on the LEZ. On an older module, leave the checkbox clear and paste the ID instead. To confirm the current ID, run the `getChannelId` call in [The LEZ testnet checkbox is missing](#the-lez-testnet-checkbox-is-missing).
-      :::
-
+   - **Channel ID hex**: the target channel. For the public LEZ testnet, tick **LEZ testnet**, which fills in the **Blockchain channel** listed in [Testnet endpoints](../../get-started/testnet-endpoints.md). For any other Zone, paste the 64-hex-character channel ID.
    - **Change goes to**: the account that receives any leftover value. It defaults to the account you deposit from.
-   - **Accounts funding the gas fee**: the accounts the node draws the transaction fee from. The account you deposit from is added for you. To add another, choose it in the **Account…** dropdown and click **Add**.
+   - **Accounts funding the gas fee**: the accounts the node draws the transaction fee from. The account you deposit from is added for you by default. To add another, choose it in the **Account…** dropdown and click **Add**.
    - **Max tx fee**: the maximum fee you allow, in TestToken.
    - **Metadata (base58, optional)**: data for the Zone, usually specific to it. For the LEZ, paste the metadata you encoded in [Build the deposit metadata for the LEZ](#build-the-deposit-metadata-for-the-lez). For other Zones, leave it empty if the Zone does not need any.
-
-     :::warning
-     A LEZ deposit without valid metadata is locked on the Logos Blockchain but never credited on the LEZ.
-     :::
    - **Optional tip hex (leave empty for current tip)**: the chain tip the deposit is built against. Leave it empty to use the node's current tip, or click **Use query tip** to use the tip that the notes were loaded at.
+
+   ![Step 2 of 4 bridging to the LEZ](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/deposit-step2.png)
 
    - **Next** is enabled once the channel ID, change account, at least one funding account, and max fee are present, and any metadata entered is valid base58. Click **Next**.
 
@@ -137,7 +137,7 @@ The wizard collects the deposit payload across two input steps and a review step
 
    ![Step 4 of 4 showing Deposit submitted](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/deposit-step4-result.png)
 
-1. Click **New deposit** to reset the wizard for another deposit.
+   - Click **New deposit** to reset the wizard for another deposit.
 
 1. Confirm the transaction on chain. Open the **Explorer** tab, paste the transaction hash in **Search a block id or transaction hash**, and press **Enter**.
 
@@ -160,21 +160,6 @@ Either the account has no spendable notes, or the node was not running when you 
 
 - If the node was not running, start it and wait for it to reach **Online** mode. Then choose a different account in **Deposit from**, and choose yours again to reload its notes.
 - If the node was running, the account has nothing to deposit. Fund it first, or choose another account.
-
-### The LEZ testnet checkbox is missing
-
-The app has no LEZ channel ID: it could not read the one built into its `metadata.json`. Get the channel ID from the LEZ testnet and paste it in **Channel ID hex**:
-
-```bash
-curl https://testnet.lez.logos.co/ \
- -H "Content-Type: application/json" \
- -d "{ \
-     \"jsonrpc\": \"2.0\", \
-     \"method\": \"getChannelId\", \
-     \"params\": {}, \
-     \"id\": 1 \
- }"
-```
 
 ### Next stays disabled on Step 2 of 4
 

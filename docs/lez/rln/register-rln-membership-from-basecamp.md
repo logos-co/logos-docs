@@ -132,7 +132,7 @@ The node registers its membership as soon as it sees a funded payer. While it wa
 
 1. Watch the **RLN** panel in Delivery Demo.
 
-   **Expected result:** within a few minutes of the payer being funded, **Membership** reads `active`, **Messages left this epoch** reads `100 / 100`, and a **Membership** hash appears below, as in [Step 3](#step-3-wait-for-an-allocator-to-grant-the-membership).
+   **Expected result:** within a few minutes of the payer being funded, **Membership** reads `active`, **Messages left this epoch** reads `600 / 600`, and a **Membership** hash appears below, as in [Step 3](#step-3-wait-for-an-allocator-to-grant-the-membership).
 
 ## Troubleshooting RLN membership in Basecamp
 

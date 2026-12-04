@@ -118,7 +118,7 @@ To register, the payer must hold the registry's price plus a fee reserve. At the
      https://testnet.lez.logos.co/
    ```
 
-   **Expected result:** `result` is at or above `182800000`.
+   **Expected result:** `result` is at or above `187800000`.
 
    - Basecamp's log shows the exact amount the node waits for, in a line that reads `waiting for <ACCOUNT> to hold <REQUIRED> native (<PRICE> price + <RESERVE> fee reserve); it holds <BALANCE>`.
 

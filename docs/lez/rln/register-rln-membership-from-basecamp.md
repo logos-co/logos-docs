@@ -20,7 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to get an RLN membership on the [LEZ](../../get-started/glossary.md#lez) testnet registry for a Logos Delivery node that runs in Logos Basecamp. On the `logos.test` network, a node needs an active membership before any message it sends goes out. When you create the node from the Delivery Demo [app](../../get-started/glossary.md#app), the node typically receives its membership automaticallu.
+This procedure covers how to get an RLN membership on the [LEZ](../../get-started/glossary.md#lez) testnet registry for a Logos Delivery node that runs in Logos Basecamp. On the `logos.test` network, a node needs an active membership before any message it sends goes out. When you create the node from the Delivery Demo [app](../../get-started/glossary.md#app), the node typically receives its membership automatically.
 
 The node first asks one of the network's membership allocators, which grants a membership at no cost to you. If no allocator grants one, the node registers the membership itself and pays with native tokens from a payer [account](../../get-started/glossary.md#account) that it derives. In that case, you fund the payer yourself, for example by bridging tokens from the Logos Blockchain.
 

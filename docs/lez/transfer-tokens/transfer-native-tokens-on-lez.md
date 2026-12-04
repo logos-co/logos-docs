@@ -54,7 +54,7 @@ Transfers are irreversible. Double-check all details before proceeding.
 
 - The authenticated-transfers program manages native token transfers and enforces authenticated debits. When making transfers, you use the wallet CLI to interact with the program.
   - The authenticated-transfers program is built into LEZ rather than published in [`lez-programs`](https://github.com/logos-blockchain/lez-programs) with an IDL, so the [SPEL CLI](https://github.com/logos-co/spel) can't drive it.
-- You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer.
+- You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer. To send to a public account that has never been used, pass its initial key with `--to-initial-key` instead of its account ID with `--to`.
 - You can transfer native tokens to public accounts and verify balances on-chain.
 - Your private account balances are in your local wallet storage and rely on zero-knowledge proofs for privacy.
 - Every transfer pays a fee. A public transfer pays it from the sender. A transfer that involves a private account pays it from one of your private accounts that can cover it, or from the public sender when none can. To choose the account that pays, add `--fee-payer ACCOUNT-TYPE/ACCOUNT-ID` to the command. To see the fee before you send, add `--dry-run`.

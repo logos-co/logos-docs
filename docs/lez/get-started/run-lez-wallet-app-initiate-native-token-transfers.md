@@ -111,7 +111,7 @@ This task moves tokens from a funded public account to another public account.
 1. In **Amount (TestToken)**, enter the amount to send.
 1.  Click **Send**.
 
-    With **Review the fee before sending** switched on, which is the default, the wallet simulates the transfer first and opens the **Review fee** dialogue. It shows the **Estimated fee** and the most the transfer can be charged.
+    With **Review the fee before sending** switched on, which is the default, the wallet simulates the transfer first and opens the **Review fee** dialogue. It shows the **Estimated fee**, the **Gas limit**, the **Maximum fee** the transfer can be charged, the **Lowest accepted maximum fee**, and the **Tip**.
 
 1.  In the **Review fee** dialogue, click **Send**.
 

@@ -20,7 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. You can use the wallet CLI to invoke LEZ's authenticated-transfers [program](../../get-started/glossary.md#program) to transfer native tokens to both public and private accounts.
+The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. You can use the wallet CLI to invoke LEZ's native token [program](../../get-started/glossary.md#program) to transfer native tokens to both public and private accounts.
 
 :::danger
 Transfers are irreversible. Double-check all details before proceeding.
@@ -34,9 +34,9 @@ Transfers are irreversible. Double-check all details before proceeding.
 ## What to expect
 
 - You can use the LEZ wallet CLI to interact with the native token program.
-- You can initialise accounts by sending tokens to them. The authenticated-transfers program claims any uninitialised account used in a transfer.
-  - To send to a public account that has never been used, pass its initial key with `--to-initial-key` instead of its account ID with `--to`.
-- You can transfer native tokens to public accounts and verify balances on-chain.
+- You can initialise accounts by sending tokens to them.
+- Every transaction pays a fee. You can preview it with `--dry-run` before sending.
+- You can transfer native tokens to public and private accounts and verify the balances.
 
 ## Step 1: Transfer tokens
 
@@ -46,6 +46,18 @@ There are two ways to specify the recipient account depending on the account typ
 
 - [Method 1: Use the recipient account ID](#method-1-transfer-tokens-using-the-recipient-account-id)
 - [Method 2: Use the recipient account `npk` and `vpk`](#method-2-transfer-tokens-using-the-recipient-account-npk-and-vpk)
+
+:::tip[Choose who pays the fee]
+For a transfer that involves a private account, add `--fee-payer` to name the account that pays the fee. It takes an ID with its prefix: `Private/ACCOUNT-ID` for any private account in your wallet, or `Public/ACCOUNT-ID` for the public account that signs the transaction. When sending from a public account to a private one, use `--fee-payer Public/SENDER-ACCOUNT-ID`, because a private account can pay only if it already holds the fee.
+
+If you leave it out, the wallet picks the first of these that exists:
+
+- A private account in your wallet that already holds the fee, whether or not the transaction involves it.
+- The first private account of yours that the transaction involves, paying out of what the transaction credits to it. This option doesn't apply when the credit falls short, or when the transaction has a public part that can fail, as a transfer from a public account does.
+- The public account with the largest balance among those that sign the transaction.
+:::
+
+### Method 1: Transfer tokens using the recipient account ID
 
 With the recipient account ID, you can transfer native tokens across the following account types:
 
@@ -58,48 +70,61 @@ With the recipient account ID, you can transfer native tokens across the followi
 Transfers involving private accounts may take a few minutes because the wallet needs to generate a local proof.
 :::
 
-With the `npk` and `vpk` of the recipient account, you can transfer native tokens across the following account types:
+1. Preview the transfer by adding `--dry-run` before the subcommand. The wallet simulates the transaction and reports its fee without sending it. When a public account pays the fee, the report ends with an `action` line that says `applies`, or `REVERTS` with a reason. Don't send a transaction that reverts, because it still pays its fee. A private dry run that passes can still revert when the network settles it. Replace `ACCOUNT-TYPE` with the type of the account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
 
-- Public → private (someone else's)
-- Private → private (someone else's)
+    ```sh
+    wallet --dry-run auth-transfer send \
+        --from ACCOUNT-TYPE/SENDER-ACCOUNT-ID \
+        --to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID \
+        --amount TOKEN-AMOUNT
+    ```
 
-:::info
-A transfer by `npk` and `vpk` doesn't change the recipient's account directly. It leaves a pending message for the recipient, who receives it into their account, as described in Method 2.
-:::
+1. Use the `wallet auth-transfer send` to transfer tokens. Replace `ACCOUNT-TYPE` with the type of the account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
 
-### Method 1: Transfer tokens using the recipient account ID
-
-Use the `wallet auth-transfer send` to transfer tokens. Replace `ACCOUNT-TYPE` with the type of the account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
-
-```sh
-wallet auth-transfer send \
-    --from ACCOUNT-TYPE/SENDER-ACCOUNT-ID \
-    --to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID \
-    --amount TOKEN-AMOUNT
-```
+    ```sh
+    wallet auth-transfer send \
+        --from ACCOUNT-TYPE/SENDER-ACCOUNT-ID \
+        --to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID \
+        --amount TOKEN-AMOUNT
+    ```
 
 :::warning
-A public recipient account that has never been used can't receive via its ID. To send to it, replace `--to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID` with `--to-initial-key RECIPIENT-INITIAL-KEY`, using the initial key that `wallet account new public` printed for that account.
+To send to someone else's public account that has never been used, replace `--to ACCOUNT-TYPE/RECIPIENT-ACCOUNT-ID` with `--to-initial-key RECIPIENT-INITIAL-KEY`, using the initial key that `wallet account new public` printed for that account. Without it, the wallet refuses the transfer. For an unused public account in your own wallet, `--to` works because the wallet attaches the key itself.
 :::
 
-For example, to transfer 17 tokens from the public account with ID `Ev1JprP9BmhbFVQyBcbznU8bAXcwrzwRoPTetXdQPAWS` to the private account with ID `HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL`, you run:
+For example, to transfer 17 tokens from the public account with ID `Ev1JprP9BmhbFVQyBcbznU8bAXcwrzwRoPTetXdQPAWS` to the private account with ID `HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL`, run:
 
 ```sh
 wallet auth-transfer send \
     --from Public/Ev1JprP9BmhbFVQyBcbznU8bAXcwrzwRoPTetXdQPAWS \
     --to Private/HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL \
-    --amount 17
+    --amount 17 \
+    --fee-payer Public/Ev1JprP9BmhbFVQyBcbznU8bAXcwrzwRoPTetXdQPAWS
 ```
 
 ### Method 2: Transfer tokens using the recipient account `npk` and `vpk`
 
-When transferring to someone else's private account, you need their account `npk` (nullifier public key) and `vpk` (viewing public key) instead of the account ID because LEZ uses the `npk` to confirm the ownership of the private account, and `vpk` to verify transactions without revealing the account owner. These keys do not expose sensitive information and allow others to verify transaction validity.
+When transferring to someone else's private account, you need their account `npk` (nullifier public key) and `vpk` (viewing public key) instead of the account ID. Only someone who holds a private account's keys can update it, so the transfer can't write to the recipient's account directly. Instead, it leaves a pending message, which the recipient finds and reads with the viewing key that matches the `vpk`. The `npk` and `vpk` are public keys, so sharing them doesn't let anyone spend from or read the account. Together they identify exactly one private account, because its account ID is derived from them.
+
+:::info
+A transfer by `npk` and `vpk` doesn't change the recipient's account directly. It leaves a pending message for the recipient, who receives it into their account, as described below.
+:::
 
 :::tip
 To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Private/ACCOUNT-ID > my.keys`. The file holds the `npk` and the `vpk` on separate lines, and a sender can pass it with `--to-keys my.keys` instead of `--to-npk` and `--to-vpk`.
 :::
 
-1.  Use the `wallet auth-transfer send` to transfer tokens to another user's private account. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
+1. Preview the transfer by adding `--dry-run` before the subcommand. The wallet simulates the transaction and reports its fee without sending it. When a public account pays the fee, the report ends with an `action` line that says `applies`, or `REVERTS` with a reason. Don't send a transaction that reverts, because it still pays its fee. A private dry run that passes can still revert when the network settles it. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
+
+    ```sh
+    wallet --dry-run auth-transfer send \
+        --from ACCOUNT-TYPE/SENDER-ACCOUNT-ID \
+        --to-npk RECIPIENT-NPK \
+        --to-vpk RECIPIENT-VPK \
+        --amount TOKEN-AMOUNT
+    ```
+
+1. Use the `wallet auth-transfer send` to transfer tokens to another user's private account. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
 
     ```sh
     wallet auth-transfer send \
@@ -109,53 +134,61 @@ To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Pr
         --amount TOKEN-AMOUNT
     ```
 
-1.  Once the transaction is accepted, the recipient receives the transfer in their own wallet:
+    When sending from a public account, add `--fee-payer Public/SENDER-ACCOUNT-ID`, as described in [Choose who pays the fee](#step-1-transfer-tokens).
+
+1. Once the transaction is accepted, the recipient receives the transfer in their own wallet:
 
     1. Scan the chain for private account updates:
 
-       ```sh
-       wallet account sync-private
-       ```
+        ```sh
+        wallet account sync-private --yes
+        ```
 
     1. List the pending messages sent to the wallet's accounts:
 
-       ```sh
-       wallet pending list
-       ```
+        ```sh
+        wallet pending list
+        ```
 
-       Each line starts with `Message` followed by the message's position, then names the recipient account and the sender.
+        Each line starts with `Message` followed by the message's position, then names the recipient account and the sender.
 
     1. Receive the transfer. Replace `POSITION` with the position from the previous step:
 
-       ```sh
-       wallet pending receive --position POSITION
-       ```
+        ```sh
+        wallet pending receive --position POSITION
+        ```
 
-       Receiving is itself a transaction, and its fee is paid out of the received amount.
+        Receiving is itself a transaction and pays a fee. If no private account in the wallet already holds enough to pay it, the fee comes out of the received amount. To choose the payer, add `--fee-payer Private/ACCOUNT-ID`.
 
 ## Step 2: Verify the transfer
 
-Confirm the transfer by checking the balances of both accounts using the `wallet account get` command.
+1. Confirm the transfer by checking the balances of both accounts using the `wallet account get` command. Before reading a private account, sync it so the wallet picks up transactions it didn't send itself, such as an incoming transfer:
 
-```sh
-wallet account get --account-id ACCOUNT-TYPE/ACCOUNT-ID
-```
+    ```sh
+    wallet account sync-private --yes
+    ```
 
-For example, to check the balance of the private account with ID `HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL`, you run:
+    :::tip
+    When checking the balance of a private account, the `wallet account get` command doesn't query the network. It reads your wallet's own record, which `wallet account sync-private` updates from the chain. Other users cannot read your private balances using this command and your private account ID.
+    :::
 
-```sh
-wallet account get --account-id Private/HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL
-```
+1. Then, read the balance:
 
-The output looks like this:
+    ```sh
+    wallet account get --account-id ACCOUNT-TYPE/ACCOUNT-ID
+    ```
 
-```text
-Balance BALANCE-AMOUNT, nonce NONCE
-```
+    For example, to check the balance of the private account with ID `HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL`, you run:
 
-:::tip
-When checking the balance of a private account, the `wallet account get` command doesn't query the network. It works offline because private account data lives only in your wallet storage. Other users cannot read your private balances using this command and your private account ID.
-:::
+    ```sh
+    wallet account get --account-id Private/HacPU3hakLYzWtSqUPw6TUr8fqoMieVWovsUR6sJf7cL
+    ```
+
+    The output looks like this, preceded by a `Label:` line if the account has a label:
+
+    ```text
+    Balance BALANCE-AMOUNT, nonce NONCE
+    ```
 
 :::tip
 You can also use the `wallet account ls -l` command to check the balances of all your accounts at once.

@@ -150,4 +150,4 @@ No allocator granted a membership, and the payer holds less than the node waits 
 
 ### The balance check returns `0` long after a bridge deposit
 
-The deposit isn't final on the blockchain yet. Wait, and check that the deposit's recipient was the payer account ID from [Step 4](#step-4-find-the-payer-account).
+The deposit isn't final on the blockchain yet. Wait, and check that the deposit's metadata was `0100` followed by the payer's initial key, as in [Step 5](#step-5-fund-the-payer-account). A deposit whose metadata is the account ID is never credited.

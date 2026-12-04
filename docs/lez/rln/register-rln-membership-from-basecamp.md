@@ -46,6 +46,7 @@ The node first asks one of the network's membership allocators, which grants a m
 1. In the **Install Package?** dialogue, click **Install anyway**.
 
    - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.0, `rln_module` 0.20.0, `rln_lez_module` 6.3.0, and `membership_allocation_client_module` 0.3.3. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
+   - Under **Optional Packages**, leave `libp2p_module` ticked.
    - The packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
 
    **Expected result:** the **Delivery Demo** row reads **INSTALLED**. If the row shows **RETRY**, click it once more.

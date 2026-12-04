@@ -7,7 +7,7 @@ topics: [lez, bridging]
 steps_layout: flat
 authors: danielsanchezq, kashepavadan
 owner: logos
-doc_version: 2
+doc_version: 3
 slug: bridge-assets-from-logos-blockchain-to-zone-on-basecamp
 sidebar_position: 2
 ---
@@ -17,17 +17,20 @@ sidebar_position: 2
 #### Get started locking wallet notes into a Logos Zone, including the LEZ, using Basecamp.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to lock one or more of your Logos Blockchain wallet [notes](../../get-started/glossary.md#note) (UTXOs) into a Logos [Zone](../../get-started/glossary.md#zone) (such as the [LEZ](../../get-started/glossary.md#lez)) using the Logos Blockchain app on Basecamp, and receive the resulting transaction hash. It is intended for wallet users on Testnet v0.3 who need to fund a [channel](../../get-started/glossary.md#channel) without hand-assembling note IDs, keys, and fees on a CLI.
+This procedure covers how to lock one or more of your Logos Blockchain wallet [notes](../../get-started/glossary.md#note) (UTXOs) into a Logos [Zone](../../get-started/glossary.md#zone) (such as the [LEZ](../../get-started/glossary.md#lez)) using the Logos Blockchain app on Basecamp, and receive the resulting transaction hash. It is intended for wallet users who need to fund a [channel](../../get-started/glossary.md#channel) without hand-assembling note IDs, keys, and fees on a CLI.
 
 :::info[Prerequisites]
 
-- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later, with the node in **Online** mode.
+- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later, with the `Blockchain` UI module at `v0.4.0` or later and the node in **Online** mode.
 - At least one wallet account with a positive balance, for example one funded by [mining](../get-started/run-blockchain-node-from-basecamp.md#step-4-fund-your-node-and-propose-blocks).
 - The channel ID of the target Zone. For the public LEZ testnet address, see [Testnet endpoints](../../get-started/testnet-endpoints.md).
-- For an LEZ deposit, a public account in the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) to receive the funds.
+- For an LEZ deposit:
+    - A public account in the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) to receive the funds.
+    - The [LEZ wallet CLI](../../lez/get-started/run-lez-wallet-via-cli.md) installed from the `v0.4.1` release, to read the account's initial key. You don't need to create a wallet with it.
+    - `python3`, to encode the deposit metadata.
 
 :::
 
@@ -36,7 +39,49 @@ This procedure covers how to lock one or more of your Logos Blockchain wallet [n
 - You can select one or more wallet notes and lock their full value into a channel through a four-step wizard.
 - You can review the exact deposit payload, including channel ID, notes, keys, fee, and metadata, before submitting.
 - You can confirm the deposit succeeded by finding the returned transaction hash in the **Explorer** tab, where the transaction carries a **Channel Deposit** operation.
-- You can see a LEZ deposit arrive in your LEZ wallet about an hour after it is included in a block.
+- You can build the deposit metadata that names your LEZ account, and see a LEZ deposit arrive in your LEZ wallet once the block that includes it is final.
+
+## Build the deposit metadata for the LEZ
+
+A LEZ deposit names the account it credits in its metadata. The metadata is not the account ID: it is the bytes `01 00` followed by the account's initial key, the key the account was created with, encoded in base58. The LEZ derives the account ID from that key. The LEZ wallet app does not show the initial key, so read it with the wallet CLI. Skip this section for a deposit to another Zone.
+
+1. Find the LEZ wallet app's wallet folder. With the default Basecamp data directory, it is:
+
+   - Linux: `~/.local/share/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet`
+   - macOS: `~/Library/Application Support/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet`
+
+   `<id>` is a folder name that Basecamp generates. The wallet folder holds `config.json` and `storage.json`.
+
+1. In the LEZ wallet app, click the copy button next to the public account that receives the deposit, to copy its account ID.
+
+1. Read the account's initial key from a copy of the wallet folder, replacing `<ACCOUNT_ID>` with the account ID you copied. On Linux:
+
+   ```bash
+   cp -r ~/.local/share/Logos/LogosBasecamp/module_data/lez_core/*/wallet /tmp/lez-wallet
+   LEE_WALLET_HOME_DIR=/tmp/lez-wallet wallet account get --keys --account-id Public/<ACCOUNT_ID>
+   rm -r /tmp/lez-wallet
+   ```
+
+   - At `Wallet password:`, enter the password you set in the LEZ wallet app.
+   - If you created the account with the wallet CLI instead, run `wallet account get --keys --account-id Public/<ACCOUNT_ID>` against your own wallet. `wallet account new public` also prints the key when it creates an account, as `With initial key`.
+
+   **Expected result:** the output ends with the initial key, 66 hex characters that start with `00`:
+
+   ```text
+   initial key 00<64-hex-characters>
+   ```
+
+1. Encode the metadata, replacing `<INITIAL_KEY>` with the 66 hex characters from the previous step:
+
+   ```bash
+   python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <INITIAL_KEY>
+   ```
+
+   **Expected result:** a base58 string of about 47 characters. Copy it for the **Metadata** field in the next section.
+
+:::warning
+Never use the account ID, or the initial key without the `01 00` prefix, as the metadata. The Blockchain app accepts any valid base58, so such a deposit is submitted and locks your notes, but the LEZ cannot decode it and never credits it.
+:::
 
 ## Submit a deposit
 
@@ -57,25 +102,23 @@ The wizard collects the deposit payload across two input steps and a review step
 
 1. On **Step 2 of 4**, enter the deposit parameters:
 
-   - **Channel ID hex**: the target channel. For the public LEZ testnet, paste the relevant address from [Testnet endpoints](../../get-started/testnet-endpoints.md). For any other Zone, paste the 64-hex-character channel ID.
+   - **Channel ID hex**: the target channel. For the public LEZ testnet, tick **LEZ testnet**, which fills in the **Blockchain channel** listed in [Testnet endpoints](../../get-started/testnet-endpoints.md), `0404040404040404040404040404040404040404040404040404040404040404`. For any other Zone, paste the 64-hex-character channel ID.
 
       :::warning
-      The **LEZ testnet** checkbox in [app](../../get-started/glossary.md#app) versions 0.3.1 and 0.3.2 fills in `0303030303030303030303030303030303030303030303030303030303030303`, a channel the LEZ testnet no longer reads. A deposit sent to it locks your notes but never arrives on the LEZ, so leave the checkbox clear and paste the ID instead. To confirm the current ID, run the `getChannelId` call in [The LEZ testnet checkbox is missing](#the-lez-testnet-checkbox-is-missing).
+      In `Blockchain` UI module versions before `v0.4.0`, the **LEZ testnet** checkbox fills in `0303030303030303030303030303030303030303030303030303030303030303`, the Testnet v0.3 channel. The LEZ testnet no longer reads it, so a deposit sent to it locks your notes but never arrives on the LEZ. On an older module, leave the checkbox clear and paste the ID instead. To confirm the current ID, run the `getChannelId` call in [The LEZ testnet checkbox is missing](#the-lez-testnet-checkbox-is-missing).
       :::
 
    - **Change goes to**: the account that receives any leftover value. It defaults to the account you deposit from.
    - **Accounts funding the gas fee**: the accounts the node draws the transaction fee from. The account you deposit from is added for you. To add another, choose it in the **Account…** dropdown and click **Add**.
    - **Max tx fee**: the maximum fee you allow, in TestToken.
-   - **Metadata (base58, optional)**: data for the Zone, usually specific to it. For the LEZ, paste the ID of the public account that receives the deposit: in the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md#create-a-new-public-account), click the copy button next to one of your public accounts. For other Zones, leave it empty if the Zone does not need any.
+   - **Metadata (base58, optional)**: data for the Zone, usually specific to it. For the LEZ, paste the metadata you encoded in [Build the deposit metadata for the LEZ](#build-the-deposit-metadata-for-the-lez). For other Zones, leave it empty if the Zone does not need any.
 
      :::warning
-     A LEZ deposit without a public account ID in **Metadata** is locked on the Logos Blockchain but never credited on the LEZ.
+     A LEZ deposit without valid metadata is locked on the Logos Blockchain but never credited on the LEZ.
      :::
    - **Optional tip hex (leave empty for current tip)**: the chain tip the deposit is built against. Leave it empty to use the node's current tip, or click **Use query tip** to use the tip that the notes were loaded at.
 
    - **Next** is enabled once the channel ID, change account, at least one funding account, and max fee are present, and any metadata entered is valid base58. Click **Next**.
-
-   ![Step 2 of 4 with the LEZ testnet channel ID and a LEZ account ID in Metadata](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/deposit-step2.png)
 
 1. On **Step 3 of 4**, review the exact payload: channel ID, notes to consume and total amount, change and funding public keys, max transaction fee, metadata, and tip. Then click **Confirm & deposit**.
 
@@ -101,9 +144,9 @@ The wizard collects the deposit payload across two input steps and a review step
    - The result shows the transaction and the slot of the block it was included in. Its operation is labelled **Channel Deposit** (`op 18`).
    - If the result reads `Nothing found for “<hash>”.`, the transaction is not in a block yet. Wait for a few blocks and search again.
 
-1. For a LEZ deposit, wait for the funds to arrive in the LEZ wallet. The LEZ credits a deposit only once the block that includes it is [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain, which takes 120 blocks, or about an hour on the testnet. The deposit is then credited in the next LEZ block.
+1. For a LEZ deposit, wait for the funds to arrive in the LEZ wallet. The LEZ credits a deposit only once the block that includes it is [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain. The deposit is then credited in the next LEZ block.
 
-   - To check, open the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) and click **Refresh** in the **Accounts** panel. The public account whose ID you pasted in **Metadata** shows the deposited amount added to its balance.
+   - To check, open the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) and click **Refresh** in the **Accounts** panel. The public account whose initial key you encoded in **Metadata** shows the deposited amount added to its balance.
 
 ## Troubleshooting channel deposits
 
@@ -120,7 +163,7 @@ Either the account has no spendable notes, or the node was not running when you 
 
 ### The LEZ testnet checkbox is missing
 
-The app has no LEZ channel ID: either it could not read the one built into its `metadata.json`, or it was built from `master`, which has none. Get the channel ID from the LEZ testnet and paste it in **Channel ID hex**:
+The app has no LEZ channel ID: it could not read the one built into its `metadata.json`. Get the channel ID from the LEZ testnet and paste it in **Channel ID hex**:
 
 ```bash
 curl https://testnet.lez.logos.co/ \
@@ -147,8 +190,9 @@ The module rejected the transaction. Common causes are insufficient funds to cov
 
 ### The deposit does not show up in the LEZ wallet
 
-- Less than an hour has passed since the deposit was included in a block. The LEZ credits it only once that block is final on the Logos Blockchain. Wait, then click **Refresh** in the **Accounts** panel of the LEZ wallet again.
-- **Metadata** did not hold the ID of a public LEZ account. The LEZ cannot credit such a deposit.
+- The block that includes the deposit is not final on the Logos Blockchain yet. The LEZ credits it only once that block is final. Wait, then click **Refresh** in the **Accounts** panel of the LEZ wallet again.
+- **Metadata** did not hold `01 00` followed by the account's initial key, encoded in base58. A deposit with an account ID, or with no metadata, can't be decoded, so the LEZ never credits it, and the notes stay locked.
+- The deposit was sent to a channel other than the LEZ testnet's **Blockchain channel** in [Testnet endpoints](../../get-started/testnet-endpoints.md).
 
 ## Next steps
 

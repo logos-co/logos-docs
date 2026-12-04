@@ -269,3 +269,4 @@ Fee options are global flags that apply to any command that sends a transaction:
 - [Run an LEZ Indexer](../follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)
 - [Register an RLN membership from Basecamp](../rln/register-rln-membership-from-basecamp.md)
+- [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md)

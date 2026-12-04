@@ -268,3 +268,4 @@ Fee options are global flags that apply to any command that sends a transaction:
 - [Write an LEZ program that handles messages](../programs/write-lez-program-that-handles-messages.md)
 - [Run an LEZ Indexer](../follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)
+- [Register an RLN membership from Basecamp](../rln/register-rln-membership-from-basecamp.md)

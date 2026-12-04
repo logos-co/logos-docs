@@ -104,7 +104,7 @@ Creating the node also creates its LEZ wallet and derives a payer account from i
 
 ## Step 5: Fund the payer account
 
-To register, the payer must hold the registry's price plus a fee reserve. At the testnet's current fees that is `182800000` native units in total: a price of `1000000` for a rate of 100 messages per epoch, and a fee reserve of `181800000`. The reserve follows the chain's fees, so sending `250000000` leaves headroom. The registration spends the price and the transaction's fee, and the rest stays in the payer account.
+To register, the payer must hold the registry's price plus a fee reserve. At the testnet's current fees that is `187800000` native units in total: a price of `6000000` for the `logos.test` rate of 600 messages per epoch, and a fee reserve of `181800000`. The reserve follows the chain's fees, so sending `250000000` leaves headroom. The registration spends the price and the transaction's fee, and the rest stays in the payer account.
 
 1. Send `250000000` native units to the payer account.
 

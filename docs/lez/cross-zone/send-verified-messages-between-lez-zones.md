@@ -47,7 +47,7 @@ This procedure walks through the cross-Zone ping example in the [LEZ repository]
     ```
 - [Docker](https://docs.docker.com/get-docker/) running locally, to run the demos in [Step 7](#step-7-run-the-demos).
 - `pkconf` and one of `libpcsclite-dev` (Debian and derivatives), `pcsclite` (Arch and derivatives), or `pcsc-lite-devel` (Fedora and derivatives).
-- [Familiarity with how LEZ programs declare effects and chained calls in `plan` and write one shard in `apply`](../programs/write-lez-program-with-plan-and-apply.md).
+- [Familiarity with how LEZ programs update account state](../programs/write-lez-program-that-handles-messages.md).
 :::
 
 ## What to expect

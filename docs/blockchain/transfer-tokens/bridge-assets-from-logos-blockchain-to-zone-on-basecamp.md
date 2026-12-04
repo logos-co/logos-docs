@@ -85,7 +85,7 @@ An LEZ deposit names the account it credits in its metadata. The metadata is not
    python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <INITIAL_KEY>
    ```
 
-   **Expected result:** a base58 string of about 47 characters. Copy it for the **Metadata** field in the next section.
+   **Expected result:** a base58 string of exactly 47 characters. Copy it for the **Metadata** field in the next section.
 
 :::warning
 Never use the account ID, or the initial key without the `01 00` prefix, as the metadata. The Blockchain app accepts any valid base58, so such a deposit is submitted and locks your notes, but the LEZ cannot decode it and never credits it.

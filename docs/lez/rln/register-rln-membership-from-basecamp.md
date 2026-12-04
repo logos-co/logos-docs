@@ -64,7 +64,7 @@ The node first asks one of the network's membership allocators, which grants a m
 
 1. Keep Basecamp running with the node from Step 2, and watch the **RLN** panel in Delivery Demo.
 
-   **Expected result:** within about 15 minutes, **Membership** reads `pending` while the registration confirms, then `active`. **Messages left this epoch** reads `100 / 100`, and a **Membership** hash appears below.
+   **Expected result:** within about 15 minutes, **Membership** reads `pending` while the registration confirms, then `active`. **Messages left this epoch** reads `600 / 600`, and a **Membership** hash appears below.
 
    ![The RLN panel of Delivery Demo showing Membership active, 600 / 600 messages left, and the membership hash](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-active.png)
 

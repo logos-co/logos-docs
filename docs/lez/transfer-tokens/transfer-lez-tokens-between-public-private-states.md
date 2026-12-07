@@ -72,7 +72,7 @@ The sender credits the recipient's account by its keys. The transaction doesn't 
    ```
 
    - Pass `--to-npk <recipient-npk-hex> --to-vpk <recipient-vpk-hex>` instead of `--to-keys` if you have the keys as hex values.
-   - The transfer pays a fee. To see it before you send, add `--dry-run`; the sender must already hold the amount, or the dry run stops with `Error: Can not pay for operation` instead of reporting the fee.
+   - A public sender pays the fee itself, and the reserve covers the whole fee: nothing is refunded. Most of it is the fixed gas that verifies the privacy proof, plus the size of the proof in bytes, so it doesn't depend on the amount being sent. At the minimum base fee of `8`, a dry run reports a reserve of about 5,200,000, and it rises with the base fees.
 
 ## Step 3: Receive and spend the incoming funds as the recipient
 
@@ -117,6 +117,18 @@ The recipient finds the pending messages sent to their accounts, receives each o
    ```
 
 ## Troubleshooting private foreign transfers
+
+### Why does the send fail with `native transfer sender <account-id> is not authorized`?
+
+The wallet you ran the command in doesn't hold the sender's signing key, so it sent the transaction unsigned. Run `wallet account list` and check that the sender account is listed. If it isn't, set `LEE_WALLET_HOME_DIR` to the folder of the wallet that created the account, then send again.
+
+### Why does the send fail with `Can not pay for operation`?
+
+Either the sender holds less than the amount, or the fee payer holds less than the fee reserve. With a public sender, the sender is the fee payer. Run the command with `wallet --dry-run`: if it reports the fee, compare its `reserve at head` with the sender's balance, and fund the sender until it holds the reserve plus the amount. If the dry run stops with the same error, the sender holds less than the amount. To pay the fee from a funded private account in the same wallet instead, add `--fee-payer Private/<account-id>` before `auth-transfer`.
+
+:::tip
+For more information on transaction fees, see [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md).
+:::
 
 ### Why does `wallet pending list` show nothing after the sender's transfer?
 

@@ -26,7 +26,7 @@ This procedure is intended for wallet users on the testnet who need to make priv
 
 :::info[Prerequisites]
 
-- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1, set up and funded, for the sender.
+- An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from [LEZ](../../get-started/glossary.md#lez) v0.4.1, set up and funded, for the sender.
 - Around 6,000,000 native LEZ tokens in the sender account to pay the transaction fee and to send the amount.
 - An LEZ CLI wallet from LEZ v0.4.1 for the recipient.
 - It is helpful to have gone through [Transfer native tokens on the LEZ](./transfer-native-tokens-on-lez.md).

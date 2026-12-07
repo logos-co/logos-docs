@@ -20,7 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. You can use the wallet CLI to invoke LEZ's native token [program](../../get-started/glossary.md#program) to transfer native tokens to both public and private accounts.
+The Logos Execution Zone ([LEZ](../../get-started/glossary.md#lez)) is a programmable blockchain that cleanly separates public and private state while keeping them fully interoperable. You can use the wallet CLI to invoke LEZ's native token [program](../../get-started/glossary.md#program) to transfer native tokens to both public and [private accounts](../../get-started/glossary.md#private-account).
 
 :::danger
 Transfers are irreversible. Double-check all details before proceeding.
@@ -48,7 +48,7 @@ There are two ways to specify the recipient account depending on the account typ
 - [Method 2: Use the recipient account `npk` and `vpk`](#method-2-transfer-tokens-using-the-recipient-account-npk-and-vpk)
 
 :::tip[Choose who pays the fee]
-For a transfer that involves a private account, add `--fee-payer` to name the account that pays the fee. It takes an ID with its prefix: `Private/ACCOUNT-ID` for any private account in your wallet, or `Public/ACCOUNT-ID` for the public account that signs the transaction. When sending from a public account to a private one, use `--fee-payer Public/SENDER-ACCOUNT-ID`, because a private account can pay only if it already holds the fee.
+For a transfer that involves a private account, add `--fee-payer` to name the account that pays the fee. It takes an ID with its prefix: `Private/ACCOUNT-ID` for any private account in your wallet, or `Public/ACCOUNT-ID` for the [public account](../../get-started/glossary.md#public-account) that signs the transaction. When sending from a public account to a private one, use `--fee-payer Public/SENDER-ACCOUNT-ID`, because a private account can pay only if it already holds the fee.
 
 If you leave it out, the wallet picks the first of these that exists:
 
@@ -104,7 +104,7 @@ wallet auth-transfer send \
 
 ### Method 2: Transfer tokens using the recipient account `npk` and `vpk`
 
-When transferring to someone else's private account, you need their account `npk` (nullifier public key) and `vpk` (viewing public key) instead of the account ID. Only someone who holds a private account's keys can update it, so the transfer can't write to the recipient's account directly. Instead, it leaves a pending message, which the recipient finds and reads with the viewing key that matches the `vpk`. The `npk` and `vpk` are public keys, so sharing them doesn't let anyone spend from or read the account. Together they identify exactly one private account, because its account ID is derived from them.
+When transferring to someone else's private account, you need their account `npk` ([nullifier public key](../../get-started/glossary.md#nullifier-public-key)) and `vpk` ([viewing public key](../../get-started/glossary.md#viewing-public-key)) instead of the account ID. Only someone who holds a private account's keys can update it, so the transfer can't write to the recipient's account directly. Instead, it leaves a pending message, which the recipient finds and reads with the viewing key that matches the `vpk`. The `npk` and `vpk` are public keys, so sharing them doesn't let anyone spend from or read the account. Together they identify exactly one private account, because its account ID is derived from them.
 
 :::info
 A transfer by `npk` and `vpk` doesn't change the recipient's account directly. It leaves a pending message for the recipient, who receives it into their account, as described below.

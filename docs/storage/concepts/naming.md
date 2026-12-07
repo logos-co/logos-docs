@@ -26,7 +26,7 @@ A name solves this. You publish a dataset under an arbitrary string known as a *
 
 The name key comes from the public key of the node that publishes and the label. Two different nodes that publish the same label get two different name keys.
 
-A name key looks like a CID, but it is not a dataset CID. To fetch a file, you can give the Storage app either one.
+A name key looks like a CID, but it is not a dataset CID. To fetch a file, you can give the Storage [app](../../get-started/glossary.md#app) either one.
 
 ## Name record
 

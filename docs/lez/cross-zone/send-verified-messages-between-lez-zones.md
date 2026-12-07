@@ -25,7 +25,7 @@ This document is accurate for **Testnet v0.3**.
 
 Two independent [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) Zones, each with its own [Bedrock](../../get-started/glossary.md#bedrock) [channel](../../get-started/glossary.md#channel), can exchange messages asynchronously, with no shared sequencer and no trusted relay:
 
-1. A program on Zone A emits a message into a write-once outbox.
+1. A [program](../../get-started/glossary.md#program) on [Zone](../../get-started/glossary.md#zone) A emits a message into a write-once outbox.
 1. Zone B's sequencer watches Zone A's finalised blocks and injects a delivery transaction.
 1. Zone B's indexer re-derives the same delivery from Zone A's chain before accepting it.
 
@@ -74,7 +74,7 @@ This procedure walks through the cross-Zone ping example in the [LEZ repository]
    | `cross_zone_outbox` | Source | Stores each outbound message in a write-once slot. |
    | `cross_zone_inbox` | Destination | Takes deliveries from the sequencer, de-duplicates them, and calls the target. |
    | `ping_receiver` | Destination | The target program. It checks the source and records the payload. |
-   | `ping_core` | Both | Shared instruction types and PDA helpers. |
+   | `ping_core` | Both | Shared instruction types and [PDA](../../get-started/glossary.md#pda) helpers. |
 
 ## Step 2: Emit a message on the source Zone
 
@@ -245,7 +245,7 @@ Declaring `cross_zone` selects the cross-Zone genesis program set. It must be pr
 
    Replace the placeholders:
    - `channel_id` is a JSON array of 32 numbers, not the hex string that `bedrock_config.channel_id` accepts.
-   - The account IDs are base58 strings. Built-in programs have fixed IDs, such as `programs::ping_sender_account_id()`.
+   - The [account](../../get-started/glossary.md#account) IDs are base58 strings. Built-in programs have fixed IDs, such as `programs::ping_sender_account_id()`.
 
    | Key | Description |
    | :--- | :--- |

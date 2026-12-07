@@ -68,7 +68,7 @@ The sender credits the recipient's account by its keys. The transaction doesn't 
    ```
 
    - Pass `--to-npk <recipient-npk-hex> --to-vpk <recipient-vpk-hex>` instead of `--to-keys` if you have the keys as hex values.
-   - The transfer pays a fee. To see it before you send, add `--dry-run`.
+   - The transfer pays a fee. To see it before you send, add `--dry-run`; the sender must already hold the amount, or the dry run stops with `Error: Can not pay for operation` instead of reporting the fee.
 
 ## Step 3: Receive and spend the incoming funds as the recipient
 

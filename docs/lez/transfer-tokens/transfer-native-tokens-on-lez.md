@@ -114,7 +114,7 @@ A transfer by `npk` and `vpk` doesn't change the recipient's account directly. I
 To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Private/ACCOUNT-ID > my.keys`. The file holds the `npk` and the `vpk` on separate lines, and a sender can pass it with `--to-keys my.keys` instead of `--to-npk` and `--to-vpk`.
 :::
 
-1. Preview the transfer by adding `--dry-run` before the subcommand. The wallet simulates the transaction and reports its fee without sending it. When a public account pays the fee, the report ends with an `action` line that says `applies`, or `REVERTS` with a reason. Don't send a transaction that reverts, because it still pays its fee. A private dry run that passes can still revert when the network settles it. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
+1. Preview the transfer by adding [`--dry-run`](../programs/calculate-fees-for-public-lez-transactions.md#step-4-calculate-the-fee-of-a-native-transfer) before the subcommand. The wallet simulates the transaction and reports its fee without sending it. When a public account pays the fee, the report ends with an `action` line that says `applies`, or `REVERTS` with a reason. Don't send a transaction that reverts, because it still pays its fee. A private dry run that passes can still revert when the network settles it. Replace `ACCOUNT-TYPE` with the type of the sender account (public or private) and `TOKEN-AMOUNT` with the amount of tokens to transfer.
 
     ```sh
     wallet --dry-run auth-transfer send \
@@ -203,3 +203,7 @@ A transfer by `npk` and `vpk` leaves a pending message instead of crediting the 
 ### Why does a transfer fail because the sender's balance can't cover the fee?
 
 The sender, or the account that pays the fee, holds less than the amount plus the fee reserve. If the sender holds at least the amount you are sending, run the same command with `--dry-run` to see the fee; if it holds less than the amount, the dry run fails the same way, so fund the account first or choose another payer with `--fee-payer`.
+
+## Next steps
+
+- [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md)

@@ -20,12 +20,16 @@ sidebar_position: 3
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to credit a [private account](../../get-started/glossary.md#private-account) that you do not control, using only the recipient's published keypair. It is intended for wallet users on the testnet who need to make private payments without interactive setup or per-sender [account](../../get-started/glossary.md#account) registration. For example, a recipient can publish one keypair and receive from many independent senders.
+This procedure covers how to credit a [private account](../../get-started/glossary.md#private-account) that you do not control, using only the recipient's published keypair. Sending a transfer from a public to a private account is called a *shielded* transaction.
+
+This procedure is intended for wallet users on the testnet who need to make private payments without interactive setup or per-sender [account](../../get-started/glossary.md#account) registration. For example, a recipient can publish one keypair and receive from many independent senders.
 
 :::info[Prerequisites]
 
 - An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) from LEZ v0.4.1, set up and funded, for the sender.
+- Around 6,000,000 native LEZ tokens in the sender account to pay the transaction fee and to send the amount.
 - An LEZ CLI wallet from LEZ v0.4.1 for the recipient.
+- It is helpful to have gone through [Transfer native tokens on the LEZ](./transfer-native-tokens-on-lez.md).
 :::
 
 ## What to expect
@@ -58,7 +62,7 @@ The recipient creates a private account and shares its keypair (NPK and VPK) wit
 
 The sender credits the recipient's account by its keys. The transaction doesn't touch the recipient's account: it publishes a pending message, encrypted to the recipient's VPK, that only the recipient can receive.
 
-1. Send funds to the recipient's private account using their published keys:
+1. Send funds to the recipient's private account using their published keys. Shielded transfers tend to be expensive, so verify the fee before sending with [`--dry-run`](../programs/calculate-fees-for-public-lez-transactions.md):
 
    ```sh
    wallet auth-transfer send \
@@ -121,3 +125,7 @@ The sender's transaction may not be included yet, or the sender used other keys.
 ### Why does the balance not change after `sync-private`?
 
 A transfer by keys doesn't credit the account until the recipient receives it. Run `wallet pending receive --position <position>` for each message that `wallet pending list` shows.
+
+## Next steps
+
+- [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md)

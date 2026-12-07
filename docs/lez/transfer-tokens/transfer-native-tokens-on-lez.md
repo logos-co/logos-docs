@@ -207,3 +207,4 @@ The sender, or the account that pays the fee, holds less than the amount plus th
 ## Next steps
 
 - [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md)
+- [Transfer LEZ tokens between public and private states](./transfer-lez-tokens-between-public-private-states.md)

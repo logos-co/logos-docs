@@ -471,7 +471,7 @@ The sequencer refused the transaction at admission, and the payer's nonce didn't
 - Base fees rose past the headroom between the quote and the submission. Send the transaction again, or raise `--fee-headroom`.
 - The payer's balance is below the reserve, which a high `--gas-limit` makes larger. Fund the payer, or lower the gas limit.
 
-A different error, `Can not pay for operation`, comes from the wallet's own check on the sender's balance, and means the sender holds less than the amount it's sending.
+A different error, `Can not pay for operation`, comes from the wallet's own check on the sender's balance, and means the sender holds less than the amount it's sending, or the fee payer cannot cover the gas fees.
 
 ### A transaction is included but nothing changed
 

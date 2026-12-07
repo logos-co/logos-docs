@@ -37,7 +37,7 @@ The module keeps its account in the instance directory, so its address and displ
    mkdir -p ~/.config/nix
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
-- A registered RLN membership. This is typically registered automatically by the `rln_module` Chat depends on. If this fails, see [Troubleshooting](#messages-send-but-never-arrive).
+- A registered RLN membership. This is typically registered automatically by the `rln_module` Chat depends on. If this fails, see [Troubleshooting](#why-does-send_message-succeed-but-peers-never-receive-the-message).
 - An understanding of [Logos modules](../../core/build-modules/build-a-logos-cpp-ui-module.md)
 :::
 

@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Get started with the LEZ Indexer and query finalised LEZ state over HTTP RPC.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 The [LEZ](../../get-started/glossary.md#lez) Indexer is a service that reads the finalised LEZ state from the [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node and exposes it over an HTTP RPC interface. Any application can use this interface to query blocks, transactions, and [account](../../get-started/glossary.md#account) state. This procedure walks you through running an LEZ Indexer locally alongside its dependencies, verifying it is indexing blocks, and querying account state through the RPC.
@@ -27,7 +27,8 @@ The [LEZ](../../get-started/glossary.md#lez) Indexer is a service that reads the
 - A supported OS:
    - Linux
    - macOS
-- A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone).
+- A local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone), checked out at the `v0.4.1` tag.
+- For a local deployment, the RISC Zero `r0vm` server at version 3.1: install [`rzup`](https://dev.risczero.com/api/zkvm/install), then run `rzup install r0vm 3.1.0`. With another version, `just run-sequencer` fails with `Your installation of the r0vm server is not compatible with your host's risc0-zkvm crate`.
 - An [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) set up and funded.
 - [`just`](https://github.com/casey/just) installed.
 - [Docker](https://docs.docker.com/get-docker/) installed.
@@ -45,33 +46,37 @@ The [LEZ](../../get-started/glossary.md#lez) Indexer is a service that reads the
 
 The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequencer running alongside it. For a local deployment, start each service in its own terminal.
 
-1. In the LEZ repository, run `just clean` to remove any leftover artifacts from previous runs.
-1.  Replace the default value of `bedrock_config.addr` in `lez/indexer/service/configs/debug/indexer_config.json` with your Logos Blockchain endpoint and replace the default `channel_id` there with the LEZ's [channel](../../get-started/glossary.md#channel) ID. Get the channel ID from the public LEZ sequencer by running:
-
-    ```bash
-    curl https://testnet.lez.logos.co/ \
-     -H "Content-Type: application/json" \
-     -d "{ \
-         \"jsonrpc\": \"2.0\", \
-         \"method\": \"getChannelId\", \
-         \"params\": {}, \
-         \"id\": 1 \
-     }"
-    ```
-
-    For a local deployment, run the following commands in two separate terminal windows:
+1. In the LEZ repository, check out the release the testnet runs and remove any leftover artifacts from previous runs:
 
     ```sh
-    # Run node, in terminal 1
-    docker compose up logos-blockchain-node-0
+    git checkout v0.4.1
+    just clean
     ```
 
-    ```sh
-    # Terminal 2
-    just run-sequencer
-    ```
+1.  Point the indexer at a Logos Blockchain node and an LEZ [channel](../../get-started/glossary.md#channel). The indexer reads both from `lez/indexer/service/configs/debug/indexer_config.json`:
 
-    - Test configs are located [here for the node](https://github.com/logos-blockchain/logos-execution-zone/tree/main/bedrock) and [here for the sequencer](https://github.com/logos-blockchain/logos-execution-zone/blob/main/lez/sequencer/service/configs/debug/sequencer_config.json).
+    - To index the public testnet, replace the default value of `bedrock_config.addr` with your Logos Blockchain node's endpoint, and replace the default `channel_id` with the testnet LEZ's channel ID. Get the channel ID from the public LEZ sequencer by running:
+
+      ```bash
+      curl https://testnet.lez.logos.co/ \
+       -H "Content-Type: application/json" \
+       -d '{"jsonrpc":"2.0","method":"getChannelId","params":[],"id":1}'
+      ```
+
+    - For a local deployment, keep the default values, `http://localhost:18080` and channel `0101…01`, which match the local node and sequencer. Start them in two separate terminal windows:
+
+      ```sh
+      # Terminal 1: the Logos Blockchain node, in Docker
+      just run-bedrock
+      ```
+
+      ```sh
+      # Terminal 2: the LEZ Sequencer
+      just run-sequencer
+      ```
+
+      - On its first run, `just run-sequencer` sets up a sequencer home in `lez/sequencer/service/sequencer_home` from the [local network config](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/sequencer/service/networks/local.json), funded by the local node and with a new channel. The [node config](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/bedrock) is in the `bedrock` directory.
+
 1.  In a third terminal window, start the LEZ Indexer:
 
     ```sh
@@ -80,10 +85,8 @@ The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequen
 
     The indexer serves JSON-RPC over HTTP (and WebSocket) on `http://localhost:8779` by default. At startup, you will see:
 
-    ```
-    [2026-06-18T14:21:59Z INFO  indexer_service] Starting Indexer Service RPC server on 0.0.0.0:8779
-    [2026-06-18T14:21:59Z INFO  indexer_core] Starting indexer from beginning of channel
-    ```
+    - `Starting Indexer Service RPC server`, with the address `0.0.0.0:8779`.
+    - `Starting indexer from beginning of channel`.
 
     The indexer then listens for block finalisations.
 
@@ -124,19 +127,17 @@ The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequen
 
 ## Query account state using the wallet and RPC
 
-1.  In a fourth terminal window, query an account state by calling `getAccount` with the account ID:
+1.  In a fourth terminal window, query an account's state by calling `getAccountSummary` with the account ID:
 
     ```sh
     curl -X POST http://localhost:8779 \
       -H "Content-Type: application/json" \
-      -d '{"jsonrpc":"2.0","method":"getAccount","params":{"account_id":"2RHZhw9h534Zr3eq2RGhQete2Hh667foECzXPmSkGni2"},"id":1}'
+      -d '{"jsonrpc":"2.0","method":"getAccountSummary","params":{"account_id":"2RHZhw9h534Zr3eq2RGhQete2Hh667foECzXPmSkGni2"},"id":1}'
     ```
 
-    You will receive a response similar to:
+    The `result` holds the account's `nonce`, its native token `balance`, and an `actor_states` list with one entry per program that holds state on the account, each giving the program's account ID and the size of its state.
 
-    ```sh
-    {"jsonrpc":"2.0","id":1,"result":{"program_owner":"FeYNA4PVvs1SsSuECrmQNnJqtB1jA6CbVBBSVGos7qcu","balance":20000,"data":"","nonce":1}}
-    ```
+    - `getAccount` returns the full account, including the content of every actor state, so its response can be large.
 1. Run `just run-wallet --help` to see all available wallet commands.
 
 ## Frequently asked questions
@@ -147,7 +148,7 @@ The delay is caused by Logos Blockchain's block finality time. The indexer only 
 
 ### How do I change the indexer configuration?
 
-The indexer config used by `just run-indexer` is located at [lez/indexer/service/configs/debug/indexer\_config.json](https://github.com/logos-blockchain/logos-execution-zone/blob/main/lez/indexer/service/configs/debug/indexer_config.json) (a `configs/docker/indexer_config.json` variant is used for the Docker setup). Two fields control connectivity:
+The indexer config used by `just run-indexer` is located at [lez/indexer/service/configs/debug/indexer\_config.json](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/indexer/service/configs/debug/indexer_config.json) (a `lez/configs/docker-all-in-one/indexer_config.json` variant is used for the Docker setup). Two fields control connectivity:
 
 - `bedrock_config`—the HTTP address of the Logos Blockchain node.
 - `channel_id`—the channel that LEZ Sequencer writes into. This must match the sequencer you are using.

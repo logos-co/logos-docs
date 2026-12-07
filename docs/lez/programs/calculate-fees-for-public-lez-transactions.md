@@ -84,7 +84,7 @@ The standalone sequencer runs a local LEZ with no Logos Blockchain node and no D
    git checkout v0.4.1
    ```
 
-   - If you reuse an existing clone, run `just clean` to start from an empty chain. It deletes the local chain data and the wallet storage in `lez/wallet/configs/debug`.
+   - If you reuse an existing clone, run `just clean` to start from an empty chain. It deletes the local chain data and the wallet storage in `lez/wallet/configs/debug`, then ends by tearing down the Compose projects. Without a running Docker daemon that last part stops with `failed to connect to the docker API`, which you can ignore: the chain data is already gone by then.
 
 1. Start the sequencer. It stays in the foreground, serves RPC on `127.0.0.1:3040`, and produces a block every 15 seconds:
 
@@ -445,19 +445,19 @@ These global wallet flags apply to one command:
 
 Passing both `--gas-limit` and `--max-fee` skips the simulation, and with it the check for reverts.
 
-These settings in `lez/wallet/configs/debug/wallet_config.json` apply to every command:
+These settings apply to every command. The shipped `lez/wallet/configs/debug/wallet_config.json` holds none of them, so each one keeps its default until you add the key to that file:
 
 | Setting | Default | Meaning |
 |:---|:---|:---|
 | `gas_limit` | `10000000` | The most execution gas a transaction declares when you don't pass `--gas-limit`, and the budget it is simulated within. Change it with `just run-wallet config set gas_limit <n>`. |
-| `public_gas_margin_percent` | `25` | Gas declared above the measured cycles, as a percentage. Change it in the file only. |
-| `fee_headroom_blocks` | `5` | Blocks of the steepest climb that `max_fee` covers, about 80% above the quote at the 12.5% cap. Change it in the file only. |
+| `public_gas_margin_percent` | `25` | Gas declared above the measured cycles, as a percentage. Add the key to the file to change it. |
+| `fee_headroom_blocks` | `5` | Blocks of the steepest climb that `max_fee` covers, about 80% above the quote at the 12.5% cap. Add the key to the file to change it. |
 
 ## Troubleshooting
 
 ### `Your installation of the r0vm server is not compatible with your host's risc0-zkvm crate`, or `No such file or directory (os error 2)`
 
-The LEZ programs run in `r0vm`, the Risc0 zkVM server, which is missing or at the wrong version. The build succeeds without it, so the error appears only when a program first runs. Run `r0vm --version`: it should report `risc0-r0vm 3.1.0`, matching the `risc0-zkvm` version the repository pins. If it doesn't, run `rzup install r0vm 3.1.0` and make sure that version is the one on your `PATH`.
+The LEZ programs run in `r0vm`, the Risc0 zkVM server, which is missing or at the wrong version. The build succeeds without it, so the error appears only when a program first runs. Run `r0vm --version`: it should report `risc0-r0vm 3.1.0`, matching the `risc0-zkvm` version the repository pins. If it doesn't, run `rzup install r0vm 3.1.0`, which also sets 3.1.0 as the default version `rzup` serves. That default is the one the host crate uses: it reads `RISC0_SERVER_PATH`, then the version `rzup` defaults to, and only falls back to your `PATH`.
 
 ### `The transaction reverts when simulated and would still pay its fee, so it was not sent: <reason>`
 
@@ -471,7 +471,7 @@ The sequencer refused the transaction at admission, and the payer's nonce didn't
 - Base fees rose past the headroom between the quote and the submission. Send the transaction again, or raise `--fee-headroom`.
 - The payer's balance is below the reserve, which a high `--gas-limit` makes larger. Fund the payer, or lower the gas limit.
 
-A different error, `Can not pay for operation`, comes from the wallet's own check that the sender holds less than the amount it's sending.
+A different error, `Can not pay for operation`, comes from the wallet's own check on the sender's balance, and means the sender holds less than the amount it's sending.
 
 ### A transaction is included but nothing changed
 

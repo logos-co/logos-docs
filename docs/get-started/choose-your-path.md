@@ -22,7 +22,14 @@ import TechTree from '@site/src/components/TechTree';
 
 Solid lines leading to a box indicate prerequisites, while dashed lines are related procedures suggested in a page's Next Steps section. Type in the search box to find procedures by title. The diagram then shows only the matches and their prerequisites, which are drawn with a dashed border.
 
-Use **Show procedures for** to narrow the diagram to the kind of user you are: GUI, CLI, developer, or node operator. The diagram keeps every prerequisite of a procedure it shows, even one for another type of user, and draws it with a dashed border.
+Use **Show procedures for** to narrow the diagram to the kind of user you are:
+
+- **GUI user**: You want to use a visual interface, without touching a command line.
+- **CLI user**: You are comfortable with the command line and want to access the full functionality provided by Logos modules.
+- **Developer**: You want to build an application on Logos.
+- **Node operator**: You want to run a Logos node with one or more modules
+
+When narrowed this way, the diagram keeps every prerequisite of a procedure it shows, even one for another type of user, and draws it with a dashed border.
 
 :::tip
 If you want to build on Logos as a developer, make sure to also check out [Integrate Logos into your application](../build-an-app/integrate-logos-into-your-application.md).

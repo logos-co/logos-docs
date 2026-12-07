@@ -22,7 +22,7 @@ This document is accurate for **Testnet v0.4.0**.
 
 Every [public](../../get-started/glossary.md#public-account) transaction you submit to the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) (LEZ) carries a signed fee declaration. The sequencer rejects a transaction without one instead of running it for free. The declaration names a payer, which must be one of the transaction's signers, along with a gas limit, a tip, and a maximum fee. The LEZ wallet simulates every public transaction it sends by default, and builds the declaration from the result.
 
-The fee has two parts, each priced by its own per-block base fee: execution gas for the [program](../../get-started/glossary.md#program) cycles a transaction uses, and storage gas for its serialised size in bytes. The sequencer first holds a reserve from the payer that covers the whole gas limit. It then runs the transaction metered under that limit and refunds the part it didn't use:
+A transaction's fee has two parts, each priced by its own per-block base fee: execution gas for the [program](../../get-started/glossary.md#program) cycles a transaction uses, and storage gas for its serialised size in bytes. The sequencer first holds a reserve from the payer that covers the whole gas limit. It then runs the transaction metered under that limit and refunds the part it didn't use:
 
 ```text
 reserve = gas_limit × base_fee_exec + tx_bytes × base_fee_stor + tip
@@ -103,9 +103,9 @@ The standalone sequencer runs a local LEZ with no Logos Blockchain node and no D
 
    - `RISC0_DEV_MODE=1` skips proof generation and verification. Use it on a local chain only.
 
-Run every command in the following steps in a second terminal, from the repository root. Keep using the same terminal, because later steps use variables that earlier steps export.
-
 ## Step 2: Read the current base fees
+
+Run every command in the following steps in a second terminal from the repository root.
 
 1. Ask the sequencer for its fee state:
 
@@ -484,6 +484,6 @@ The wallet printed `Transaction is included in block <n>`, the payer's balance d
 ### Known constraints
 
 - This procedure covers public transactions only. Privacy-preserving transactions also pay fees in LEZ v0.4, under different rules.
-- The wallet doesn't report reverts of public transactions. Read the receipt from the sequencer or indexer with `getTransactionReceipt`.
+- The wallet doesn't report reverts of public transactions. Read the receipt from the sequencer with `getTransactionReceipt`.
 - A tip is paid to the block producer, but doesn't change the order of transactions in a block. Leave it at `0` for now.
 - Native transfers pay storage gas only. Deploying a program pays storage gas plus one cycle for each byte of state that the program loader reads.

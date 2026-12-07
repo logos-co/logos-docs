@@ -23,8 +23,8 @@ The [Logos Execution Environment](../../get-started/glossary.md#logos-execution-
 ## The basics
 
 - All persistent data is stored in accounts, which can be either public or private.
-- Account data is updated by *actors*—(account, program) pairs that operate on their own state or send messages to other actors.
-- Authorised execution is scoped to individual actors through *grants*, which are passed between actors only explicitly.
+- Account data is updated by *[actors](../../get-started/glossary.md#actor)*—(account, program) pairs that operate on their own state or send messages to other actors.
+- Authorised execution is scoped to individual actors through *[grants](../../get-started/glossary.md#grant)*, which are passed between actors only explicitly.
 
 ## Accounts Model
 

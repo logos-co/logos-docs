@@ -22,10 +22,10 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Instead, LEE actors execute changes for their own portions of the state, communicating with other actors via the use of messages.
+When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Instead, LEE [actors](../../get-started/glossary.md#actor) execute changes for their own portions of the state, communicating with other actors via the use of messages.
 
 :::note
-For more information about the LEE actor model, see [About the LEE program model](../../lez/introduction-to-the-logos-execution-zone.md).
+For more information about the [LEE](../../get-started/glossary.md#lee) actor model, see [About the LEE program model](../../lez/introduction-to-the-logos-execution-zone.md).
 :::
 
 This procedure walks through the example programs in the [`examples/program_deployment`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment) directory of the LEZ repository, from a short program to ones that send messages and authorise program derived accounts. It follows the tutorial in that directory's README. It is intended for developers writing or reviewing LEZ programs who want to understand the interface before writing their own.
@@ -42,9 +42,9 @@ This procedure walks through the example programs in the [`examples/program_depl
 ## What to expect
 
 - You can write a program's message handler that reads its actor state and returns a new one.
-- You can require authorisation over the receiving account, and pass authorisation on to another program with a PDA seed.
+- You can require authorisation over the receiving account, and pass authorisation on to another program with a [PDA](../../get-started/glossary.md#pda) seed.
 - You can compose programs by sending messages from one actor to another.
-- You can deploy the example programs to a local network and run them against public and private accounts.
+- You can deploy the example programs to a local network and run them against public and [private accounts](../../get-started/glossary.md#private-account).
 
 ## Step 1: Get the example programs
 
@@ -135,10 +135,10 @@ The program logic doesn't know whether the receiving account is public or privat
    assert!(input.is_authorized(), "Missing required authorization");
    ```
 
-1. Note where a delivery's grants come from:
+1. Note where a delivery's [grants](../../get-started/glossary.md#grant) come from:
 
    - A transaction signature, for the public accounts the transaction marks as signers.
-   - Knowledge of the authorisation secret key (`ask`), for private accounts.
+   - Knowledge of the [authorisation secret key](../../get-started/glossary.md#authorisation-secret-key) (`ask`), for private accounts.
    - A PDA seed, for the program derived account it derives, on a message that the authority program of the PDA sends with it.
 
    A signature or `ask` authorises only the transaction's own message. A program passes a grant on only by attaching it to a message it sends.

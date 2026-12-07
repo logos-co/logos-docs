@@ -80,7 +80,7 @@ An event is defined as a `ProgramEvent { selector: [u8; 8], data: Vec<u8> }`. Th
 
 ## Step 2: Emit the event from the message handler
 
-In LEZ v0.4, a program handles each message it receives and returns a `Response`: the actor's new state, the messages it sends, and the events it emits.
+In LEZ v0.4, a program handles each message it receives and returns a `Response`: the [actor](../../get-started/glossary.md#actor)'s new state, the messages it sends, and the events it emits.
 
 1. Open [`lez/programs/bridge/src/main.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/programs/bridge/src/main.rs) and find the end of `handle_message`. After it writes the deposit receipt and sends the transfer to the recipient, the bridge emits the deposit:
 
@@ -105,7 +105,7 @@ In LEZ v0.4, a program handles each message it receives and returns a `Response`
 
    `.event(..)` adds the event to the `events` of the `Response`. It changes no state.
 
-1. Note how the runtime records the event. When the transaction executes, the runtime stamps each event with the account ID of the program that emitted it and stores it as a `TransactionEvent { account_id, event }`. A program cannot emit an event that appears to come from another program. Within a transaction:
+1. Note how the runtime records the event. When the transaction executes, the runtime stamps each event with the [account](../../get-started/glossary.md#account) ID of the program that emitted it and stores it as a `TransactionEvent { account_id, event }`. A program cannot emit an event that appears to come from another program. Within a transaction:
 
    - Events come out in the order they are emitted.
    - An event from a program that received a message from another program is attributed to the receiving program, not to the sender.

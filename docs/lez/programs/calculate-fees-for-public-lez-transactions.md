@@ -74,7 +74,7 @@ This procedure runs a standalone sequencer on your machine, sends native transfe
 
 ## Step 1: Start a local sequencer
 
-The standalone sequencer runs a local LEZ with no Logos Blockchain node and no Docker. Its genesis funds two test accounts, so you need no tokens.
+The standalone sequencer runs a local LEZ with no [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node and no Docker. Its genesis funds two test [accounts](../../get-started/glossary.md#account), so you need no tokens.
 
 1. Clone the LEZ repository and check out the `v0.4.1` release:
 
@@ -471,7 +471,7 @@ The sequencer refused the transaction at admission, and the payer's nonce didn't
 - Base fees rose past the headroom between the quote and the submission. Send the transaction again, or raise `--fee-headroom`.
 - The payer's balance is below the reserve, which a high `--gas-limit` makes larger. Fund the payer, or lower the gas limit.
 
-A different error, `Can not pay for operation`, comes from the wallet's own checks before it sends. It means the sender holds less than the amount it's sending, or, for a privacy-preserving transaction such as a transfer to a private account, that the fee payer holds less than the fee reserve. A dry run stops with the same error in the first case, and reports the reserve in the second.
+A different error, `Can not pay for operation`, comes from the wallet's own checks before it sends. It means the sender holds less than the amount it's sending, or, for a privacy-preserving transaction such as a transfer to a [private account](../../get-started/glossary.md#private-account), that the fee payer holds less than the fee reserve. A dry run stops with the same error in the first case, and reports the reserve in the second.
 
 ### A transaction is included but nothing changed
 

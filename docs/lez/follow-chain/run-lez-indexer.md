@@ -137,7 +137,7 @@ The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequen
 
     The `result` holds the account's `nonce`, its native token `balance`, and an `actor_states` list with one entry per program that holds state on the account, each giving the program's account ID and the size of its state.
 
-    - `getAccount` returns the full account, including the content of every actor state, so its response can be large.
+    - `getAccount` returns the full account, including the content of every [actor](../../get-started/glossary.md#actor) state, so its response can be large.
 1. Run `just run-wallet --help` to see all available wallet commands.
 
 ## Frequently asked questions

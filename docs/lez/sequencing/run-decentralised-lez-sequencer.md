@@ -20,7 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.3.2**.
 :::
 
-Zone sequencers order mempool transactions into blocks and inscribe them on the Zone's [channel](../../get-started/glossary.md#channel) on [Bedrock](../../get-started/glossary.md#bedrock). The LEZ is sequenced by a committee of sequencer who take turns doing this in a round-robin schedule. Anybody who meets the minimum stake can join the committee, and membership in the committee is granted automatically, without explicit approval.
+[Zone](../../get-started/glossary.md#zone) sequencers order mempool transactions into blocks and inscribe them on the Zone's [channel](../../get-started/glossary.md#channel) on [Bedrock](../../get-started/glossary.md#bedrock). The [LEZ](../../get-started/glossary.md#lez) is sequenced by a committee of sequencer who take turns doing this in a round-robin schedule. Anybody who meets the minimum stake can join the committee, and membership in the committee is granted automatically, without explicit approval.
 
 This procedure shows how to build the sequencer from the [`v0.3.2`](https://github.com/logos-blockchain/logos-execution-zone/releases/tag/v0.3.2) release, prepare a node home, stake its Bedrock key, and confirm the node produces blocks on its turn. It's for operators who want to run a committee member on a local network, in preparation for 
 
@@ -133,7 +133,7 @@ You need four terminals for this option. Run [Step 1](#step-1-build-the-sequence
    Publishing block 2 on pin <msg id>
    ```
 
-1. **In terminal 3**, import the accounts that the local genesis funds:
+1. **In terminal 3**, import the [accounts](../../get-started/glossary.md#account) that the local genesis funds:
 
    ```bash
    just wallet-import-test-accounts

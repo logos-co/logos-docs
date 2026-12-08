@@ -194,6 +194,8 @@ Use a titled admonition — this is the only accepted pattern:
 - Always use the [admonition](#admonitions) syntax with the custom title `[Prerequisites]`; don't introduce the list with a plain lead-in sentence instead. <!-- TUT-STRUCT-PREREQ-ADMONITION-ONLY -->
 - Use a single bullet list of concrete items: OS/platform, disk space, installed tools (link to install instructions), language/framework familiarity, and any network access needed. <!-- TUT-BEHAV-PREREQ-SCOPE -->
 - Where a prerequisite requires a command to install or verify, nest a fenced code block under that bullet. <!-- TUT-STRUCT-PREREQ-NESTED-CODE -->
+- When a prerequisite is something another procedure produces (a running node, a funded wallet, an installed app), link to that procedure with a relative link to its Markdown file, e.g. `[LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md)`. <!-- TUT-BEHAV-PREREQ-LINK-PROCEDURE -->
+- Every procedure you link to here must link back to this page from its own [Next steps](#next-steps-optional) section, or `npm run build` fails (`plugins/tech-tree`); add that link in the same PR. Links to pages that aren't procedures (the glossary, Testnet endpoints, concept or reference pages) and external links are exempt. <!-- TUT-BEHAV-PREREQ-BACKLINK -->
 - Omit this section entirely if the tutorial has no setup beyond what "What to expect" already implies. <!-- TUT-STRUCT-PREREQ-OMIT-IF-EMPTY -->
 - Don't include roles or permissions here; those belong in the [Permissions/Product callout](#permissionsproduct-callout-optional). <!-- TUT-BEHAV-PREREQ-NO-ROLES -->
 
@@ -342,9 +344,22 @@ options below independently.
 
 - Use the H2 heading "Next steps". <!-- TUT-STRUCT-NEXT-H2 -->
 - Place it at the very end of the document, after Troubleshooting. <!-- TUT-STRUCT-NEXT-POSITION -->
-- Use a single bullet list of links to other docs pages, using each page's title as the link text. <!-- TUT-STRUCT-NEXT-LINK-LIST -->
-- Link to pages the reader can go on to after finishing this one; always include every procedure that lists this one as a prerequisite. The build fails when one is missing (`plugins/tech-tree`). <!-- TUT-BEHAV-NEXT-SCOPE -->
+- Add it only to procedures; concept and reference pages never get a Next steps section. <!-- TUT-STRUCT-NEXT-PROCEDURES-ONLY -->
+- Use a single bullet list of links to other procedures, with no intro sentence. Use each page's title as the link text and a relative link to its Markdown file, so the build can check it. <!-- TUT-STRUCT-NEXT-LINK-LIST -->
+- Link to procedures the reader can go on to after finishing this one. <!-- TUT-BEHAV-NEXT-SCOPE -->
+- Always include every procedure that lists this one in its [Prerequisites](#prerequisites-optional). The build fails when one is missing (`plugins/tech-tree`), and its error prints the exact line to add. <!-- TUT-BEHAV-NEXT-BACKLINK -->
+- Every link here also draws an arrow on the [Choose your path](https://docs.logos.co/get-started/choose-your-path) diagram: solid when the target lists this page as a prerequisite, dashed otherwise. Don't link two procedures to each other; the diagram drops one of those arrows. <!-- TUT-BEHAV-NEXT-DIAGRAM -->
 - A short clause after a link is allowed when the reason to follow it isn't obvious from its title. <!-- TUT-BEHAV-NEXT-CLAUSE -->
+- Omit the section when no procedure follows on from this one. <!-- TUT-STRUCT-NEXT-OMIT-IF-EMPTY -->
+
+Example (from *Run an LEZ Indexer*):
+
+```
+## Next steps
+
+- [Emit and query LEZ program events](./emit-and-query-lez-program-events.md)
+- [Start and use an instance of the LEZ Explorer](./start-and-use-instance-of-lez-explorer.md)
+```
 
 ## Extra guidelines <!-- group: TUT-EXTRA -->
 

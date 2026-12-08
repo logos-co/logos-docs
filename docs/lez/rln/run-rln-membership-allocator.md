@@ -29,7 +29,6 @@ Delivery nodes on the testnet find allocators through service discovery and ask 
 - Linux (x86-64).
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) 0.4.0 or later.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
-- **Nix** with flakes enabled, to build the allocator module.
 - `jq` and `openssl`.
 - A public, stable IP address with inbound TCP port `9100` open, and outbound access to `testnet.lez.logos.co` (HTTPS) and to the `logos.test` fleet on TCP port `30304`.
 - 2 vCPU, 2–4 GB of RAM, and about 20 GB of free disk space. The daemon and its modules use about 280 MB of memory when idle.
@@ -58,7 +57,7 @@ The allocator runs in its own `logosctl` session, which holds its configuration,
 
 ## Step 2: Install the modules and start the daemon
 
-`libp2p_module` and `rln_lez_module` come from the official [catalogue](../../get-started/glossary.md#catalogue). `membership_allocation_module` is not in a catalogue yet, so you build its [package](../../get-started/glossary.md#package) from source.
+All three modules come from the official [catalogue](../../get-started/glossary.md#catalogue).
 
 1. Start the daemon:
 
@@ -68,22 +67,13 @@ The allocator runs in its own `logosctl` session, which holds its configuration,
 
    **Expected result:** `Daemon started (pid N)` and the path of its log, `$LOGOSCTL_CONFIG_DIR/logs/daemon.log`.
 
-1. Install the libp2p and LEZ RLN modules:
+1. Install the libp2p, LEZ RLN, and allocator modules:
 
    ```bash
-   logosctl package install libp2p_module rln_lez_module -y
+   logosctl package install libp2p_module rln_lez_module membership_allocation_module -y
    ```
 
-   **Expected result:** `libp2p_module` 1.1.1 and `rln_lez_module` 6.3.0, or later.
-
-1. Build the allocator package from the `rln-0.4.0` tag and install it:
-
-   ```bash
-   nix build 'github:logos-co/logos-membership-allocation-module/rln-0.4.0#lgx-portable' -o $LOGOSCTL_CONFIG_DIR/allocator-lgx
-   logosctl package install --dir $LOGOSCTL_CONFIG_DIR/allocator-lgx -y
-   ```
-
-   The first build fetches the module's dependencies through Nix and takes several minutes.
+   **Expected result:** `libp2p_module` 1.1.1, `rln_lez_module` 6.3.0, and `membership_allocation_module` 0.1.0, or later.
 
 1. Check the daemon:
 

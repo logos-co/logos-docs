@@ -93,6 +93,7 @@ All documents must follow these rules regardless of who writes them.
 1. **One document, one type.** Do not mix types. If a procedure needs a long conceptual explanation, write a separate concept document and link to it.
 1. **Mark unknowns explicitly.** If you do not have the information for a required section, do not skip it. Write a clear note for the reader (for example., "Technical details pending - contact the team for status"). Track the gap in the PR or issue.
 1. **Do not break existing structure.** When editing an existing document, preserve its template structure, section IDs, and numbering. Change only what you need to change.
+1. **Link prerequisites both ways.** If a procedure lists another procedure in its Prerequisites block, the linked procedure must link back to it from a `## Next steps` section at the end of the page. Without the link back, the build check fails, and its error names the page and the exact line to add. Links to pages that are not procedures (the glossary, Testnet endpoints, concept or reference pages) do not need a link back. Only procedures have a Next steps section, and every link in it also appears as an arrow on the [Choose your path](https://docs.logos.co/get-started/choose-your-path) diagram. For the full rules, see the Prerequisites and Next steps sections of the [Procedure template](./resources/templates/procedure-template.md).
 
 ---
 

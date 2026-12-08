@@ -7,7 +7,7 @@ topics: [lez, fees, gas, wallet]
 steps_layout: sectioned
 authors: erhant, kashepavadan
 owner: logos
-doc_version: 1
+doc_version: 2
 slug: calculate-fees-for-public-lez-transactions
 sidebar_position: 2
 ---
@@ -483,7 +483,11 @@ The wallet printed `Transaction is included in block <n>`, the payer's balance d
 
 ### Known constraints
 
-- This procedure covers public transactions only. Privacy-preserving transactions also pay fees in LEZ v0.4, under different rules.
+- This procedure covers public transactions only. Privacy-preserving transactions also pay fees in LEZ v0.4, under different rules; see [Calculate the fees for privacy-preserving LEZ transactions](./calculate-fees-for-privacy-preserving-lez-transactions.md).
 - The wallet doesn't report reverts of public transactions. Read the receipt from the sequencer with `getTransactionReceipt`.
 - A tip is paid to the block producer, but doesn't change the order of transactions in a block. Leave it at `0` for now.
 - Native transfers pay storage gas only. Deploying a program pays storage gas plus one cycle for each byte of state that the program loader reads.
+
+## Next steps
+
+- [Calculate the fees for privacy-preserving LEZ transactions](./calculate-fees-for-privacy-preserving-lez-transactions.md)

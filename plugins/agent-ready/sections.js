@@ -71,7 +71,7 @@ module.exports = [
       'run the LEZ wallet and transfer native tokens',
       'create and transfer custom tokens on LEZ',
       'write and deploy a LEZ program',
-      'register an RLN membership',
+      'register an RLN membership, or run an allocator that registers them for other nodes',
       'run a LEZ explorer or follow the chain',
       'run a decentralised LEZ sequencer and stake into the committee',
     ],

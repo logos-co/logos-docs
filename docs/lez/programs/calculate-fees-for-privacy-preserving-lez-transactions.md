@@ -34,7 +34,7 @@ surplus  = reserve − actual − tip
 refund   = surplus, if it is above 1000000; otherwise the surplus is added to the tip
 ```
 
-The wallet sets the reserve to the fee at the base fees after five blocks of the steepest climb, up to what the payer holds, so it covers base fees that rise while the proof is generated. For how base fees, gas limits, and refunds work for public transactions, see [Calculate the fees for public LEZ transactions](./calculate-fees-for-public-lez-transactions.md).
+The wallet sets the reserve to the fee at the base fees after five blocks of the steepest climb, capped at what the payer holds and never below the fee at the current base fees, so it covers base fees that rise while the proof is generated. For how base fees, gas limits, and refunds work for public transactions, see [Calculate the fees for public LEZ transactions](./calculate-fees-for-public-lez-transactions.md).
 
 This procedure runs a standalone sequencer on your machine and sends shielded and deshielded native transfers between public and private accounts. It's intended for wallet and app developers who need to fund private accounts for the reserve, pick the payer, and explain why a private balance dropped by more than the fee. It uses a local LEZ sequencer and dev-mode proofs, so you need no testnet tokens and no GPU.
 
@@ -159,9 +159,7 @@ Run every command in the following steps in a second terminal from the repositor
 
    **Expected result:**
 
-   ```text
-   Generated new account with account_id Private/<private-account-id> at path /0
-   ```
+   
 
 1. Export the private account's ID, replacing `<private-account-id>` with the one the wallet printed:
 
@@ -209,10 +207,7 @@ A shield sends from a public account to a private one. P holds nothing yet, so i
 
    **Expected result:**
 
-   ```text
-   Transaction hash is <tx-hash>
-   Transaction is included in block <n>
-   ```
+   
 
 1. Read the receipt, replacing `<tx-hash>` with the hash the wallet printed:
 
@@ -327,9 +322,7 @@ A deshield sends from a private account to a public one. P now holds enough to c
 
    **Expected result:** one pending credit. The refund was published to the alias the fee was paid from, and waits there:
 
-   ```text
-   Message 18: to <alias> at program 11111111111111111111111111111111, from <fee inbox> at program 11111111111111111111111111111111, 17 bytes
-   ```
+   
 
 ## Step 5: Claim the refund
 
@@ -454,7 +447,7 @@ These global wallet flags apply to one command:
 | `--fee-headroom <BLOCKS>` | Prices the reserve this many blocks of the steepest climb past the quote. |
 | `--gas-limit`, `--max-fee` | Apply when a public signer declares the fee. |
 
-The wallet setting `fee_headroom_blocks` sets the default headroom, `5`, which is about 80% above the quote at the 12.5% per-block cap. Add the key to `lez/wallet/configs/debug/wallet_config.json` to change it.
+The wallet setting `fee_headroom_blocks` sets the default headroom, `5`, which prices the reserve up to about 80% above the quote at the 12.5% per-block cap. The cap is an integer `base_fee / 8` per block, so near the minimum base fee of `8` the climb is a flat `+1` a block and the reserve lands lower: the dry runs above price `8` at `13`. Add the key to `lez/wallet/configs/debug/wallet_config.json` to change it.
 
 How the fee is paid decides what an observer learns:
 
@@ -472,6 +465,10 @@ The private account that pays holds less than the fee. The error ends with `fund
 ### `Privacy-preserving transaction has no account to pay its fee`
 
 No owned private account holds the reserve, and no public account signs the transaction. Fund a private account, or send from a public account.
+
+### `Can not pay for operation`
+
+The private account the transfer sends from holds less than the amount. The wallet reports this before it prices any fee, so the message mentions neither the balance nor the fee. Read the balance with `just run-wallet account get --account-id Private/<id>`, then lower the amount or fund the account.
 
 ### The wallet prints `Incorrect fee`
 

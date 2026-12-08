@@ -159,7 +159,13 @@ Run every command in the following steps in a second terminal from the repositor
 
    **Expected result:**
 
-   
+   ```text
+   Generated new account with account_id Private/<private-account-id> at path /0
+   With npk <nullifier-public-key>
+   With vpk <viewing-public-key>
+   ```
+
+   The viewing public key prints as one line of about 2,000 hexadecimal characters. Only the account ID matters for this procedure.
 
 1. Export the private account's ID, replacing `<private-account-id>` with the one the wallet printed:
 
@@ -207,7 +213,14 @@ A shield sends from a public account to a private one. P holds nothing yet, so i
 
    **Expected result:**
 
-   
+   ```text
+   WARNING: proving in dev mode. This will not generate valid, secure proofs.
+   WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+   Transaction hash is <tx-hash>
+   Transaction is included in block <n>
+   ```
+
+   `RISC0_DEV_MODE=1` prints both warnings before every send in this procedure. They're expected on a local chain.
 
 1. Read the receipt, replacing `<tx-hash>` with the hash the wallet printed:
 
@@ -322,7 +335,12 @@ A deshield sends from a private account to a public one. P now holds enough to c
 
    **Expected result:** one pending credit. The refund was published to the alias the fee was paid from, and waits there:
 
-   
+   ```text
+   Latest block is <n>
+   Syncing to block <n>. Blocks to sync: <k>
+   Synced to block <n> in <duration>
+   Message 18: to <alias> at program 11111111111111111111111111111111, from <fee inbox> at program 11111111111111111111111111111111, 17 bytes
+   ```
 
 ## Step 5: Claim the refund
 

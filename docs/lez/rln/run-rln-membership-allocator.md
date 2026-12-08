@@ -113,7 +113,7 @@ All three modules come from the official [catalogue](../../get-started/glossary.
 
 ## Step 4: Fund the payer account
 
-Every registration pays the registry's price (rate limit × the registry's price per unit) plus a gas fee. The payer must also hold a fee reserve of about `180000000` at the current base fee before a registration is submitted, and gets back the part it doesn't spend. A registration costs about `70000000` to `130000000`, so a node that takes both memberships costs about `150000000` to `250000000`.
+Every registration pays the registry's price (rate limit × the registry's price per unit) plus a gas fee. The payer must also hold a fee reserve before a registration is submitted, and gets back the part it doesn't spend. The reserve scales with the next block's base fee, so it ranges from about `90000000` to `180000000`. The `insufficient_balance` log line in [Troubleshooting](#the-log-shows-insufficient_balance) gives the exact figure. A registration costs about `70000000` to `130000000`, so a node that takes both memberships costs about `150000000` to `250000000`.
 
 1. From your LEZ CLI wallet, send native tokens to the payer's initial key. Replace `<your-account-id>` with a funded public account of yours, `<initial key>` with `payer_public_key` from Step 3, and `<amount>` with what you want the allocator to spend:
 
@@ -125,7 +125,11 @@ Every registration pays the registry's price (rate limit × the registry's price
    ```
 
    - Fund at least `250000000` so the payer can cover the fee reserve and its first registration.
-   - Once the payer has been used, send further top-ups with `--to Public/<base58 account ID>` instead.
+   - Once the payer has been used, send further top-ups with `--to Public/<base58 account ID>` instead. Read the payer's base58 account ID from the module's wallet:
+
+     ```bash
+     jq -r '.key_chain.accounts[0].Public.account_id' $LOGOSCTL_CONFIG_DIR/data/rln_lez_module/*/wallet-home/storage.json
+     ```
 
 1. Check the payer's balance. An empty argument means this module's own payer:
 
@@ -223,9 +227,11 @@ The allocator serves the testnet's RLN Relay registry and its Mix registry. This
    | `authVerifiers` | The authentication types the allocator accepts. Without it, the allocator is open to anyone. | `peer-any`. |
    | `consumedNullifiersPath` | Where spent credentials are recorded, so each one is used once. | `nullifiers.json` in the session directory. |
    | `advertiseAddrs` | Optional. Multiaddrs to advertise instead of the listen addresses. | Not set. |
-   | `confirmBudgetSec` | Optional. How long a registration may take to show on chain before the request is answered unconfirmed. Defaults to `150`. | Not set. |
+   | `confirmBudgetSec` | Optional. How long a registration may take to show on chain before the request is answered unconfirmed. Defaults to `150`. Raising it much past the client's 190-second limit for the whole exchange has no effect. | Not set. |
+   | `advertise` | Optional. Whether to publish the served registries through service discovery, so nodes can find the allocator. Defaults to `true`. Setting it to `true` on a node without discovery mounted is an error. | Not set, so the allocator advertises. |
 
    - If the host's network interface has a private address, the allocator would advertise that address. Add `"advertiseAddrs":["/ip4/<public-ip>/tcp/9100"]`, replacing `<public-ip>` with the host's public IP address.
+   - To check the configuration before the payer is funded, add `"advertise":false`. The allocator then serves without publishing itself, so nodes on the testnet don't find it yet. Remove the key and run `serve` again when you're ready.
 
 1. Load the allocator and start serving:
 
@@ -318,6 +324,10 @@ The log line reads `register_member: not submitting: insufficient_balance: payer
 ### Nodes stop getting memberships after a restart
 
 The daemon doesn't remember `createNode`, `start`, or `serve`. Run Step 5 and Step 6 again.
+
+### The peer ID starts with `12D3KooW`
+
+`createNode` failed, for example because the `@` path to `libp2p.json` was wrong, and `start` started a default node instead. That node listens only on `127.0.0.1` on a random port, so nodes on the testnet can't reach it. Run `logosctl module unload libp2p_module`, then repeat [Step 5](#step-5-start-the-allocators-libp2p-node) from `module load`.
 
 ### `serve` reports `advertisedToPeers: 0`
 

@@ -81,10 +81,14 @@ The membership is stored with the node's keystore in Basecamp's data directory. 
 
 Creating the Delivery node also creates a related LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer has to pay for the registration.
 
-1. Read the payer account ID from the wallet in Basecamp's data directory. On Linux, with the default data directory:
+1. Read the payer account ID from the wallet in Basecamp's data directory:
 
    ```bash
+   # On Linux, with the default data directory
    cat ~/.local/share/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home/payer.json
+
+   # On macOS
+   cat ~/Library/Application Support/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home/payer.json
    ```
 
    **Expected result:** a 64-character hex account ID.
@@ -122,6 +126,7 @@ To register, the payer must hold the registry's price plus a fee reserve. At the
 1. Send `250000000` native units to the payer account.
 
    - To bridge from the Logos Blockchain, follow [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), but use `0100` followed by the payer's initial key as the deposit's metadata, encoded in base58 for the Basecamp app. A deposit is credited on LEZ only once it is final on the blockchain.
+   - For instructions on transferring tokens from an existing LEZ account, see [Transfer native tokens on the LEZ](../transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id).
 
 1. Check the payer's balance. Replace `<BASE58>` with the value from Step 4:
 

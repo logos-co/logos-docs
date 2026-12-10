@@ -494,6 +494,5 @@ No private account in the wallet can pay the fee. Fund a private account, as in 
 
 ## Next steps
 
-- [Send verified messages between LEZ Zones](../cross-zone/send-verified-messages-between-lez-zones.md)
 - [Emit and query LEZ program events](../follow-chain/emit-and-query-lez-program-events.md)
 - [Calculate the fees for public LEZ transactions](./calculate-fees-for-public-lez-transactions.md)

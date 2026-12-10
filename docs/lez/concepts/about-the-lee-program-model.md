@@ -30,7 +30,9 @@ The [Logos Execution Environment](../../get-started/glossary.md#logos-execution-
 
 To achieve separation between public and private state while allowing for full programmability, the LEE uses a stateless program model. Under this model, all persistent data is stored in accounts, which can be either public or private. Public accounts are stored on-chain as a map between the account ID and its associated state (such as a token balance). A [public account](../../get-started/glossary.md#public-account) owner’s private key signs transactions and authorises executions, while the derived account ID is publicly visible on-chain.
 
-Public account keys rotate: the owner signs each transaction with a new key pair derived from the account's secret and its current nonce. This nonce increments with every transaction the account signs. Every signature also commits to the key the owner will use next, so no one else can substitute a different next key, and the account stores a commitment to its current key on chain. The account ID is derived from the account's initial key rather than its current one, so it stays the same as the key rotates.
+Every account, public or private, has the same structure: a nonce and a map from program account IDs to *actor states*. Each actor state is a byte string that only its program can change. There is no balance field: an account's native token balance is the actor state of the native token program, like any other program's state. The exception is the signature program, which has no handler: the protocol uses it to store a commitment to the account's current signing key and its key type.
+
+Public account keys rotate: the owner signs each transaction with a new key pair derived from the account's secret and its current nonce. This nonce increments with every transaction the account signs. Every signature also commits to the key the owner will use next, so no one else can substitute a different next key, and the account stores a commitment to its current key on chain. The account ID is derived from the account's initial key rather than its current one, so it stays the same as the key rotates. Every signature also covers the ID of the [Zone](../../get-started/glossary.md#zone) it's for, so a transaction signed for one Zone can't be replayed on another.
 
 [Private accounts](../../get-started/glossary.md#private-account), by contrast, are stored locally on the account-holder’s node, which publishes [commitments](https://en.wikipedia.org/wiki/Commitment_scheme) to the account state onto the chain whenever the state is updated. The latest commitment binds the current account state to the chain without revealing its data, while nullifiers for previous commitments ensure that old commitments are not used for program execution. Regular private accounts are created with three types of associated keys:
 
@@ -39,6 +41,31 @@ Public account keys rotate: the owner signs each transaction with a new key pair
 - [Authorisation secret key](../../get-started/glossary.md#authorisation-secret-key): The authorisation secret key allows the account owner to effect authorised updates to the account state. The nullifier secret key is derived from the authorisation secret key, so its holder also holds the nullifier secret key, but not the reverse. The authorisation secret key is never used to sign: the owner supplies it to the ZK proof, which derives the nullifier public key from it and, with the viewing public key, the account ID, and so proves the owner holds it. Whether an update requires authorisation is determined by the program that executes the change, and the owner chooses which programs the key authorises in each transaction, as described in [Authorisation and grants](#authorisation-and-grants).
 
 A private [Program Derived Address](../../get-started/glossary.md#program-derived-address) (PDA), an account derived from a program's address, a seed, and the holder's public keys, has no authorisation secret key. Its holder uses the nullifier secret key to update it, but only the program can authorise changes to it, by attaching the seed as described in [Authorisation and grants](#authorisation-and-grants).
+
+When proving a transaction, the user supplies a regular private account's key at one of three strengths:
+
+- **Authorised**: the authorisation secret key, which lets the account authorise actors in the transaction, for example to spend from it.
+- **Nullifying**: the nullifier secret key only, which is enough to update the account and receive messages, but authorises nothing.
+- **Fee only**: the authorisation secret key, used to authorise only the transaction's fee, for a fee payer that the transaction doesn't otherwise involve.
+
+An account ID's derivation decides who controls the account:
+
+| Kind | Derived from | Controlled by |
+|------|--------------|---------------|
+| Public, key-owned | Its first signing key | A signature by its current key |
+| Public PDA | A program's ID and a seed | That program, by attaching the seed |
+| Private, regular | A nullifier public key and a viewing public key | The holder of the secret keys |
+| Private PDA | A program's ID, a seed, and the holder's two public keys | The program for spending, the key holder for updating |
+| Built-in program | Fixed by the protocol | The protocol. The sequencer committee can upgrade system programs |
+
+### Blinded addresses
+
+A private account can receive and send under a *blinded address* instead of its account ID: a hash of the account ID and a secret 32-byte factor. Each factor gives a different address, and from the addresses alone, an observer can't link two of them to each other or to the account. The owner proves inside the zero knowledge proof that an address opens to their account. A blinded address works in both directions:
+
+- **Receiving**: an asynchronous message sent to the address is collected by the account behind it.
+- **Sending**: a private actor can present an address instead of its account ID as the sender, so the receiver sees a stable pseudonym that it can reply to.
+
+A blinded address hides the account from observers and public senders, but not from private senders. To seal a message to the address, a private sender needs the owner's public keys and the factor, and the public keys give the account ID.
 
 :::info
 The owner of a private account can selectively share their nullifier secret key and viewing secret key (or decrypted account state) with other parties to delegate certain tasks, while keeping the authorisation secret key private. For example, heavy proving of account updates can be outsourced to third parties, while important updates, such as native token transfers, will not be executable except by the account owner.
@@ -49,6 +76,8 @@ The owner of a private account can selectively share their nullifier secret key 
 When an LEE program executes, it modifies the accounts provided to it. These accounts could be either public or private, as an LEE program can be executed over both types of accounts. In either case, the program is executed using the same bytecode, the main difference being whether the user who runs a program will generate a zero knowledge proof. The sequencer executes public handlers transparently, like any standard RISC-V VM call. Private handlers run on the user's machine instead, which generates zero knowledge proofs of their execution via Risc0, and the sequencer verifies those proofs.
 
 The LEE uses a modified version of [Erlang's](https://en.wikipedia.org/wiki/Erlang_(programming_language)) [actor model](https://en.wikipedia.org/wiki/Actor_model) to effect state updates. In the LEE, updates are executed via *actors*, each of which is a pairing of a program's address and an account. Each actor behaves as defined by the program's code, and maintains its own state relevant to that program (for example, the account's custom token balance for a token contract). This state is stored together with the account the actor belongs to (on-chain for public accounts and locally for private accounts) rather than with the program.
+
+A transaction lists every public actor its execution may reach, its *declared actors*, and the sequencer runs public handlers only for those. Before a public actor first receives a message, its account must be *admitted*: shown to derive from a public key or a PDA, for example because the transaction carries the public key that the account ID was derived from. Admission stops messages from creating state at account IDs that nobody can ever control. Applying a transaction to the live state in a block, running its public handlers, recording its private updates, and charging its fee, is called *settlement*.
 
 Actors receive instructions for execution in the form of *messages*, which could originate from the transaction itself or from another actor. To read or make updates to state belonging to other actors, an actor must send a message asking the other actor to report or change its state, and that actor decides whether to do so. An actor processes the messages it receives via its program's *message handler* function. Each time an actor receives a message, the handler sees the actor's current state, the message, the actor that sent it (if any), and the [*grants*](#authorisation-and-grants) it holds: the actors it has authority over (for example, through the account owner's signature). It returns the following:
 
@@ -74,3 +103,27 @@ A grant represents authority over a single actor. A handler checks that the mess
 - **Fee paid inside a proof**: when a private transaction pays its fee inside its proof, the fee transfer receives a grant over the fee payer's native token balance, and nothing else. A public transaction's fee is reserved and settled outside its messages, so it involves no grant.
 
 After that, grants must be passed to other actors. An actor can attach the grants it holds to the synchronous messages it sends, for example a router program forwarding a user's grant to a pool program, which forwards it in turn to the token program that debits the user. An actor cannot create a new grant or attach one it does not hold, and the transaction fails if it tries. Asynchronous messages never carry grants, because they were written by someone other than the actor that claims them. A grant over a private actor that reaches a public program can be published under a blinded address, so the public program can pass it along without learning which account it belongs to.
+
+#### What a grant doesn't mean
+
+A grant doesn't mean that the account owner asked for this particular message. It means that this delivery carries authority over the actor: the owner marked the actor and this is the message that starts the transaction, the program that the PDA derives from attached its seed, or an actor holding the grant attached it.
+
+So a program that receives a grant can use it for anything it sends. If Alice signs a transaction that marks her native balance actor and sends its first message to a program, a hostile or buggy program can debit her balance through the native token program. It can't act on an actor Alice didn't mark, such as her holding in another program. A grant lent to another actor for a round trip can be used by that actor before it comes back.
+
+A stored message carries no authority: a message collected from the mailbox arrives with no grants, even when the recipient authorises the account, so collecting a message never consents to what it asks. The following rules apply:
+
+- **Program authors**: if only the account owner may start an operation, check that the message carries a grant over the receiving actor and has no sending actor. If another program may start it, check which program sent the message.
+- **Transaction builders**: mark the fewest actors the call needs, because the first program to run holds a grant over all of them.
+- **Users**: a transaction is only as trustworthy as the programs it hands grants to, and the damage is limited to the actors it marks.
+
+#### Custody through program derived accounts
+
+A program that holds funds keeps them in the native balance actor of a public PDA that it controls, and releases them by attaching the seed of the PDA to a transfer message. No key can sign for those funds: they move only through the program's code. When several users share one program, derive the seed from something that identifies each user's instance, so that one instance can't attach the seed of another.
+
+### Why a private handler's proof binds to its input
+
+A zero knowledge proof of a program run proves what the program output, not what it was given. In a private transaction the handler runs on the user's machine, so without further checks the user could run it on a made-up state, sender or grant set.
+
+The LEE closes this gap with an *input echo*. A handler's output carries its whole input, the receiver, the sender, the grants, the starting state and the message, next to its response. The entry point that every program uses writes the echo for the program author. On the sequencer, the LEE compares the echoed input with the input it supplied, and in a private transaction, the privacy circuit requires a proof for exactly the input the LEE computed. So the proof of a private transaction says that this program, given this input, produced this response, and a handler never needs to check that its input is genuine, only that it's acceptable.
+
+The echo assumes the program's code is honest: a program with a hand-written entry point could echo an input it didn't use. That gives its user no more power than any program that does whatever its caller says, so relying on a message from an actor still means trusting that actor's program.

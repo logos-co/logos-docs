@@ -11,7 +11,7 @@ slug: blockchain-api-reference
 
 # Logos Blockchain API Reference
 
-This page describes every HTTP endpoint a [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node exposes. It's accurate for Logos Blockchain node `0.3.1`.
+This page describes every HTTP endpoint a [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node exposes. It's accurate for Logos Blockchain node `0.4.2`.
 
 :::tip
 If you have access to a running Blockchain node, you can view the OpenAPI specification at `/api-docs/openapi.json` and a Swagger UI at `/swagger-ui/` on the same port.
@@ -31,6 +31,13 @@ If you have access to a running Blockchain node, you can view the OpenAPI specif
 
 The API has no authentication. Anyone who can reach it can read the node's wallet balances, sign arbitrary transaction hashes with the node's keys, and spend its funds. Keep the API bound to `127.0.0.1`, or put it behind an authenticating proxy, and don't expose it to the public internet.
 
+To keep web pages from using the API through a browser, the node checks two request headers and refuses a request that fails either check with `403`:
+
+- `Host` must be an IP address, `localhost`, or a name listed in `api.backend.allowed_hosts`. If you reach the node by another host name, such as a Docker service name, add that name to the list. You can also pass it with `--http-allowed-host` or the `HTTP_ALLOWED_HOST` environment variable.
+- `Origin`, if the request has one, must match the address the request was sent to, or be listed in `api.backend.cors_origins`. Write each origin as a browser sends it, such as `https://app.example`, with no path and no wildcard. You can also pass it with `--http-cors-origin` or the `HTTP_CORS_ORIGIN` environment variable.
+
+Both lists are empty by default. Then the node accepts requests sent to an IP address or `localhost` from clients that send no `Origin` header, such as `curl`, and from pages the node serves itself, such as the Swagger UI.
+
 ### Error responses
 
 When the node handles a request and it fails, the response has a non-`200` status code and the following body:
@@ -40,7 +47,7 @@ When the node handles a request and it fails, the response has a non-`200` statu
 | `code` | integer | The HTTP status code of the response. |
 | `message` | string | A human-readable description of the error. |
 
-Most failures return `500`. Endpoints that look up a single item return `404` when the item doesn't exist, and [`GET /cryptarchia/blocks_range`](#get-cryptarchiablocks_range) returns `400` for invalid query parameters.
+Most failures return `500`. Endpoints that look up a single item return `404` when the item doesn't exist. [`GET /cryptarchia/blocks_range`](#get-cryptarchiablocks_range) returns `400` for invalid query parameters, and the [finalised SDP endpoints](#get-mantlesdpfinalizeddeclarationdeclaration_id) return `400` for an invalid path parameter. A request refused by the [host or origin check](#access-and-security) returns `403`.
 
 Some errors don't use this body:
 
@@ -58,7 +65,7 @@ While the node is in the `Bootstrapping` state, the following endpoints don't re
 - [`GET /pow/rewards/claimable`](#get-powrewardsclaimable)
 - [`POST /pow/claim`](#post-powclaim)
 
-The other read endpoints on this page respond normally while the node is [bootstrapping](../../get-started/glossary.md#bootstrapping).
+[`GET /blend/status`](#get-blendstatus) and [`GET /blend/rewards`](#get-blendrewards) return `500` straight away until the node is `Online`. The other read endpoints on this page respond normally while the node is [bootstrapping](../../get-started/glossary.md#bootstrapping).
 
 ## Node
 
@@ -70,7 +77,7 @@ Gets the version and build information of the running node.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `version` | string | The version of the node binary, such as `0.3.1`. |
+| `version` | string | The version of the node binary, such as `0.4.2`. |
 | `commit` | string or `null` | The abbreviated commit the binary was built from. `null` if it wasn't built from a Git checkout. |
 | `tag` | string or `null` | The Git tag that points at that commit. `null` if there is none. |
 | `target` | string | The target triple the binary was compiled for, such as `x86_64-unknown-linux-gnu`. |
@@ -86,6 +93,16 @@ Gets the ID of the chain the node runs on. The chain ID is fixed by the node's d
 | Field | Type | Description |
 | --- | --- | --- |
 | `chain_id` | string | The chain ID. |
+
+### `GET /chain/fork`
+
+Gets the fork digest that a transaction signed now must carry. The node picks the digest of the era its clock is in, from its deployment.
+
+#### Response fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `fork_digest` | string or `null` | The fork digest, a 32-byte hexadecimal value. `null` in a legacy era, whose transactions carry no fork digest. |
 
 ## Consensus
 
@@ -123,11 +140,12 @@ Gets the node's slot and epoch timing information.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `slot_duration_ms` | integer | The duration of a slot, in milliseconds. |
-| `genesis_time_unix_ms` | integer | The genesis time of the chain, in milliseconds since the Unix epoch. |
+| `genesis_time` | string | The time the chain started, in RFC 3339 format, such as `2026-11-30T12:00:00Z`. |
 | `current_slot` | integer | The current slot. |
 | `current_epoch` | integer | The current epoch. |
-| `slots_per_epoch` | integer | The number of slots in an epoch. |
+| `era_timings` | object | The chain's eras. Each key is the epoch an era starts at, as a string, starting with `"0"` for the genesis era. Keys are in era order. |
+| `era_timings.<epoch>.slot_duration_ms` | integer | The duration of a slot in the era, in milliseconds. |
+| `era_timings.<epoch>.slots_per_epoch` | integer | The number of slots in an epoch in the era. |
 
 ### `GET /cryptarchia/headers`
 
@@ -262,6 +280,7 @@ Returns `404` if the node doesn't store the transaction.
 | --- | --- | --- |
 | `mantle_tx` | object | The unsigned transaction. |
 | `mantle_tx.hash` | string | The hash of the transaction. |
+| `mantle_tx.fork_digest` | string | The fork digest the transaction was signed for, as returned by [`GET /chain/fork`](#get-chainfork). Absent if the transaction carries no fork digest. |
 | `mantle_tx.ops` | array of objects | The operations in the transaction. Each has a numeric `opcode` and a `payload` object whose fields depend on the operation. |
 | `ops_proofs` | array of objects | The proofs that authorise each operation, in the same order as `mantle_tx.ops`. Each entry is an object with a single key that names the proof type, such as `ZkSig`. An operation that needs no proof has the entry `{"None": null}`. |
 
@@ -330,6 +349,25 @@ Returns `404` if the node has no ledger state for the block.
 | `execution_base_gas_price` | integer | The base price per unit of execution gas. |
 | `storage_gas_price` | integer | The price per unit of storage gas. |
 
+### `GET /mantle/limits`
+
+Gets the size limits that blocks and transactions must fit in during the era of a slot.
+
+#### Query parameters
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slot` | integer | No | The slot whose era the limits apply to. Defaults to the current slot. |
+
+#### Response fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `slot` | integer | The slot the limits were read at. |
+| `max_transactions` | integer | The maximum number of transactions in a block. |
+| `max_transactions_size` | integer | The maximum combined size of a block's transactions, in bytes. This also limits the size of a single transaction. |
+| `max_op_data_size` | integer | The maximum size, in bytes, of the data in a single operation, such as an inscription or a deposit's metadata. |
+
 ### `GET /channel/{id}`
 
 Gets the current state of a [channel](../../get-started/glossary.md#channel).
@@ -379,7 +417,7 @@ Builds a channel deposit transaction, funds and signs it with the node's wallet,
 
 ## Service Declaration Protocol
 
-These endpoints read and submit [Service Declaration Protocol](../../get-started/glossary.md#service-declaration-protocol) (SDP) declarations. In `0.3.1`, the only service type is the [Blend Network](../../get-started/glossary.md#blend-network), shown as `BN`.
+These endpoints read and submit [Service Declaration Protocol](../../get-started/glossary.md#service-declaration-protocol) (SDP) declarations. In `0.4.2`, the only service type is the [Blend Network](../../get-started/glossary.md#blend-network), shown as `BN`.
 
 ### `GET /mantle/sdp/declarations`
 
@@ -391,7 +429,7 @@ An object that maps each declaration ID to a declaration with the following fiel
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `service_type` | string | The service the declaration is for. Always `BN` in `0.3.1`. |
+| `service_type` | string | The service the declaration is for. Always `BN` in `0.4.2`. |
 | `provider_id` | string | The provider's public key. |
 | `service_note_id` | string | The ID of the note locked for the declaration. |
 | `locators` | array of strings | The `multiaddr` addresses where the provider can be reached. |
@@ -404,6 +442,38 @@ An object that maps each declaration ID to a declaration with the following fiel
 ### `GET /mantle/sdp/snapshot`
 
 Gets the SDP declarations in the snapshot for the current epoch, which is the set the network uses during that epoch. The response has the same format as [`GET /mantle/sdp/declarations`](#get-mantlesdpdeclarations).
+
+### `GET /mantle/sdp/finalized/declaration/{declaration_id}`
+
+Gets a declaration from the SDP state at the latest immutable block, so the result can't be reverted by a reorganisation.
+
+#### Path parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `declaration_id` | string | The ID of the declaration, as 64 hexadecimal characters. A `0x` prefix is accepted. |
+
+#### Response fields
+
+The declaration, in the format that [`GET /mantle/sdp/declarations`](#get-mantlesdpdeclarations) uses for each entry.
+
+Returns `400` if the declaration ID is invalid, and `404` if the declaration isn't in the SDP state at the latest immutable block.
+
+### `GET /mantle/sdp/finalized/declarations/{service_type}`
+
+Gets every declaration of one service from the SDP state at the latest immutable block.
+
+#### Path parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `service_type` | integer | The service, as its one-byte number. In `0.4.2`, the only service is the Blend Network, `0`. |
+
+#### Response fields
+
+The response has the same format as [`GET /mantle/sdp/declarations`](#get-mantlesdpdeclarations).
+
+Returns `400` if the service type is unknown, and `404` if the service isn't in the SDP state at the latest immutable block.
 
 ### `POST /sdp/declaration`
 
@@ -432,7 +502,7 @@ Submits an activity message that proves the node's service was active during an 
 
 #### Request body
 
-The activity metadata. In `0.3.1`, this is an object with a single `Blend` key that holds a Blend activity proof.
+The activity metadata. In `0.4.2`, this is an object with a single `Blend` key that holds a Blend activity proof.
 
 #### Response fields
 
@@ -510,6 +580,78 @@ The response is `null` if the Blend service has no network information to report
 | `core_info.current_epoch_peers` | array | The peers negotiated for the current epoch. Each entry is a two-element array: the peer ID (string) and whether the peer is healthy (boolean). |
 | `core_info.old_epoch_peers` | array of strings or `null` | The peer IDs negotiated for the previous epoch while an epoch transition is in progress. `null` if no transition is in progress. |
 
+### `GET /blend/status`
+
+Gets the node's Blend status: its SDP declaration, its activity proof for the epoch being paid out, and its peers if it's a core node.
+
+#### Response fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `sdp` | object | The node's declaration and activity, at the tip. |
+| `sdp.current_epoch` | integer | The epoch of the tip. |
+| `sdp.declaration_state` | string | Where the declaration is in its lifecycle. See the following table. |
+| `sdp.declaration` | object or `null` | The declaration in the ledger. `null` while it isn't in the ledger. |
+| `sdp.declaration.id` | string | The ID of the declaration. |
+| `sdp.declaration.declaration` | object | The declaration, in the format that [`GET /mantle/sdp/declarations`](#get-mantlesdpdeclarations) uses for each entry. |
+| `sdp.declaration.first_epoch_in_snapshot` | integer | The first epoch whose snapshot includes the declaration. |
+| `sdp.activity` | object or `null` | The node's activity. `null` while the declaration isn't in the ledger or is `activating`. |
+| `sdp.activity.activity_epoch` | integer or `null` | The epoch being paid out. `null` if there's none. |
+| `sdp.activity.proof_state` | object | The state of the node's activity proof for `activity_epoch`. `kind` is `pending`, `accepted`, `failed`, or `not_required`. For `failed` and `not_required`, `reason` says why. |
+| `sdp.activity.last_active_epoch` | integer | The epoch in which the node's latest activity proof landed. |
+| `sdp.activity.last_fee` | integer or `null` | The fee of the last activity proof the node submitted, which may not have landed yet. `null` if it hasn't submitted one. |
+| `core` | object or `null` | Peer information for a core node. `null` if the node isn't a core node. |
+| `core.epoch_peers.total` | integer | The number of peers negotiated for the current epoch. |
+| `core.epoch_peers.healthy` | integer | How many of those peers are healthy. |
+| `core.tokens_collected_in_current_epoch` | integer | The blending tokens the node has collected in the current epoch. |
+
+`sdp.declaration_state` has one of the following values:
+
+| Value | Description |
+| --- | --- |
+| `not_declared` | The node hasn't posted a declaration. |
+| `pending` | The declaration is posted but not in the ledger yet. |
+| `activating` | The declaration is in the ledger but not in an epoch snapshot yet. |
+| `active` | The declaration is in the snapshot of the current epoch. |
+| `inactive` | The declaration is past its first snapshot epoch but not in the snapshot of the current epoch. |
+| `withdrawn` | A withdrawal is posted. The locked note unlocks the epoch after the withdrawal takes effect. |
+
+`reason` has one of the following values:
+
+| `kind` | `reason` | Description |
+| --- | --- | --- |
+| `failed` | `no_proof` | The node hasn't submitted a proof. This also shows briefly at the start of an epoch, before the proof is submitted. |
+| `failed` | `declaration_not_found` | The node's declaration wasn't found when it submitted the proof. |
+| `failed` | `funding_failed` | The funding key couldn't pay the proof transaction's fee. |
+| `failed` | `transaction_build_failed` | The proof transaction couldn't be built. |
+| `failed` | `mempool_rejected` | The mempool rejected the proof transaction. |
+| `not_required` | `first_epoch` | The chain is in its first epoch, so there's no epoch to pay out. |
+| `not_required` | `network_below_minimum` | The epoch being paid out had fewer providers than the minimum network size, so the ledger accepts no proofs for it. |
+| `not_required` | `not_in_activity_epoch` | The node wasn't a provider in the epoch being paid out, as in its first active epoch. |
+
+Returns `500` if the node isn't `Online`.
+
+### `GET /blend/rewards`
+
+Gets the node's estimated Blend reward for the epoch being paid out.
+
+#### Response fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `zk_id` | string | The ZK public key of the node's declaration. Rewards are paid to it. |
+| `estimate` | object or `null` | The reward estimate, based on the activity proofs submitted so far. `null` while no epoch is being paid out. |
+| `estimate.activity_epoch` | integer | The epoch the reward is for, when the blending was done. |
+| `estimate.network.size` | integer | The number of core nodes in that epoch. |
+| `estimate.network.proofs` | integer | The number of activity proofs submitted for that epoch. |
+| `estimate.pool` | integer | The Blend income to be split between providers. |
+| `estimate.in_activity_epoch` | boolean | Whether the node was a provider in that epoch, and so can earn from it. |
+| `estimate.did_submit_proof` | boolean | Whether the node submitted its activity proof. |
+| `estimate.is_premium` | boolean | Whether the node earns the double reward. |
+| `estimate.estimated_reward` | integer | What the node would be paid. |
+
+Returns `500` if the node isn't `Online` or has no Blend declaration in the ledger.
+
 ### `POST /blend/join`
 
 Declares the node as a Blend Network core node by submitting an SDP declaration.
@@ -519,11 +661,13 @@ Declares the node as a Blend Network core node by submitting an SDP declaration.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `locator` | string | Yes | The `multiaddr` address where other Blend nodes can reach this node, such as `/ip4/203.0.113.10/udp/3000/quic-v1`. |
-| `service_note_id` | string | Yes | The ID of the note to lock for the declaration. |
+| `service_note_id` | string | No | The ID of the note to lock for the declaration. If you omit it, the node locks the smallest unlocked note held by its Blend ZK key that meets the minimum stake. |
 
 #### Response fields
 
 The response has the same format as [`POST /sdp/declaration`](#post-sdpdeclaration).
+
+Returns `404` if you omit `service_note_id` and the wallet doesn't hold the Blend ZK key, or the key holds no unlocked note that meets the minimum stake. The error message says which.
 
 ### `POST /blend/transactions/disperse`
 

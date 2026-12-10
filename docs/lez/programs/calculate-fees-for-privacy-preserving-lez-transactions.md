@@ -36,37 +36,12 @@ refund   = surplus, if it is above 1000000; otherwise the surplus is added to th
 
 The wallet sets the reserve to the fee at the base fees after five blocks of the steepest climb, capped at what the payer holds and never below the fee at the current base fees, so it covers base fees that rise while the proof is generated. For how base fees, gas limits, and refunds work for public transactions, see [Calculate the fees for public LEZ transactions](./calculate-fees-for-public-lez-transactions.md).
 
-This procedure runs a standalone sequencer on your machine and sends shielded and deshielded native transfers between public and private accounts. It's intended for wallet and app developers who need to fund private accounts for the reserve, pick the payer, and explain why a private balance dropped by more than the fee. It uses a local LEZ sequencer and dev-mode proofs, so you need no testnet tokens and no GPU.
+This procedure uses a standalone sequencer on your machine and sends shielded and deshielded native transfers between public and private accounts. It's intended for wallet and app developers who need to fund private accounts for the reserve, pick the payer, and explain why a private balance dropped by more than the fee. It uses a local LEZ sequencer and dev-mode proofs, so you need no testnet tokens and no GPU.
 
 :::info[Prerequisites]
 
-- A supported OS:
-   - Linux
-   - macOS
-- Build dependencies for the LEZ repository:
-   - On Ubuntu or Debian:
-
-     ```bash
-     sudo apt install build-essential clang libclang-dev libssl-dev pkg-config libpcsclite-dev
-     ```
-
-   - On macOS:
-
-     ```bash
-     xcode-select --install
-     brew install pkg-config openssl
-     ```
-
-- [Rust](https://www.rust-lang.org/tools/install), installed with `rustup`. The repository's `rust-toolchain.toml` selects Rust 1.98.1 for you.
-- The Risc0 toolchain, with `r0vm` at version 3.1.0. Restart your shell after the first command:
-
-   ```bash
-   curl -L https://risczero.com/install | bash
-   rzup install
-   rzup install r0vm 3.1.0
-   ```
-
-- [`just`](https://github.com/casey/just) (**1.38 or later**), `curl`, and `git`.
+- A local LEZ sequencer from the `v0.4.1` release, started on an empty chain and running in its own terminal, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). This procedure uses its funded test accounts and the same clone of the LEZ repository.
+- `curl`.
 
 :::
 
@@ -76,38 +51,9 @@ This procedure runs a standalone sequencer on your machine and sends shielded an
 - You can claim a pending refund back into a private balance, or send it straight to a public account.
 - You can choose whether a private account pays inside the proof or a public signer declares the fee.
 
-## Step 1: Start a local sequencer
+## Step 1: Set up the wallet
 
-The standalone sequencer runs a local LEZ with no [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node and no Docker. Its genesis funds two test [accounts](../../get-started/glossary.md#account), so you need no tokens.
-
-1. Clone the LEZ repository and check out the `v0.4.1` release:
-
-   ```bash
-   git clone https://github.com/logos-blockchain/logos-execution-zone
-   cd logos-execution-zone
-   git checkout v0.4.1
-   ```
-
-   - If you reuse an existing clone, run `just clean` to start from an empty chain. It deletes the local chain data and the wallet storage in `lez/wallet/configs/debug`, then ends by tearing down the Compose projects. Without a running Docker daemon that last part stops with `failed to connect to the docker API`, which you can ignore: the chain data is already gone by then.
-
-1. Start the sequencer. It stays in the foreground, serves RPC on `127.0.0.1:3040`, and produces a block every 15 seconds:
-
-   ```bash
-   RISC0_DEV_MODE=1 just run-sequencer-standalone
-   ```
-
-   The first run builds the sequencer in release mode, which takes several minutes.
-
-   **Expected result:** the log shows that the RPC server started, then a new block every 15 seconds:
-
-   ```text
-   RPC Server Actor spawned
-   Publishing block block_id=2 pin=<msg-id>
-   ```
-
-## Step 2: Set up the wallet
-
-Run every command in the following steps in a second terminal from the repository root.
+Run every command in this procedure in a second terminal, from the root of the LEZ repository.
 
 1. Set the wallet's environment for this terminal:
 
@@ -142,7 +88,7 @@ Run every command in the following steps in a second terminal from the repositor
    just wallet-import-test-accounts
    ```
 
-   The first wallet command builds the wallet and prints a recovery phrase for the new local wallet.
+   If you already imported them while setting up the sequencer, importing them again changes nothing. Otherwise the first wallet command builds the wallet and prints a recovery phrase for the new local wallet.
 
 1. Export the account IDs. Account A starts with a balance of `10000000000000` and account B with `20000000000000`:
 
@@ -173,7 +119,7 @@ Run every command in the following steps in a second terminal from the repositor
    export P=<private-account-id>
    ```
 
-## Step 3: Shield tokens with a fee declared by the public sender
+## Step 2: Shield tokens with a fee declared by the public sender
 
 A shield sends from a public account to a private one. P holds nothing yet, so it can't pay inside the proof, and the wallet has the public sender A declare the fee instead.
 
@@ -252,7 +198,7 @@ A shield sends from a public account to a private one. P holds nothing yet, so i
    - P's balance is read from the wallet's local storage. The chain doesn't see it.
    - A private account's nonce isn't a counter, so it differs on every run.
 
-## Step 4: Deshield tokens with the fee paid in the proof
+## Step 3: Deshield tokens with the fee paid in the proof
 
 A deshield sends from a private account to a public one. P now holds enough to cover the fee, so it pays inside the proof.
 
@@ -342,7 +288,7 @@ A deshield sends from a private account to a public one. P now holds enough to c
    Message 18: to <alias> at program 11111111111111111111111111111111, from <fee inbox> at program 11111111111111111111111111111111, 17 bytes
    ```
 
-## Step 5: Claim the refund
+## Step 4: Claim the refund
 
 The next transaction from P claims the pending refund before it runs. This step also sends that transaction's own refund straight to B, which the transaction credits anyway, so nothing is left pending.
 
@@ -406,7 +352,7 @@ The next transaction from P claims the pending refund before it runs. This step 
    Balance 986420848, nonce <large number>
    ```
 
-## Step 6: Choose the fee payer
+## Step 5: Choose the fee payer
 
 When you don't name a payer, the wallet picks the first that applies:
 

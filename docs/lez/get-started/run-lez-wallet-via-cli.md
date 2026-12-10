@@ -114,7 +114,7 @@ Every later `wallet` command asks for the password at `Wallet password:`. To ski
    ```
 
 :::tip[Use a local sequencer instead]
-To try the wallet without testnet tokens, run a standalone sequencer on your machine, as in [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md#step-1-start-a-local-sequencer). Set `LEE_WALLET_HOME_DIR` to a separate directory, then run `wallet change-network local` to point the wallet at `http://127.0.0.1:3040`. Any other value than `testnet` or `local` is taken as a sequencer URL.
+To try the wallet without testnet tokens, run a standalone sequencer on your machine and point a separate wallet home at it with `wallet change-network local`, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). Any other value than `testnet` or `local` is taken as a sequencer URL.
 :::
 
 ## Complete a minimal wallet flow

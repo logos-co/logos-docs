@@ -32,37 +32,12 @@ refund  = reserve − actual
 
 A transaction that reverts stays in the block and still pays: up to the point of the revert for a clean non-zero exit, or the full gas limit for a panic, out-of-gas, or most other failures.
 
-This procedure runs a standalone sequencer on your machine, sends native transfers and program calls, and works out each fee. The wallet reports the cost before sending with `--dry-run`, and the sequencer reports it after inclusion through `getTransactionReceipt`. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users. It uses a local LEZ sequencer, so you need no testnet tokens.
+This procedure uses a standalone sequencer on your machine, sends native transfers and program calls, and works out each fee. The wallet reports the cost before sending with `--dry-run`, and the sequencer reports it after inclusion through `getTransactionReceipt`. It's intended for wallet and app developers who need to size balances, choose gas limits, and explain charges to their users. It uses a local LEZ sequencer, so you need no testnet tokens.
 
 :::info[Prerequisites]
 
-- A supported OS:
-   - Linux
-   - macOS
-- Build dependencies for the LEZ repository:
-   - On Ubuntu or Debian:
-
-     ```bash
-     sudo apt install build-essential clang libclang-dev libssl-dev pkg-config libpcsclite-dev
-     ```
-
-   - On macOS:
-
-     ```bash
-     xcode-select --install
-     brew install pkg-config openssl
-     ```
-
-- [Rust](https://www.rust-lang.org/tools/install), installed with `rustup`. The repository's `rust-toolchain.toml` selects Rust 1.98.1 for you.
-- The Risc0 toolchain, with `r0vm` at version 3.1.0. Restart your shell after the first command:
-
-   ```bash
-   curl -L https://risczero.com/install | bash
-   rzup install
-   rzup install r0vm 3.1.0
-   ```
-
-- [`just`](https://github.com/casey/just) (**1.38 or later**), `curl`, and `git`.
+- A local LEZ sequencer from the `v0.4.1` release, started on an empty chain and running in its own terminal, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). This procedure uses its funded test accounts and the same clone of the LEZ repository.
+- `curl`.
 
 :::
 
@@ -72,40 +47,9 @@ This procedure runs a standalone sequencer on your machine, sends native transfe
 - You can tell a transaction that pays storage gas only from one that also pays execution gas.
 - You can recognise a reverted transaction from its receipt, and see that it was charged without changing any other state.
 
-## Step 1: Start a local sequencer
+## Step 1: Read the current base fees
 
-The standalone sequencer runs a local LEZ with no [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) node and no Docker. Its genesis funds two test [accounts](../../get-started/glossary.md#account), so you need no tokens.
-
-1. Clone the LEZ repository and check out the `v0.4.1` release:
-
-   ```bash
-   git clone https://github.com/logos-blockchain/logos-execution-zone
-   cd logos-execution-zone
-   git checkout v0.4.1
-   ```
-
-   - If you reuse an existing clone, run `just clean` to start from an empty chain. It deletes the local chain data and the wallet storage in `lez/wallet/configs/debug`, then ends by tearing down the Compose projects. Without a running Docker daemon that last part stops with `failed to connect to the docker API`, which you can ignore: the chain data is already gone by then.
-
-1. Start the sequencer. It stays in the foreground, serves RPC on `127.0.0.1:3040`, and produces a block every 15 seconds:
-
-   ```bash
-   RISC0_DEV_MODE=1 just run-sequencer-standalone
-   ```
-
-   The first run builds the sequencer in release mode, which takes several minutes.
-
-   **Expected result:** the log shows that the RPC server started, then a new block every 15 seconds:
-
-   ```text
-   RPC Server Actor spawned
-   Publishing block block_id=2 pin=<msg-id>
-   ```
-
-   - `RISC0_DEV_MODE=1` skips proof generation and verification. Use it on a local chain only.
-
-## Step 2: Read the current base fees
-
-Run every command in the following steps in a second terminal from the repository root.
+Run every command in this procedure in a second terminal, from the root of the LEZ repository.
 
 1. Ask the sequencer for its fee state:
 
@@ -131,7 +75,7 @@ Run every command in the following steps in a second terminal from the repositor
 
    Each block targets half of its maximum. A busier block raises the base fee for the next one and a quieter block lowers it, never below `8`. On an idle local chain both stay at `8`, which keeps the arithmetic in the next steps exact.
 
-## Step 3: Import the funded test accounts
+## Step 2: Import the funded test accounts
 
 1. Set an empty wallet password, which skips the password prompt and leaves the wallet storage unencrypted:
 
@@ -145,7 +89,7 @@ Run every command in the following steps in a second terminal from the repositor
    just wallet-import-test-accounts
    ```
 
-   The first wallet command builds the wallet and prints a recovery phrase for the new local wallet.
+   If you already imported them while setting up the sequencer, importing them again changes nothing. Otherwise the first wallet command builds the wallet and prints a recovery phrase for the new local wallet.
 
    **Expected result:** the output includes both accounts:
 
@@ -161,7 +105,7 @@ Run every command in the following steps in a second terminal from the repositor
    export B=6AtC7ekAeMXh9QgiBoUnsb69SVEnCy9DMhCy4nmJDbkh
    ```
 
-## Step 4: Calculate the fee of a native transfer
+## Step 3: Calculate the fee of a native transfer
 
 A native transfer meters no execution gas, so it pays storage gas only.
 
@@ -266,7 +210,7 @@ A native transfer meters no execution gas, so it pays storage gas only.
 
    This transfer is 554 bytes, smaller than A's first one, so A pays `554 × 8 + 500 = 4932`, and `max_fee` is `554 × 13 + 500 = 7702`.
 
-## Step 5: Deploy a program to call
+## Step 4: Deploy a program to call
 
 Running a program requires execution gas for its cycles on top of storage gas. This procedure uses the `hello_world` example program, which appends the message it receives to its state on an account. Account B pays for the deployment, so A's balance stays easy to follow.
 
@@ -304,7 +248,7 @@ Running a program requires execution gas for its cycles on top of storage gas. T
    export HELLO=<program-id>
    ```
 
-## Step 6: Calculate the fee of a program call
+## Step 5: Calculate the fee of a program call
 
 1. Dry-run a call to the program on account B, paid by A. The message is the `borsh` encoding of the bytes `Hola mundo!`:
 
@@ -337,7 +281,7 @@ Running a program requires execution gas for its cycles on top of storage gas. T
    max fee = (8452 + 455) × 13                         = 115791
    ```
 
-## Step 7: Watch a reverted transaction get charged
+## Step 6: Watch a reverted transaction get charged
 
 A transaction that runs out of gas reverts but stays in the block. The payer is charged the full gas limit plus storage, and the payer's nonce advances. No other state changes.
 
@@ -378,7 +322,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
 
    The fee is `(1000 gas limit + 455 bytes) × 8 = 11640`. Running out of gas is billed at the whole gas limit, so nothing is refunded.
 
-## Step 8: Retry with the wallet's defaults
+## Step 7: Retry with the wallet's defaults
 
 1. Send the same call without `--gas-limit`, so the wallet declares the gas it measures:
 
@@ -394,7 +338,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
      -d '{"jsonrpc":"2.0","id":1,"method":"getTransactionReceipt","params":["<tx-hash>"]}'
    ```
 
-   **Expected result:** the call succeeded, and the fee and refund match your own dry run in Step 6. If your dry run reported different metered cycles from the sample, `gas_exec`, `fee_base`, and `refund` differ here too:
+   **Expected result:** the call succeeded, and the fee and refund match your own dry run in Step 5. If your dry run reported different metered cycles from the sample, `gas_exec`, `fee_base`, and `refund` differ here too:
 
    ```json
    {"jsonrpc":"2.0","id":1,"result":{"success":true,"fee":{"gas_exec":6761,"gas_stor":455,"fee_base":57728,"tip":0,"refund":13528}}}
@@ -406,7 +350,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
    just run-wallet account get --raw --scope all --account-id Public/$B
    ```
 
-   **Expected result:** `actor_states` has an entry for your program ID. Its value is the hex encoding of `Hola mundo!` twice: once from the runner in Step 5, and once from this call. The reverted call added nothing:
+   **Expected result:** `actor_states` has an entry for your program ID. Its value is the hex encoding of `Hola mundo!` twice: once from the runner in Step 4, and once from this call. The reverted call added nothing:
 
    ```text
    "<program-id>": "486f6c61206d756e646f21486f6c61206d756e646f21"
@@ -418,7 +362,7 @@ A transaction that runs out of gas reverts but stays in the block. The payer is 
    just run-wallet account get --account-id Public/$A
    ```
 
-   **Expected result:** the nonce is `4`. The balance is `9999999920804` if your dry run in Step 6 reported 6761 metered cycles. Otherwise it is `9999999978532` minus your `fee at head` from Step 6:
+   **Expected result:** the nonce is `4`. The balance is `9999999920804` if your dry run in Step 5 reported 6761 metered cycles. Otherwise it is `9999999978532` minus your `fee at head` from Step 5:
 
    ```text
    Balance 9999999920804, nonce 4

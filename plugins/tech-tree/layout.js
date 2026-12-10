@@ -6,6 +6,9 @@
 // Columns by longest chain of links, ordered and spaced to keep edges short.
 // nodeWidth includes the 32px pin button at the right of each box.
 const GEOMETRY = {nodeWidth: 260, nodeHeight: 56, gap: 10, columnGap: 92, top: 48};
+// Weight of a column's pull toward packing tight, against one link's pull.
+// Must stay above 0: it also places procedures that have no links.
+const COMPACT = 0.6;
 
 function layout(graph, sectionOrder = []) {
   const {nodeWidth: W, nodeHeight: H, gap: GAP, columnGap, top} = GEOMETRY;
@@ -80,19 +83,38 @@ function layout(graph, sectionOrder = []) {
       }
     }
 
-    // Vertical positions: pull each node toward its neighbours, keeping order and spacing.
-    cols.forEach((c) => c.forEach((i, k) => (y[i] = k * (H + GAP))));
-    const place = (c, want) => {
+    // Vertical positions: each column in turn goes as close as its spacing
+    // allows to the mean of all its neighbours, parents and children at once,
+    // plus a weak pull (COMPACT) toward the column packed tight about its own
+    // centre, so a column doesn't spread out to follow a few long links.
+    // Solved exactly per column by pool adjacent violators: in z = y - k * step
+    // the spacing constraint is just z non-decreasing.
+    const step = H + GAP;
+    cols.forEach((c) => c.forEach((i, k) => (y[i] = k * step)));
+    const place = (c) => {
       if (!c.length) return;
-      let prev = -Infinity;
-      const placed = c.map((i) => (prev = Math.max(want(i), prev + H + GAP)));
-      const shift = placed.reduce((s, v, k) => s + (v - want(c[k])), 0) / c.length;
-      c.forEach((i, k) => (y[i] = placed[k] - shift));
+      const centre = c.reduce((s, i) => s + y[i], 0) / c.length - ((c.length - 1) * step) / 2;
+      const blocks = [];
+      c.forEach((i, k) => {
+        const nb = [...parents[i], ...children[i]];
+        const w = nb.length + COMPACT;
+        const want = (nb.reduce((s, j) => s + y[j], 0) + COMPACT * (centre + k * step)) / w;
+        blocks.push({sum: (want - k * step) * w, w, count: 1});
+        const mean = (b) => b.sum / b.w;
+        while (blocks.length > 1 && mean(blocks[blocks.length - 2]) >= mean(blocks[blocks.length - 1])) {
+          const b = blocks.pop();
+          const a = blocks[blocks.length - 1];
+          a.sum += b.sum;
+          a.w += b.w;
+          a.count += b.count;
+        }
+      });
+      let k = 0;
+      for (const b of blocks) for (let n = 0; n < b.count; n++, k++) y[c[k]] = b.sum / b.w + k * step;
     };
-    const mean = (nb) => (i) => (nb[i].length ? nb[i].reduce((s, j) => s + y[j], 0) / nb[i].length : y[i]);
-    for (let it = 0; it < 6; it++) {
-      for (let k = 1; k < cols.length; k++) place(cols[k], mean(parents));
-      for (let k = cols.length - 2; k >= 0; k--) place(cols[k], mean(children));
+    for (let it = 0; it < 40; it++) {
+      for (let k = 0; k < cols.length; k++) place(cols[k]);
+      for (let k = cols.length - 1; k >= 0; k--) place(cols[k]);
     }
 
     // Stack this group below the previous one.

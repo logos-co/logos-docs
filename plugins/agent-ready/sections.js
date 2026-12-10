@@ -25,7 +25,6 @@ module.exports = [
     use_cases: [
       'install Logos Basecamp',
       'install and load an .lgx module into Basecamp',
-      'swap ETH and LEZ tokens in Basecamp',
     ],
   },
   {

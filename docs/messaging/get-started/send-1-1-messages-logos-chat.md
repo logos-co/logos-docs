@@ -97,7 +97,7 @@ Both instances need to reach a shared bootstrap peer to connect to the peer-to-p
 
 ### Messages send but never arrive
 
-- Check that the sending instance has an active RLN membership. Delivery rate-limits sends with RLN on `logos.test`, so without a membership the app connects and receives, but delivery refuses each send. A direct message is sent once: when delivery refuses it, the message is lost, though the thread still shows it as sent. The Delivery module should get an RLN membership from the allocation service. If that fails, [register an RLN membership manually from Basecamp](../../lez/rln/register-rln-membership-from-basecamp.md).
+- Check that the sending instance has an active RLN membership. Delivery rate-limits sends with RLN on `logos.test`, so without a membership the app connects and receives, but delivery refuses each send. A direct message is sent once: when delivery refuses it, the message is lost, though the thread still shows it as sent. The Delivery module should get an RLN membership from the allocation service. If that fails, [register an RLN membership manually from Basecamp](../rln/register-rln-membership-from-basecamp.md).
 - Check that the instance runs **Chat** and **Chat Module** 0.4.0 or later, with `delivery_module` 0.4.0 or later. The 0.4.0 Chat view is built against the `chat_module` 0.4.0 contract and needs matching modules installed.
 - Check that the account card shows **Online**, not **Offline**. While the node has no connected peer, a direct message is lost in the same way.
 

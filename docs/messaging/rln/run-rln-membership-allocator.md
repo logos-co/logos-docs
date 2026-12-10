@@ -32,7 +32,7 @@ Delivery nodes on the testnet find allocators through service discovery and ask 
 - `jq` and `openssl`.
 - A public, stable IP address with inbound TCP port `9100` open, and outbound access to `testnet.lez.logos.co` (HTTPS) and to the `logos.test` fleet on TCP port `30304`.
 - 2 vCPU, 2–4 GB of RAM, and about 20 GB of free disk space. The daemon and its modules use about 280 MB of memory when idle.
-- Native LEZ tokens on the testnet to fund the allocator's payer [account](../../get-started/glossary.md#account), and a [LEZ CLI wallet](../get-started/run-lez-wallet-via-cli.md) that holds them. Each node that takes both memberships costs about `150000000` to `250000000`.
+- Native LEZ tokens on the testnet to fund the allocator's payer [account](../../get-started/glossary.md#account), and a [LEZ CLI wallet](../../lez/get-started/run-lez-wallet-via-cli.md) that holds them. Each node that takes both memberships costs about `150000000` to `250000000`.
 
 :::
 

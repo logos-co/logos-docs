@@ -425,7 +425,7 @@ Other refusals are a content topic that maps to no shard, 50 sends already in fl
 On `logos.test`, check RLN too:
 
 - `rlnState()` reports `Failed`: RLN couldn't come up, and the state carries the RLN module's error. `Failed` is final for that node, so create the node again once the cause is gone.
-- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives. Try to [register the RLN membership manually](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md).
+- `rlnState()` reports `Ready`, but sends still fail: either the send was fired before the RLN module's valid-root window warmed up (try again after a short delay, see [Step 4](#step-4-create-and-start-the-node)), or the node has no active membership in the registry `rlnState()` names. Without a membership the node still starts, subscribes and receives. Try to [register the RLN membership manually](../rln/register-rln-membership-on-lez-with-delivery-node.md).
 - The node held a membership on Testnet v0.3: it doesn't carry over. `logos.test` names new registries in this release, so the node needs a new membership before it can send.
 
 ### `delivery_module` fails to load?

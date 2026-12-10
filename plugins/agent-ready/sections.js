@@ -65,13 +65,12 @@ module.exports = [
   {
     id: 'lez',
     title: 'LEZ (Logos Execution Zone)',
-    description: 'The Logos Execution Zone: wallet, accounts, public and private transfers, custom tokens, programs, RLN membership, explorer and chain following.',
+    description: 'The Logos Execution Zone: wallet, accounts, public and private transfers, custom tokens, programs, explorer and chain following.',
     use_cases: [
       'run the LEZ wallet and transfer native tokens',
       'create and transfer custom tokens on LEZ',
       'write and deploy a LEZ program',
       'calculate the fees of public and privacy-preserving transactions',
-      'register an RLN membership',
       'run a LEZ explorer or follow the chain',
       'run a decentralised LEZ sequencer and stake into the committee',
     ],
@@ -79,12 +78,13 @@ module.exports = [
   {
     id: 'messaging',
     title: 'Messaging',
-    description: 'Logos Messaging: the Delivery node and module API, the Chat module API, Logos Chat 1:1 and group messaging, and peer-discovery concepts.',
+    description: 'Logos Messaging: the Delivery node and module API, the Chat module API, Logos Chat 1:1 and group messaging, RLN membership, and peer-discovery concepts.',
     use_cases: [
       'run a Delivery node',
       'use the Delivery module API from an app',
       'build a module that uses the Chat module API',
       'send 1:1 or group messages with Logos Chat',
+      'register an RLN membership or run a membership allocator',
       'understand how messaging peers discover each other',
     ],
   },

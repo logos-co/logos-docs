@@ -2,7 +2,7 @@
 title: Register an RLN membership from Basecamp
 doc_type: procedure
 user_type: gui_user
-product: lez
+product: messaging
 topics: [lez, rln]
 steps_layout: sectioned
 authors: adklempner, kashepavadan
@@ -35,7 +35,7 @@ The node first asks one of the network's membership allocators, which grants a m
 - `250000000` units of native LEZ tokens for the payer account, from one of these sources:
    - A [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) wallet you can [bridge assets](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md) from.
    - A LEZ account you already hold on the testnet Zone, with enough extra to cover the transfer's own fee.
-- [The LEZ wallet CLI installed](../get-started/run-lez-wallet-via-cli.md)
+- [The LEZ wallet CLI installed](../../lez/get-started/run-lez-wallet-via-cli.md)
 
 :::
 
@@ -111,7 +111,7 @@ Creating the Delivery node also creates a related LEZ wallet and derives a payer
    print("1" * ((len(h) - len(h.lstrip("0"))) // 2) + s)' $ACCOUNT
    ```
 
-1. The payer is a new account, so fund it by its initial key, not its account ID. To read the initial key, [install the wallet CLI](../get-started/run-lez-wallet-via-cli.md) and run it on a copy of the payer's wallet folder, replacing `<BASE58>` with the value above:
+1. The payer is a new account, so fund it by its initial key, not its account ID. To read the initial key, [install the wallet CLI](../../lez/get-started/run-lez-wallet-via-cli.md) and run it on a copy of the payer's wallet folder, replacing `<BASE58>` with the value above:
 
      ```bash
      cp -r ~/.local/share/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home /tmp/payer-wallet
@@ -126,7 +126,7 @@ To register, the payer must hold the registry's price plus a fee reserve. At the
 1. Send `250000000` native units to the payer account.
 
    - To bridge from the Logos Blockchain, follow [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), but use `0100` followed by the payer's initial key as the deposit's metadata, encoded in base58 for the Basecamp app. A deposit is credited on LEZ only once it is final on the blockchain.
-   - For instructions on transferring tokens from an existing LEZ account, see [Transfer native tokens on the LEZ](../transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id).
+   - For instructions on transferring tokens from an existing LEZ account, see [Transfer native tokens on the LEZ](../../lez/transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id).
 
 1. Check the payer's balance. Replace `<BASE58>` with the value from Step 4:
 

@@ -487,6 +487,9 @@ The wallet printed `Transaction is included in block <n>`, the payer's balance d
 - The wallet doesn't report reverts of public transactions. Read the receipt from the sequencer with `getTransactionReceipt`.
 - A tip is paid to the block producer, but doesn't change the order of transactions in a block. Leave it at `0` for now.
 - Native transfers pay storage gas only. Deploying a program pays storage gas plus one cycle for each byte of state that the program loader reads.
+- A transaction that fails during execution is charged its whole gas limit, as in Step 7, with two exceptions that pay only the cycles that ran: a program that exits with a non-zero exit code, and an asynchronous message to a public account that the transaction doesn't declare (`UnboundAsyncDestination`). A transaction refused before execution, for example for a bad signature, pays nothing.
+- The wallet declares the simulated cycles plus the margin, so a revert that the simulation misses, such as a validity window that has closed by the time the transaction is included, pays the simulated cycles plus the margin. The receipt shows only `success: false` and the fee, not the reason.
+- Some transactions pay no fee: genesis transactions, sequencer injections such as bridge deposits and system upgrades, sequencer-stake operations, and the clock and fee-distribution transactions the sequencer adds to each block. Any other public transaction without a fee declaration is rejected with `MissingFeeDeclaration`.
 
 ## Next steps
 

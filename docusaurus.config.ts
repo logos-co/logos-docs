@@ -234,6 +234,12 @@ const config: Config = {
             from: '/basecamp/swap-eth-and-lez-tokens-in-logos-basecamp',
             to: '/basecamp/atomic-swaps-poc',
           },
+          // RLN pages moved from the LEZ section to Messaging.
+          ...[
+            'register-rln-membership-from-basecamp',
+            'register-rln-membership-on-lez-with-delivery-node',
+            'run-rln-membership-allocator',
+          ].map((page) => ({from: `/lez/rln/${page}`, to: `/messaging/rln/${page}`})),
           // Removed Zone SDK tutorial (and its earlier `dapp` URL), superseded
           // by the Logos SQL guide.
           {

@@ -173,4 +173,4 @@ The daemon may not have finished starting. Wait a few seconds after `logosctl da
 ## Next steps
 
 - [Use the Delivery module API in an app](./use-delivery-module-api-in-app.md)
-- [Register an RLN membership on LEZ with a Delivery node](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md)
+- [Register an RLN membership on LEZ with a Delivery node](../rln/register-rln-membership-on-lez-with-delivery-node.md)

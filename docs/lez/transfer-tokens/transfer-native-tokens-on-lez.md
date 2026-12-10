@@ -40,7 +40,7 @@ Transfers are irreversible. Double-check all details before proceeding.
 
 ## Step 1: Transfer tokens
 
-When transferring native tokens using the `wallet auth-transfer send` command, you specify the sender account with its account ID.
+When transferring native tokens using the `wallet auth-transfer send` command, you specify the sender account with its account ID, or with a label you gave it. Labels also work with `--to`. A value that isn't an ID with a `Public/` or `Private/` prefix is taken as a label, so a derivation path such as `/0` copied from `wallet account list` fails with ``No account found for label `/0` ``.
 
 There are two ways to specify the recipient account depending on the account type:
 
@@ -190,6 +190,23 @@ To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Pr
     Balance BALANCE-AMOUNT, nonce NONCE
     ```
 
+    - A private account's nonce is a hash, not a count, so it changes unpredictably with each update.
+    - A transfer by `npk` and `vpk` that the recipient hasn't received yet isn't part of the balance. `wallet pending list` shows it.
+
+1. Optional: read more than the native balance with `--scope`:
+
+    | `--scope` | Reads |
+    |-----------|-------|
+    | `balance` | The native balance only. This is the default. |
+    | `all` | The state that every program keeps on the account. |
+    | `PROGRAM-ACCOUNT-ID` | The state that one program keeps on the account. Takes the program's base58 account ID, such as `11111111111111111111111111111111` for the native token program. |
+
+    Add `--raw` to print the state as hex instead of the wallet's decoding. For an account that holds state from many programs, prefer one program's account ID to `all`: a full read can exceed the sequencer's RPC response limit of 10 MiB.
+
+    ```sh
+    wallet account get --raw --scope all --account-id Public/ACCOUNT-ID
+    ```
+
 :::tip
 You can also use the `wallet account ls -l` command to check the balances of all your accounts at once.
 :::
@@ -203,6 +220,16 @@ A transfer by `npk` and `vpk` leaves a pending message instead of crediting the 
 ### Why does a transfer fail because the sender's balance can't cover the fee?
 
 The sender, or the account that pays the fee, holds less than the amount plus the fee reserve. If the sender holds at least the amount you are sending, run the same command with `--dry-run` to see the fee; if it holds less than the amount, the dry run fails the same way, so fund the account first or choose another payer with `--fee-payer`.
+
+### Why can't I find a transaction I sent?
+
+A transaction you can't find is usually one of the following:
+
+- It isn't included yet. Wait for the next block, then check again with `wallet chain-info transaction --hash TRANSACTION-HASH`.
+- It was refused, so it changed nothing and there is nothing to find. For example, a privacy-preserving transaction whose public part fails is refused when nothing pays its fee.
+- It touched a private account and the wallet hasn't synced since. Run `wallet account sync-private --yes`.
+
+`wallet chain-info current-block-id` prints the latest block, which isn't necessarily final yet.
 
 ## Next steps
 

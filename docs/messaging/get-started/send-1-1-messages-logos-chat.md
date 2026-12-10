@@ -109,4 +109,4 @@ The same applies the other way round: if the other instance restarted, messages 
 
 ## Next steps
 
-- [Send anonymised messages over the mix network](../../mixnet/get-started/send-anonymised-messages-over-the-mix-network.md)
+- [Send group messages with the Logos Chat app](./send-group-messages-logos-chat.md)

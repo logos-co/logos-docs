@@ -87,7 +87,7 @@ const exploreLogos: CardItem[] = [
   {
     title: 'λ Mixnet',
     description: 'Traffic mixing that hides communication patterns from network observers',
-    to: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
+    to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
   },
   {
     title: 'λ Peer discovery',

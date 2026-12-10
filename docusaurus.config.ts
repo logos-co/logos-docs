@@ -325,6 +325,16 @@ const config: Config = {
             from: '/storage/get-started/run-mix-network-of-storage-nodes',
             to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
           },
+          // Removed pages: LEZ v0.4.0 dropped cross-zone messaging
+          // (logos-execution-zone#1147), and Chat can't run over Mix.
+          {
+            from: '/lez/cross-zone/send-verified-messages-between-lez-zones',
+            to: '/lez',
+          },
+          {
+            from: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
+            to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
+          },
         ],
       } satisfies PluginClientRedirects.Options,
     ],

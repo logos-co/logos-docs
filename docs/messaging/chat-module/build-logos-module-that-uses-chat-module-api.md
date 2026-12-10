@@ -374,9 +374,11 @@ A group conversation starts with its creator as the only member. Unlike a [direc
 1. Preview the module using `logos-standalone-app` (for `ui_qml` modules):
 
    ```sh
-   nix run                # preview via logos-standalone-app (for ui_qml modules)
-   nix build .#lgx        # package as .lgx for installation into logos-basecamp
+   nix run                       # preview via logos-standalone-app (for ui_qml modules)
+   nix build '.#lgx-portable'    # package as .lgx for installation into a released logos-basecamp
    ```
+
+   `nix build .#lgx` builds the development variant (for example `linux-amd64-dev`), which only a development build of Basecamp accepts.
 
 ## Step 9: Verify a two-instance direct exchange
 

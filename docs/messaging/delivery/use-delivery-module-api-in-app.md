@@ -363,11 +363,13 @@ Because the node is shared by every module on the host, `stop()` also ends the t
    nix run
    ```
 
-1. Package as `.lgx` for installation into `logos-basecamp`:
+1. Package as `.lgx` for installation into a released `logos-basecamp`:
 
    ```sh
-   nix build .#lgx
+   nix build '.#lgx-portable'
    ```
+
+   `nix build .#lgx` builds the development variant (for example `linux-amd64-dev`), which only a development build of Basecamp accepts.
 
 ## Step 9: Verify a two-instance message exchange
 

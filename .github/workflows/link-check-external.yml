@@ -1,7 +1,7 @@
 name: Link Check (external, scheduled)
 
 # Scheduled run. Checks EXTERNAL links across the whole repo and files an
-# issue if any are broken. It never blocks a merge.
+# issue only if the report lists broken links. It never blocks a merge.
 # Runs weekly.
 
 on:
@@ -31,7 +31,7 @@ jobs:
           args: >-
             --scheme https
             --scheme http
-            --no-cache
+            --cache
             --max-cache-age 1d
             --cache-exclude-status '429, 500..502'
             --no-progress
@@ -39,11 +39,27 @@ jobs:
             --extensions md
             .
           fail: false        # must be false, or the run stops before the issue step
+          format: markdown   # the report the next step reads
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # lychee exits 2 both for broken links and for a bad argument, so the exit
+      # code alone can't tell them apart: read the report's error count. A run
+      # that produced no report never checked anything, so fail it instead of
+      # filing an empty issue.
+      - name: Count broken links
+        id: report
+        run: |
+          errors=$(sed -nE 's/^\| *🚫 Errors *\| *([0-9]+) *\|$/\1/p' lychee/out.md 2>/dev/null | head -n1)
+          if [ -z "$errors" ]; then
+            echo "::error::lychee produced no summary report (exit code ${{ steps.lychee.outputs.exit_code }}); see the Link Checker step"
+            exit 1
+          fi
+          echo "Broken links: $errors"
+          echo "errors=$errors" >> "$GITHUB_OUTPUT"
+
       - name: Create Issue From File
-        if: steps.lychee.outputs.exit_code != 0
+        if: steps.report.outputs.errors != '0'
         uses: peter-evans/create-issue-from-file@v6
         with:
           title: Link Checker Report

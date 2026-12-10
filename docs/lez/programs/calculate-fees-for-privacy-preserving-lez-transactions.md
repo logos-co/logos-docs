@@ -515,3 +515,5 @@ The dry run shows `claims: 0 pending credit(s)`, although `pending list` shows a
 - The reserve leaves the private account in full. Size private balances for the reserve, not for the fee.
 - With real proofs, proving takes several minutes, long enough for base fees to move. The headroom exists for that.
 - A tip doesn't change the order of transactions in a block yet.
+- A dry run lets the public part of a privacy-preserving transaction run up to 32M cycles, but the sequencer allows at most 10M cycles, the most execution gas one block holds. A public part between the two passes the dry run and then runs out of gas at settlement. It's charged through the fee fallback, or, without one and without a public signer that declares the fee, dropped unpaid.
+- A privacy-preserving transaction must pay a fee, in the proof or through a public signer's declaration. One that does neither is rejected with `MissingPrivateFee`.

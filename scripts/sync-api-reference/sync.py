@@ -11,7 +11,8 @@ folder. There are three kinds of source:
   to Markdown.
 - 'markdown': the repo keeps the reference as a Markdown file. The file is
   read at the release tag, its own title is replaced with this page's, and
-  relative links are pointed at the file's neighbours on GitHub at that tag.
+  relative links are pointed at the file's neighbours on GitHub at that tag,
+  or at their mirrored page here when another source mirrors them.
 - 'jsonrpsee': the repo defines a JSON-RPC API as a Rust `pub trait Rpc`
   with jsonrpsee's #[method]/#[subscription] attributes. The file is read at
   the release tag and each method's name, doc comment, parameters and return
@@ -141,6 +142,26 @@ SOURCES = {
         'title': 'LEZ indexer RPC reference',
         'subtitle': 'Look up every JSON-RPC method and subscription a LEZ indexer serves.',
         'types': ('indexer_service_protocol', 'lez/indexer/service/protocol'),
+    },
+    'spel-cli': {
+        'kind': 'markdown',
+        'repo': 'logos-co/spel',
+        'branch': 'main',
+        'page': 'docs/reference/cli.md',
+        'product': 'lez',
+        'out': 'docs/lez/reference/spel-cli-reference.md',
+        'title': 'SPEL CLI reference',
+        'subtitle': 'Look up every spel command, option and spel.toml setting.',
+    },
+    'spel-idl': {
+        'kind': 'markdown',
+        'repo': 'logos-co/spel',
+        'branch': 'main',
+        'page': 'docs/reference/idl.md',
+        'product': 'lez',
+        'out': 'docs/lez/reference/spel-idl-reference.md',
+        'title': 'SPEL IDL format reference',
+        'subtitle': 'Look up the fields of the IDL that spel generates and reads for a LEZ program.',
     },
 }
 
@@ -478,6 +499,12 @@ def render_markdown(source, tag, text):
             return target
         path, _, frag = bare.partition('#')
         path = posixpath.normpath(posixpath.join(src_dir, path)).lstrip('/')
+        mirror = next((c['out'] for c in SOURCES.values()
+                       if c['kind'] == 'markdown' and c['repo'] == repo and c['page'] == path), None)
+        if mirror and not image:
+            # A neighbour that is mirrored too: link to its page in these docs.
+            url = posixpath.relpath(mirror, posixpath.dirname(cfg['out']))
+            return url + (f'#{frag}' if frag else '')
         if image:
             url = f'https://raw.githubusercontent.com/{repo}/{tag}/{path}'
         else:

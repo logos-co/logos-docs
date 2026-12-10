@@ -36,7 +36,7 @@ You can install Logos Basecamp in two ways:
 - A supported OS:
     - Linux x86_64 or aarch64 with glibc 2.39 or later, such as Ubuntu 24.04 or later
     - macOS 14 or later on Apple silicon
-    - Windows 10 or 11 x86_64 (native installer; see the "Apps available on Windows" callout in [Install from a prebuilt release](#install-from-a-prebuilt-release))
+    - Windows 10 or 11 x86_64 (native installer; see the "Apps available on Windows" note under [Windows](#windows))
     - WSL2 with Ubuntu 24.04 or later on Windows 11 (or Windows 10 21H2+ with WSLg for GUI support) is also supported
 - 4 GB RAM minimum (8 GB recommended) and ~2 GB free disk space.
 - For the source build only: **Nix** with flakes enabled.
@@ -50,53 +50,91 @@ You can install Logos Basecamp in two ways:
 
 ## Install from a prebuilt release
 
-1. Go to the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest) and download the file for your OS, together with `SHA256SUMS.txt`:
-    - Linux, WSL: `logos-basecamp-x86_64.AppImage` for Intel and AMD processors, or `logos-basecamp-aarch64.AppImage` for ARM processors
-    - macOS: `logos-basecamp-aarch64-unsigned.app.tar.gz`
-    - Windows: the file ending in `-x86_64-setup.exe`, for example `logos-basecamp-0.4.0-x86_64-setup.exe`
+Follow the steps below to download Basecamp from the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), check it, and launch it. Navigate to the subsection that matches your OS.
 
-1. Check the download against `SHA256SUMS.txt`. In the folder that holds both files:
-    - On Linux and WSL, run `sha256sum -c SHA256SUMS.txt --ignore-missing`. It prints the file name followed by `OK`.
-    - On macOS, run `shasum -a 256 logos-basecamp-aarch64-unsigned.app.tar.gz` and check that it prints the value listed for that file in `SHA256SUMS.txt`.
-    - On Windows, run `Get-FileHash .\logos-basecamp-*-x86_64-setup.exe` in PowerShell and compare its `Hash` with the value listed for that file in `SHA256SUMS.txt`, ignoring letter case.
+### Linux or WSL
 
-1. Depending on your OS, install and launch Basecamp as follows:
+1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `SHA256SUMS.txt` and the AppImage for your processor:
 
-- On macOS, unpack the archive. Then open Terminal in the folder that holds `LogosBasecamp.app` and run:
+    - `logos-basecamp-x86_64.AppImage` for Intel and AMD
+    - `logos-basecamp-aarch64.AppImage` for ARM
+
+1. In the folder that holds both files, check the download against `SHA256SUMS.txt`:
 
     ```bash
-    chmod -R u+w LogosBasecamp.app && xattr -cr LogosBasecamp.app && open LogosBasecamp.app
+    sha256sum -c SHA256SUMS.txt --ignore-missing
     ```
 
-    - This build isn't signed by Apple yet, so without these commands macOS reports that the app is damaged and can't be opened. The app isn't damaged: `chmod` makes its files writable and `xattr` removes the flag that macOS adds to downloaded files. Only run them for a download whose checksum matched.
-    - To keep Basecamp in `/Applications`, move `LogosBasecamp.app` there first and run the commands in `/Applications`.
-- On Linux and WSL, grant execute permission to the downloaded AppImage and launch it:
+    It prints the file name followed by `OK`.
+
+1. Grant execute permission to the AppImage and launch it:
 
     ```bash
     chmod +x logos-basecamp-*.AppImage
     ./logos-basecamp-x86_64.AppImage  # or ./logos-basecamp-aarch64.AppImage
     ```
 
+    - Each time it starts, Basecamp adds itself to your desktop's app menu as **Logos Basecamp** and registers itself to open `basecamp://` links. Both point at the AppImage located where you first ran it, so make sure to put the file where you want it to remain, such as `~/Applications`, before running it. If you move it later, the menu entry will stop working until you run the moved file once.
     - The AppImage mounts itself with FUSE 3 and uses the graphics and font libraries of your system. A desktop install of Ubuntu 24.04 already has them. On a minimal install, such as WSL or a server image, install them first:
 
         ```bash
         sudo apt-get install -y fuse3 libegl1 libglx0 libopengl0 libvulkan1 libx11-xcb1 libfontconfig1 libharfbuzz0b
         ```
 
-- On Windows, run the downloaded `logos-basecamp-<version>-x86_64-setup.exe`. It doesn't need administrator rights.
+### macOS
+
+1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `logos-basecamp-aarch64-unsigned.app.tar.gz` and `SHA256SUMS.txt`.
+
+1. In the folder that holds both files, check the download against `SHA256SUMS.txt`:
+
+    ```bash
+    shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+    ```
+
+    It prints the file name followed by `OK`.
+
+1. Unpack the archive. Then open Terminal in the folder that holds `LogosBasecamp.app` and run:
+
+    ```bash
+    chmod -R u+w LogosBasecamp.app && xattr -cr LogosBasecamp.app && open LogosBasecamp.app
+    ```
+
+    - This build isn't signed by Apple yet, so without these commands macOS reports that the app is damaged and can't be opened. **The app isn't damaged**: `chmod` makes its files writable and `xattr` removes the flag that macOS adds to downloaded files. Only run them for a download whose checksum matched.
+    - To keep Basecamp in `/Applications`, move `LogosBasecamp.app` there first and run the commands in `/Applications`.
+
+### Windows
+
+1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `SHA256SUMS.txt` and the file ending in `-x86_64-setup.exe`, for example `logos-basecamp-0.4.1-x86_64-setup.exe`.
+
+    :::note
+    Microsoft Edge may hold the installer back with a warning that it `isn't commonly downloaded`, followed by a Microsoft Defender SmartScreen prompt that names an unknown publisher and offers **Delete** as its main button. The installer is not code-signed yet. To keep it, open the **...** menu on the download, click **Keep**, then click the arrow next to **Delete** and choose **Keep anyway**.
+    :::
+
+1. Check the download against `SHA256SUMS.txt`:
+    1. Open PowerShell in the folder that holds both files: on Windows 11, right-click an empty area of the folder in File Explorer and choose **Open in Terminal**. File Explorer hides the `.exe` and `.txt` endings by default, so the files show as `logos-basecamp-<version>-x86_64-setup` and `SHA256SUMS`.
+    1. Run:
+
+        ```powershell
+        Get-FileHash .\logos-basecamp-*-x86_64-setup.exe
+        ```
+
+    1. Compare its `Hash` with the value listed for that file in `SHA256SUMS.txt`, ignoring letter case.
+
+1. Run the downloaded `logos-basecamp-<version>-x86_64-setup.exe`. It doesn't require administrator rights.
     - The installer is not code-signed yet, so Microsoft Defender SmartScreen may show **Windows protected your PC**. Click **More info**, then **Run anyway**.
     - Choose **Install (recommended)** to install for your user under `%LOCALAPPDATA%\Programs\Logos Basecamp`, with a Start menu entry, an optional desktop shortcut, and an uninstaller in **Settings > Apps**. Choose **Portable (extract only)** to only extract the files to a folder of your choice.
-    - Launch **Logos Basecamp** from the Start menu, or run `bin\LogosBasecamp.exe` from the portable folder.
 
-When Basecamp starts for the first time, continue with [Set up Basecamp on first launch](#set-up-basecamp-on-first-launch).
+1. Launch **Logos Basecamp** from the Start menu, or run `bin\LogosBasecamp.exe` from the portable folder.
 
 :::note[Apps available on Windows]
 
 Not every module in the catalogue has a Windows build yet. Of the apps covered in these docs, only **Storage** runs on native Windows: the `storage_ui` [package](../get-started/glossary.md#package), with the `storage_module` module that comes with Basecamp. See [Run a Storage Node from Basecamp](../storage/get-started/run-storage-node-from-basecamp.md).
 
-The other apps, such as Chat, the blockchain node, the LEZ wallet, or the swap app, have no Windows build of the app or of a module it needs, such as `delivery_module`. Run the Linux AppImage under WSL2 for them.
+The other apps, such as Chat, the blockchain node, or the LEZ wallet, have no Windows build of the app or of a module it needs, such as `delivery_module`. Run the Linux AppImage under WSL2 for them.
 
 :::
+
+When Basecamp starts for the first time, continue with [Set up Basecamp on first launch](#set-up-basecamp-on-first-launch).
 
 ## Build and run Logos Basecamp from source
 
@@ -128,9 +166,32 @@ The first time it starts, Basecamp asks where to download apps from: GitHub, the
     - To choose for yourself, click **Advanced setup** instead. **GitHub** and **Logos Storage** both start ticked, so clear the one you don't want. With **Logos Storage** ticked, click **Continue**, wait until the page reads `Logos Storage is running`, then click **Start Basecamp**. With **GitHub** alone, click **Start Basecamp**.
     - Keep **GitHub** ticked. Most current app releases in the official catalogue are published on GitHub only, so with Logos Storage alone Basecamp can't install them. You can change the download source later in **Settings > Package Repositories**.
 
+    - On Windows, Windows Security may then ask whether `logos_host` (Publisher: Unknown) may use public and private networks. `logos_host` is the process that Basecamp runs its modules in. Choosing **Cancel** doesn't stop Basecamp from starting.
+
     **Expected result:** the Basecamp home screen shows **Discover Applications** and **Manage Packages**.
 
+## Upgrade Basecamp
+
+Basecamp doesn't tell you when a new release is out, so check the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest) for a version newer than the one you run. AFter an update, your profile carries over to the new version, including installed apps and settings, and Basecamp opens straight to the home screen.
+
+1. Quit Basecamp from its system tray icon: right-click the icon and choose **Quit**. Closing the window only hides Basecamp in the tray, and while it runs there, starting the new version brings the old one forward instead, and the Windows installer stops with `Logos Basecamp is still running`. On Windows, the icon may be under the arrow that shows hidden icons.
+
+1. Download the new release and check it against its `SHA256SUMS.txt`, as in the first two steps for your OS in [Install from a prebuilt release](#install-from-a-prebuilt-release).
+
+1. Replace the old version, depending on your OS:
+    - On Linux and WSL, every release has the same file name, so your browser saves the new one next to the old one under another name, such as `logos-basecamp-x86_64(1).AppImage`. Delete the old AppImage, rename the new one to `logos-basecamp-x86_64.AppImage` (or `logos-basecamp-aarch64.AppImage`), and run `chmod +x` on it again, since a download never keeps execute permission. Then start it. Starting it points the app menu entry at the new file.
+    - On macOS, unpack the archive and replace the old `LogosBasecamp.app` with the new one, then run the `chmod` and `xattr` commands from [macOS](#macos) on it. Each download carries the flag that macOS adds to downloaded files again, so without the commands macOS reports the new copy as damaged.
+    - On Windows, run the new `logos-basecamp-<version>-x86_64-setup.exe` and choose **Install (recommended)**. It upgrades the installed copy in place.
+
+    **Expected result:** Basecamp opens to its home screen with your apps still installed.
+
 ## Troubleshooting Basecamp
+
+### The Windows installer reports `Logos Basecamp is still running`
+Basecamp is still running in the system tray: closing its window only hides it. Right-click the Basecamp icon in the tray (it may be under the arrow that shows hidden icons), choose **Quit**, then run the installer again. Nothing was changed by the aborted run.
+
+### Basecamp in the Linux app menu doesn't start
+The app menu entry points at the AppImage where you last ran it from. If the file has since been moved, renamed or deleted, run the AppImage once from its current location to point the entry at it again.
 
 ### Experimental Nix feature 'nix-command' when building the AppImage
 The following error might appear while building the AppImage:
@@ -146,7 +207,7 @@ nix build --extra-experimental-features 'nix-command flakes' '.#bin-appimage'
 ```
 
 ### macOS says that Basecamp is damaged and can't be opened
-macOS shows this for the unsigned build while the app still carries the flag that macOS adds to downloaded files. Run the `chmod` and `xattr` commands from [Install from a prebuilt release](#install-from-a-prebuilt-release) in the folder that holds `LogosBasecamp.app`.
+macOS shows this for the unsigned build while the app still carries the flag that macOS adds to downloaded files. Run the `chmod` and `xattr` commands from [macOS](#macos) in the folder that holds `LogosBasecamp.app`.
 
 ### The AppImage reports `Cannot mount AppImage, please check your FUSE setup`
 The AppImage mounts itself with FUSE 3. When the system has no `fusermount3` binary, it prints `No suitable fusermount binary found on the $PATH` followed by this message. Install FUSE 3:

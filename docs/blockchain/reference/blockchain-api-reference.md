@@ -437,7 +437,8 @@ An object that maps each declaration ID to a declaration with the following fiel
 | `created` | integer | The epoch of the block that contained the declaration. |
 | `active` | integer | The latest epoch for which the provider sent an activity message. |
 | `withdraw_at` | integer or `null` | The epoch at which the declaration is scheduled to be withdrawn. `null` if no withdrawal is scheduled. |
-| `nonce` | integer | The declaration's nonce, which increases with each update. |
+| `nonce` | integer | The declaration's nonce, which increases with each update. For a declaration with `legacy` set to `false`, the high 32 bits hold the epoch the declaration was created in and the low 32 bits count the updates. |
+| `legacy` | boolean | Whether the declaration was made under the rules of node releases `0.3.1` to `0.3.6`. A legacy declaration keeps the ID those rules gave it, and its nonce is a plain counter. |
 
 ### `GET /mantle/sdp/snapshot`
 

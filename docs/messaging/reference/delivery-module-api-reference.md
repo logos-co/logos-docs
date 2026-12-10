@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method and event the Delivery module exposes.
 custom_edit_url: https://github.com/logos-co/logos-delivery-module/blob/master/src/delivery_module_plugin.h
 source_repo: logos-co/logos-delivery-module
-source_version: v0.4.0
+source_version: v0.4.1
 ---
 
 # Delivery module API reference
@@ -17,8 +17,8 @@ source_version: v0.4.0
 #### Look up every method and event the Delivery module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-delivery-module/v0.4.0/pages/api_reference.html) published with
-`logos-delivery-module` v0.4.0, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-delivery-module/v0.4.1/pages/api_reference.html) published with
+`logos-delivery-module` v0.4.1, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-delivery-module`](https://github.com/logos-co/logos-delivery-module), not this page.
 :::
 

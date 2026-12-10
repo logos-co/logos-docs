@@ -50,13 +50,14 @@ You can install Logos Basecamp in two ways:
 
 ## Install from a prebuilt release
 
-Download Basecamp from the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), check it, and launch it. Follow the steps for your OS.
+Follow the steps below to download Basecamp from the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), check it, and launch it. Navigate to the subsection that matches your OS.
 
-### Linux
+### Linux or WSL
 
-These steps also apply to WSL2.
+1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `SHA256SUMS.txt` and the AppImage for your processor:
 
-1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `SHA256SUMS.txt` and the AppImage for your processor: `logos-basecamp-x86_64.AppImage` for Intel and AMD, or `logos-basecamp-aarch64.AppImage` for ARM.
+    - `logos-basecamp-x86_64.AppImage` for Intel and AMD
+    - `logos-basecamp-aarch64.AppImage` for ARM
 
 1. In the folder that holds both files, check the download against `SHA256SUMS.txt`:
 
@@ -73,7 +74,7 @@ These steps also apply to WSL2.
     ./logos-basecamp-x86_64.AppImage  # or ./logos-basecamp-aarch64.AppImage
     ```
 
-    - Each time it starts, Basecamp adds itself to your desktop's app menu as **Logos Basecamp** and registers itself to open `basecamp://` links. Both point at the AppImage where you ran it from, so put the file where it will stay, such as `~/Applications`, before running it. If you move it later, the menu entry stops working until you run the moved file once.
+    - Each time it starts, Basecamp adds itself to your desktop's app menu as **Logos Basecamp** and registers itself to open `basecamp://` links. Both point at the AppImage located where you first ran it, so make sure to put the file where you want it to remain, such as `~/Applications`, before running it. If you move it later, the menu entry will stop working until you run the moved file once.
     - The AppImage mounts itself with FUSE 3 and uses the graphics and font libraries of your system. A desktop install of Ubuntu 24.04 already has them. On a minimal install, such as WSL or a server image, install them first:
 
         ```bash
@@ -98,14 +99,16 @@ These steps also apply to WSL2.
     chmod -R u+w LogosBasecamp.app && xattr -cr LogosBasecamp.app && open LogosBasecamp.app
     ```
 
-    - This build isn't signed by Apple yet, so without these commands macOS reports that the app is damaged and can't be opened. The app isn't damaged: `chmod` makes its files writable and `xattr` removes the flag that macOS adds to downloaded files. Only run them for a download whose checksum matched.
+    - This build isn't signed by Apple yet, so without these commands macOS reports that the app is damaged and can't be opened. **The app isn't damaged**: `chmod` makes its files writable and `xattr` removes the flag that macOS adds to downloaded files. Only run them for a download whose checksum matched.
     - To keep Basecamp in `/Applications`, move `LogosBasecamp.app` there first and run the commands in `/Applications`.
 
 ### Windows
 
 1. From the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest), download `SHA256SUMS.txt` and the file ending in `-x86_64-setup.exe`, for example `logos-basecamp-0.4.1-x86_64-setup.exe`.
 
+    :::note
     Microsoft Edge may hold the installer back with a warning that it `isn't commonly downloaded`, followed by a Microsoft Defender SmartScreen prompt that names an unknown publisher and offers **Delete** as its main button. The installer is not code-signed yet. To keep it, open the **...** menu on the download, click **Keep**, then click the arrow next to **Delete** and choose **Keep anyway**.
+    :::
 
 1. Check the download against `SHA256SUMS.txt`:
     1. Open PowerShell in the folder that holds both files: on Windows 11, right-click an empty area of the folder in File Explorer and choose **Open in Terminal**. File Explorer hides the `.exe` and `.txt` endings by default, so the files show as `logos-basecamp-<version>-x86_64-setup` and `SHA256SUMS`.
@@ -117,7 +120,7 @@ These steps also apply to WSL2.
 
     1. Compare its `Hash` with the value listed for that file in `SHA256SUMS.txt`, ignoring letter case.
 
-1. Run the downloaded `logos-basecamp-<version>-x86_64-setup.exe`. It doesn't need administrator rights.
+1. Run the downloaded `logos-basecamp-<version>-x86_64-setup.exe`. It doesn't require administrator rights.
     - The installer is not code-signed yet, so Microsoft Defender SmartScreen may show **Windows protected your PC**. Click **More info**, then **Run anyway**.
     - Choose **Install (recommended)** to install for your user under `%LOCALAPPDATA%\Programs\Logos Basecamp`, with a Start menu entry, an optional desktop shortcut, and an uninstaller in **Settings > Apps**. Choose **Portable (extract only)** to only extract the files to a folder of your choice.
 
@@ -169,7 +172,7 @@ The first time it starts, Basecamp asks where to download apps from: GitHub, the
 
 ## Upgrade Basecamp
 
-Basecamp doesn't tell you when a new release is out, so check the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest) for a version newer than the one you run. Your profile carries over to the new version, including installed apps and settings, and Basecamp opens straight to the home screen.
+Basecamp doesn't tell you when a new release is out, so check the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest) for a version newer than the one you run. AFter an update, your profile carries over to the new version, including installed apps and settings, and Basecamp opens straight to the home screen.
 
 1. Quit Basecamp from its system tray icon: right-click the icon and choose **Quit**. Closing the window only hides Basecamp in the tray, and while it runs there, starting the new version brings the old one forward instead, and the Windows installer stops with `Logos Basecamp is still running`. On Windows, the icon may be under the arrow that shows hidden icons.
 

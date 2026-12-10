@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method and event the Delivery module exposes.
 custom_edit_url: https://github.com/logos-co/logos-delivery-module/blob/master/src/delivery_module_plugin.h
 source_repo: logos-co/logos-delivery-module
-source_version: v0.3.3
+source_version: v0.4.1
 ---
 
 # Delivery module API reference
@@ -17,8 +17,8 @@ source_version: v0.3.3
 #### Look up every method and event the Delivery module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-delivery-module/v0.3.3/pages/api_reference.html) published with
-`logos-delivery-module` v0.3.3, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-delivery-module/v0.4.1/pages/api_reference.html) published with
+`logos-delivery-module` v0.4.1, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-delivery-module`](https://github.com/logos-co/logos-delivery-module), not this page.
 :::
 
@@ -118,10 +118,9 @@ Sends a message over the active node.
 
 Builds a JSON envelope expected by `logosdelivery_ctx_send`: `{ "contentTopic": string, "payload": base64, "ephemeral": false }`.
 
-Returns a requestId on success. Async results come via typed events:
+Returns the `0x` hex message hash on success; it keys every event of the message. A refused send (e.g. not connected, rate-limited, queue full) returns an error, gets no event, and is not retried. Async results of an accepted send come via typed events:
 
-- `messageError` emitted if the module can’t send the message
-- `messageQueued` emitted if the send waits for rate-limit budget
+- `messageError` emitted if the message is not propagated or not stored
 - `messagePropagated` emitted if the message has hit the network
 - `messageSent` emitted after the message is validated by the network
 
@@ -130,7 +129,7 @@ Returns a requestId on success. Async results come via typed events:
 - **contentTopic** – Destination content topic.
 - **payload** – Raw message bytes; base64-encoded before crossing the FFI boundary.
 
-**Returns:** Success with request id, or error details.
+**Returns:** Success with the message hash, or error details.
 
 ### `subscribe` {#subscribe}
 
@@ -270,7 +269,7 @@ Lists the node info items this node advertises, for use with getNodeInfo.
 The list comes back as a JSON array of strings:
 
 ```json
-["Version", "Metrics", "MyMultiaddresses", "MyENR", "MyPeerId"]
+["Version", "Metrics", "Multiaddrs", "ENR", "PeerId"]
 ```
 
 Which items a node advertises depends on how it was built and configured, so treat the set as discovered rather than fixed. An advertised item may still return an empty value from getNodeInfo when the feature behind it is unconfigured.
@@ -347,7 +346,7 @@ StdLogosResult rlnBridgeEnable()
 
 Enables the in-process RLN bridge.
 
-Once enabled, each `rln*Request` is answered inside this module: the bridge’s worker threads call the co-loaded `liblogos_rln_module` and pass its reply back unchanged. The events keep emitting for observability, but an external responder must not also answer an enabled node: its second response per reqId is rejected. Idempotent; call any time before [start](#start). A preset that enables RLN does this automatically. Calling it directly is mainly for test purposes.
+Once enabled, each `rln*Request` is answered inside this module: the bridge’s worker threads call the co-loaded `rln_module` and pass its reply back unchanged. The events keep emitting for observability, but an external responder must not also answer an enabled node: its second response per reqId is rejected. Idempotent; call any time before [start](#start). A preset that enables RLN does this automatically. Calling it directly is mainly for test purposes.
 
 ### `rlnState` {#rlnState}
 
@@ -366,7 +365,20 @@ RLN is not configured by a caller: [createNode](#createNode) reads the network `
 | `Ready` | The in-process bridge answers requests |
 | `Failed` | Bring-up failed; `message` carries the reason |
 
+RLN comes up once, with the node context, and stays up across [stop](#stop) and [start](#start); `Failed` is final for this node.
+
 `Ready` means the backend started and the bridge answers. It does not promise the RLN module’s valid-root window is warm — that is a background refresh the module does not currently expose.
+
+Once a preset has enabled RLN the value also carries the resolved deployment, so a caller can name or query it without a second copy of the preset table:
+
+| Key | Description |
+| --- | --- |
+| `registryId`, `rlnIdentifier`, `epochSizeSec` | The relay registry and scope |
+| `mixRegistryId`, `mixRlnIdentifier`, `mixEpochSizeSec`, `mixMaxEpochGap` | The same for native Mix; only with a mix registry |
+| `mode` | `Core` or `Edge`, from the config’s `mode` |
+| `rateLimit`, `mixRateLimit` | The rates asked, not granted; omitted when left to the RLN module’s default |
+
+The membership itself (its state and the rate granted) is the RLN module’s to report: `rln_module.get_membership_state` with the registry and identifier above.
 
 :::note[See also]
 
@@ -374,30 +386,20 @@ See also [rlnStateChanged](#rlnStateChanged) for the same transitions as an even
 
 :::
 
-**Returns:** Value `{"state": "<state>", "message": "<detail>"}`, plus `registryId`, `rlnIdentifier` and `epochSizeSec` once a preset has enabled RLN — the resolved deployment, so a caller can name or query it without a second copy of the preset table.
+**Returns:** Value `{"state": "<state>", "message": "<detail>"}` plus the keys above.
 
 ## Events {#events}
 
 A caller never invokes these. Every method above returns as soon as its request is dispatched, and what actually happened on the network arrives here — so subscribe to these rather than reading a return value.
 
-`send` and `channelSend` return a request id, and every event reporting the outcome of that call carries the same id, so several messages can be in flight at once.
+`send` returns the message hash and `channelSend` a request id; every event reporting the outcome of that call carries the same value, so several messages can be in flight at once.
 
 Timestamps are `int64` nanoseconds since the Unix epoch. `messageReceived` reports the timestamp carried by the message itself; every other event is stamped by the module host when the event is emitted.
-
-### `messageQueued` {#messageQueued}
-
-```cpp
-void messageQueued(const std::string &requestId, const std::string &messageHash, int64_t timestamp)
-```
-
-Emitted when a send is held back because the epoch’s rate-limit budget is spent.
-
-Not a failure: the message stays queued and goes out once the budget refills, so [messagePropagated](#messagePropagated) and [messageSent](#messageSent) still follow. Emitted at most once per send, the first time the message is held back.
 
 ### `messageSent` {#messageSent}
 
 ```cpp
-void messageSent(const std::string &requestId, const std::string &messageHash, int64_t timestamp)
+void messageSent(const std::string &messageHash, int64_t timestamp)
 ```
 
 Emitted when the network has validated a sent message.
@@ -407,15 +409,17 @@ The success terminal state for [send](#send), usually preceded by [messagePropag
 ### `messageError` {#messageError}
 
 ```cpp
-void messageError(const std::string &requestId, const std::string &messageHash, const std::string &error, int64_t timestamp)
+void messageError(const std::string &messageHash, const std::string &kind, const std::string &error, int64_t timestamp)
 ```
 
-Emitted when the module could not send a message; `error` carries the reason.
+Emitted when an accepted send fails; `error` carries the reason.
+
+`kind` is `"NotPropagated"` (no peer took the message) or `"NotStored"` (it propagated, but no store node confirmed it).
 
 ### `messagePropagated` {#messagePropagated}
 
 ```cpp
-void messagePropagated(const std::string &requestId, const std::string &messageHash, int64_t timestamp)
+void messagePropagated(const std::string &messageHash, int64_t timestamp)
 ```
 
 Emitted when a message has reached the network but is not yet validated.

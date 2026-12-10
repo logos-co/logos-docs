@@ -1,3 +1,4 @@
+[Aa]llocators?
 [Bb]ackend
 [Bb]asecamp
 [Bb]edrock
@@ -77,7 +78,7 @@ deanonymise
 definition's
 deployable
 deployment's
-deshielded
+[Dd]eshield(ed|s)?
 devnet
 dir
 dirs

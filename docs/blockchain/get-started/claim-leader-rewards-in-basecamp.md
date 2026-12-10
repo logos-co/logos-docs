@@ -17,14 +17,14 @@ sidebar_position: 3
 #### Learn how to get rewarded for having your Logos Blockchain node propose blocks.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure covers how to claim rewards for participating in the consensus protocol of the [Logos Blockchain](../../get-started/glossary.md#logos-blockchain). Every block your node leads through [Proof of Leadership](../../get-started/glossary.md#proof-of-leadership) mints a reward voucher, and claiming a voucher redeems it into spendable balance. It is intended for node operators running their node via the Logos Blockchain [app](../../get-started/glossary.md#app) on Basecamp. The procedure also covers claiming the proof-of-work tickets that [mining](../../get-started/glossary.md#mining) produces.
 
 :::info[Prerequisites]
 
-- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later, with the node in **Online** mode.
+- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later, with the node in **Online** mode.
 - A funded node that has proposed at least one block. The lifecycle lane on the **Node** tab reaches **Earning** once a reward voucher is ready to claim.
 :::
 

@@ -17,19 +17,19 @@ sidebar_position: 1
 #### Use the wallet app to set up accounts and try every type of native token transfer on the LEZ testnet.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 The wallet app is a simple entrypoint for getting started on the [LEZ](../../get-started/glossary.md#lez). This procedure walks you through running the wallet app, syncing it with the public LEZ testnet, creating [accounts](../../get-started/glossary.md#account), executing all combinations of public, private, shielded, and deshielded native token transfers, and withdrawing tokens to the L1 through the bridge. The LEZ testnet runs the centralised LEZ sequencer, which processes the transactions the wallet app submits, while the wallet app itself manages your accounts locally and can execute transfers with any combination of private and public accounts.
 
-This page describes the **LEZ Wallet** [app](../../get-started/glossary.md#app) version 1.2.0 (`lez_wallet_ui`), which requires the `lez_core` module version 0.5.0 or later.
+This page describes the **LEZ Wallet** [app](../../get-started/glossary.md#app) version 1.4.0 (`lez_wallet_ui`), which requires the `lez_core` module version 0.8.0 or later.
 
 :::note
 Recovering a wallet from its recovery phrase is not yet supported.
 :::
 
 :::info[Prerequisites]
-- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.3.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.3.2) or later.
+- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - macOS (Apple silicon) or Linux (x86-64 or ARM64) only.
 :::
 
@@ -37,14 +37,15 @@ Recovering a wallet from its recovery phrase is not yet supported.
 
 - You can run the wallet app in Logos Basecamp and sync it with the live LEZ testnet.
 - You can create and name public and private accounts, and fund them to test transfers.
-- You can complete public, private, shielded, and deshielded token transfers, verify finalisation on the L1, and withdraw tokens to the L1.
+- You can complete public, private, shielded, and deshielded token transfers, review each transfer's fee before it is sent, verify finalisation on the L1, and withdraw tokens to the L1.
 
 ## Run the wallet app in Basecamp
 
 1. At the bottom of the sidebar, click **Applications**.
 1. Select `Wallet` in **Categories**, or search for `LEZ Wallet`, then click the **LEZ Wallet** card.
-1. In the **Add Application** dialogue, click **Install**. **Install** also installs the `lez_core` [module](../../get-started/glossary.md#module) listed under **Required Packages**.
-1. Wait until the button changes to **Launch**, then click it. A **LEZ Wallet** icon appears in the sidebar, so you can reopen the wallet from there later.
+1. In the **Details** panel, click **Install**. **Install** also installs the `lez_core` [module](../../get-started/glossary.md#module), listed as **LEZ Core Module** under **Required Packages**.
+1. In the **Install App?** dialogue, click **Install anyway**. The wallet packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
+1. Wait until the button changes to **Open**, then click it. A **LEZ Wallet** icon appears in the sidebar, so you can reopen the wallet from there later.
 
 To install [packages](../../get-started/glossary.md#package) one by one instead, see [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md).
 
@@ -58,7 +59,7 @@ This task creates your wallet and syncs it with the LEZ testnet.
 
 1.  Follow the four steps of the **Set up your wallet** wizard:
 
-    1.  **Setup**: select **Create a new wallet** and click **Continue**. To reuse wallet files you already have, select **I already have a wallet** instead, choose your **Storage file** and **Config file**, and click **Open Wallet**.
+    1.  **Setup**: select **Create a new wallet** and click **Continue**. To reuse wallet files you already have, select **I already have a wallet** instead, choose your **Storage file** and **Config file**, enter the wallet's password, or leave it empty if the wallet has none, and click **Open Wallet**.
 
         ![Step 1. Setup of the Set up your wallet wizard](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-wizard1.png)
 
@@ -84,6 +85,8 @@ This task creates your wallet and syncs it with the LEZ testnet.
 
     To sync again and reload balances later, click **Refresh** in the **Accounts** panel.
 
+After you restart Basecamp and open the wallet app again, the welcome screen asks for the password of the wallet you used last. Enter it and click **Unlock**. To use a different wallet, click **Open another wallet**.
+
 ## Create a new public account
 
 A new wallet starts with one public account and one private account, both empty. Accounts you create are controlled only by you, and you need a funded account before you can send a transfer.
@@ -96,7 +99,7 @@ A new wallet starts with one public account and one private account, both empty.
 
 1.  Optional: to name the account, click the edit (pencil) button next to it, enter a name in the **Add name** dialogue, and click **Save**. Each name must be unique in the wallet, and the edit button shows only on accounts that don't have a name yet.
 
-1.  Fund the account. Next to the account, click the copy button to copy its account ID, then have another testnet user send TestToken to it, or [bridge tokens from the L1](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md).
+1.  Fund the account. Next to the account, click the copy button to copy its account ID, then have another testnet user send TestToken to it, or [bridge tokens from the L1](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md). Every transfer pays a fee, so fund the account with more than you plan to send.
 
 ## Send a public transfer
 
@@ -107,6 +110,13 @@ This task moves tokens from a funded public account to another public account.
 1. In the **To** field, either paste the recipient's account ID, or tick **Use owned account** and choose one of your own public accounts.
 1. In **Amount (TestToken)**, enter the amount to send.
 1.  Click **Send**.
+
+    With **Review the fee before sending** switched on, which is the default, the wallet simulates the transfer first and opens the **Review fee** dialogue. It shows the **Estimated fee**, the **Gas limit**, the **Maximum fee** the transfer can be charged, the **Lowest accepted maximum fee**, and the **Tip**.
+
+1.  In the **Review fee** dialogue, click **Send**.
+
+    - To change the fee first, fill in the fields under **Change the fee (optional)**, click **Update estimate**, then click **Send**. An empty field keeps the wallet's own value.
+    - If the dialogue says that the transaction would revert, the transfer would fail and still pay its fee. Click **Cancel** and check the transfer details.
 
     A result line displays below the **Send** button and reads `Success. Tx:` followed by the transaction hash. Use its copy button to copy the hash for the next task.
 
@@ -120,7 +130,7 @@ This task moves tokens from a funded public account to another public account.
 
 ## Try private, shielded, and deshielded transfers
 
-Repeat the create-account and transfer tasks for the other account types and transfer flows. Each of these transfers generates a proof, and the transfer panel shows **Generating proof, please wait…** until it finishes.
+Repeat the create-account and transfer tasks for the other account types and transfer flows. Each transfer opens the **Review fee** dialogue as before. Each of these transfers also generates a proof, and after you click **Send** in the dialogue, the transfer panel shows **Generating proof, please wait…** until it finishes.
 
 1. Create one or more private accounts: click **+ Create** next to **Private Accounts**, or **+ Private account** if your account list is empty.
 1. On the **Private** tab, send a private transfer from a private sender to a private recipient.
@@ -139,17 +149,23 @@ The **Bridge** section withdraws native tokens from one of your public accounts 
 1. In the **From** field, choose a public account with a positive balance.
 1. In **Bedrock (L1) public key**, paste the recipient's Bedrock public key as hex.
 1. In **Amount (TestToken)**, enter the amount to withdraw.
-1.  Click **Withdraw**.
+1.  Click **Withdraw**, then click **Send** in the **Review fee** dialogue.
 
-    A result line displays below the **Withdraw** button. On success, it reads `Success. Tx:` followed by the transaction hash.
+:::warning
+In LEZ v0.4.1, which the testnet runs, withdrawals are disabled. The **Review fee** dialogue says `This transaction would revert: Failed to execute program: Guest panicked: Withdraws are disabled in the current version of LEZ`, and **Send** stays disabled. Click **Cancel**. Don't tick **Send anyway (the fee is still charged)**: the withdrawal would fail and still pay its fee.
+:::
+
+- A result line displays below the **Withdraw** button. On success, it reads `Success. Tx:` followed by the transaction hash.
 
 ## Troubleshooting wallet app setup
 
-### Why doesn't the setup screen show?
+### Why does the welcome screen ask for a password instead of showing Set up your wallet?
 
-The setup screen is skipped if the settings saved by the wallet app already list paths for the storage and config files, typically from an earlier run of the wallet app, and the wallet at those paths opens. If the saved files no longer exist, the wallet app forgets them and shows the setup screen.
+The wallet app found a wallet from an earlier run: either the wallet whose paths it saved, or the wallet files in the `lez_core` module's default wallet folder. Enter that wallet's password and click **Unlock**, or click **Open another wallet** to open different wallet files. If the saved wallet can't be read, the wallet app forgets it, says so, and shows **Set up your wallet**.
 
-The settings are stored under the organisation `Logos` and application `ExecutionZoneWalletUI`, whether the wallet runs in Basecamp or on its own. To see the setup screen again, quit the wallet app and remove the settings:
+To create a new wallet in the default folder, move or remove the existing wallet files first: see [Why does creating a wallet fail with `A wallet already exists at`?](#why-does-creating-a-wallet-fail-with-a-wallet-already-exists-at).
+
+The saved paths are stored under the organisation `Logos` and application `ExecutionZoneWalletUI`, whether the wallet runs in Basecamp or on its own. To make the wallet app forget the saved paths, quit it and remove the settings:
 
 - **Linux**: remove `~/.config/Logos/ExecutionZoneWalletUI.conf`.
 - **macOS**: run the following commands:
@@ -163,6 +179,14 @@ The settings are stored under the organisation `Logos` and application `Executio
 ### Why does creating a wallet fail with `A wallet already exists at`?
 
 The wallet UI won't create a new wallet over existing wallet files. The error message names the existing storage file. To keep using that wallet, select **I already have a wallet** in the **Setup** step and choose that storage file and the `config.json` file in the same folder. To create a new wallet instead, move or remove those files first.
+
+### Why does unlocking fail with `Wrong password, or the wallet file is damaged.`?
+
+The password doesn't decrypt the wallet's storage file. Enter the password again. If you set no password for the wallet, leave the field empty.
+
+### Why does Send stay disabled in the Review fee dialogue?
+
+The dialogue enables **Send** only for the fee it last simulated. After you change a fee field, click **Update estimate**. If the dialogue says that the maximum fee is below the lowest the sequencer accepts, raise **Maximum fee** or clear the field. If it says that the transaction would revert, **Send** stays disabled unless you tick **Send anyway (the fee is still charged)**. Don't: the transaction would fail and still pay its fee. Click **Cancel** and check the transfer details instead.
 
 ## Next steps
 

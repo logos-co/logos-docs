@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Wrap the Storage module API in a simple synchronous CLI interface.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**. This tutorial uses **Storage module v3.0.2**, **Logos module builder 0.3.2**, and `logosctl 0.3.2`.
+This document is accurate for **Testnet v0.4.0**. This tutorial uses **Storage module v3.1.0**, **Logos module builder 0.4.0**, and `logosctl 0.4.0`.
 :::
 
 The [Storage Module API](../reference/storage-module-api-reference.md) offers a comprehensive way to access the Storage module, but can be inconveniently complex for CLI access. This tutorial builds a wrapper [module](../../get-started/glossary.md#module)—a separate module that depends on [Logos Storage](../../get-started/glossary.md#logos-storage) and exposes a simpler, synchronous interface over it. It is intended for developers building custom Logos modules who want a straightforward CLI-style interface instead of working with the Storage module's asynchronous API directly.
@@ -34,7 +34,7 @@ The [Storage Module API](../reference/storage-module-api-reference.md) offers a 
   ```
 
 - **Git**
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 :::
 
@@ -52,7 +52,7 @@ Use the Logos module builder template to scaffold a new module project:
 mkdir ./storage_cli
 cd ./storage_cli
 git init
-nix flake init -t github:logos-co/logos-module-builder/0.3.2
+nix flake init -t github:logos-co/logos-module-builder/0.4.0
 ```
 
 ## Step 2: Configure the module metadata, flake, and CMake files
@@ -101,8 +101,8 @@ nix flake init -t github:logos-co/logos-module-builder/0.3.2
     ```nix
     {
       inputs = {
-        logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
-        storage_module.url = "github:logos-co/logos-storage-module/v3.0.2";
+        logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
+        storage_module.url = "github:logos-co/logos-storage-module/v3.1.0";
       };
 
       # ...
@@ -348,7 +348,7 @@ The rest of the implementation goes in `src/storage_cli_impl.cpp`. Add the file'
 
     :::note
     * To make the code in this tutorial simpler, failed initialisation or a rejected start make all subsequent transfers return `Node start failed`. You will need to reload the module to try again.
-    * The Storage module stores its configuration in `~/.logos_storage/config.json`.
+    * The Storage module stores its configuration in `config.json` in its persistence directory, which is `./config-dir/data/storage_module/<id>/` in this tutorial, where `<id>` is the ID of the module instance.
     :::
 
 1.  Implement `publish`, which uploads a local file. The final `true` argument to `uploadUrl` enables advertising and serving the file to peers:
@@ -433,7 +433,7 @@ The Storage module is a dependency of your module, so install it first.
 
     ```bash
     logosctl --config-dir ./config-dir catalog refresh
-    logosctl --config-dir ./config-dir package install storage_module --version 3.0.2 --yes
+    logosctl --config-dir ./config-dir package install storage_module --version 3.1.0 --yes
     ```
 
 1.  Install your own module package from the local `.lgx` file:
@@ -466,7 +466,7 @@ The Storage module is a dependency of your module, so install it first.
       Modules: 5 loaded, 0 crashed, 1 not loaded
         storage_cli         v1.0.0  not_loaded  -
         package_manager     v1.0.0  loaded      13s
-        storage_module      v3.0.2  loaded      1s
+        storage_module      v3.1.0  loaded      1s
         package_downloader  v1.0.0  loaded      13s
         modules_state       v0.1.0  loaded      13s
         capability_module   v1.0.0  loaded      13s

@@ -50,7 +50,7 @@ The node first asks one of the network's membership allocators, which grants a m
 1. In Basecamp's **Package Manager**, find **Delivery Demo** in the official catalogue and click **INSTALL**.
 1. In the **Install Package?** dialogue, click **Install anyway**.
 
-   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.0, `rln_module` 0.20.0, `rln_lez_module` 6.3.0, and `membership_allocation_client_module` 0.3.3. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
+   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.1, `rln_module` 0.20.0, `rln_lez_module` 6.3.0, and `membership_allocation_client_module` 0.3.3. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
    - Under **Optional Packages**, leave `libp2p_module` ticked.
    - The packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
 

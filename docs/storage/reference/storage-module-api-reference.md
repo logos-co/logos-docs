@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method and event the Storage module exposes.
 custom_edit_url: https://github.com/logos-co/logos-storage-module/blob/master/src/storage_module_plugin.h
 source_repo: logos-co/logos-storage-module
-source_version: v3.1.0
+source_version: v3.1.1
 ---
 
 # Storage module API reference
@@ -17,8 +17,8 @@ source_version: v3.1.0
 #### Look up every method and event the Storage module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.1.0/api_reference.html) published with
-`logos-storage-module` v3.1.0, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.1.1/api_reference.html) published with
+`logos-storage-module` v3.1.1, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-storage-module`](https://github.com/logos-co/logos-storage-module), not this page.
 :::
 

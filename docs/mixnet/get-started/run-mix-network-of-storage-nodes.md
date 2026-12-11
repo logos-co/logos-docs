@@ -20,7 +20,7 @@ sidebar_position: 2
 #### Stand up a local Mix network and download a file through it, with the content lookup routed through Mix for privacy.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4.0**. It uses the `storage_module` 3.1.0 package and `logosctl` 0.4.0.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure stands up a small local [Mix](../../storage/concepts/mix.md) network using `logosctl`: six [Logos Storage Module](https://github.com/logos-co/logos-storage-module/) nodes on one machine—four Mix relays wired around a bootstrap node, plus two storage nodes that find the relays through service discovery and route their DHT lookups through them. At the end, one storage node uploads a file and the other downloads it with the lookup tunnelled over Mix.

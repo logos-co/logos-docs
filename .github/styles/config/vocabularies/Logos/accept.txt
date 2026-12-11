@@ -19,6 +19,7 @@ EmPoWering
 [Oo]nboarding
 [Pp]rebuilt
 [Pp]reimage
+[Pp]rovers?
 [Pp]seudonymity
 [Rr]einstall(s|ed|ing)?
 [Rr]escan

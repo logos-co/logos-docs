@@ -30,7 +30,7 @@ The [Logos Execution Environment](../../get-started/glossary.md#logos-execution-
 
 To achieve separation between public and private state while allowing for full programmability, the LEE uses a stateless program model. Under this model, all persistent data is stored in accounts, which can be either public or private. Public accounts are stored on-chain as a map between the account ID and its associated state (such as a token balance). A [public account](../../get-started/glossary.md#public-account) owner’s private key signs transactions and authorises executions, while the derived account ID is publicly visible on-chain.
 
-Public account keys rotate: the owner signs each transaction with a new key pair derived from the account's secret and its current nonce. This nonce increments with every transaction the account signs. Every signature also commits to the key the owner will use next, so no one else can substitute a different next key, and the account stores a commitment to its current key on chain. The account ID is derived from the account's initial key rather than its current one, so it stays the same as the key rotates.
+Public account keys rotate: the owner signs each transaction with a new key pair derived from the account's secret and its current nonce. This nonce increments with every transaction the account signs. Every signature also commits to the key the owner will use next, so no one else can substitute a different next key, and the account stores a commitment to its current key on chain. The account ID is derived from the account's initial key rather than its current one, so it stays the same as the key rotates. Every signature also covers the ID of the [Zone](../../get-started/glossary.md#zone) it's for, so a transaction signed for one Zone can't be replayed on another.
 
 [Private accounts](../../get-started/glossary.md#private-account), by contrast, are stored locally on the account-holder’s node, which publishes [commitments](https://en.wikipedia.org/wiki/Commitment_scheme) to the account state onto the chain whenever the state is updated. The latest commitment binds the current account state to the chain without revealing its data, while nullifiers for previous commitments ensure that old commitments are not used for program execution. Regular private accounts are created with three types of associated keys:
 
@@ -44,11 +44,24 @@ A private [Program Derived Address](../../get-started/glossary.md#program-derive
 The owner of a private account can selectively share their nullifier secret key and viewing secret key (or decrypted account state) with other parties to delegate certain tasks, while keeping the authorisation secret key private. For example, heavy proving of account updates can be outsourced to third parties, while important updates, such as native token transfers, will not be executable except by the account owner.
 :::
 
+### Blinded addresses
+
+A private account can receive and send under a *blinded address* instead of its account ID: a hash of the account ID and a secret 32-byte factor. Each factor gives a different address, and from the addresses alone, it is infeasible for an observer to link two of them to each other or to the account. The owner proves inside the zero knowledge proof that an address opens to their account. A blinded address works in both directions:
+
+- **Receiving**: an asynchronous message sent to the address is collected by the account behind it.
+- **Sending**: a private [actor](#how-programs-update-account-state) can present an address instead of its account ID as the sender, so the receiver sees a stable pseudonym that it can reply to.
+
+A blinded address hides the account from observers and public senders, but not from private senders. To seal a message to the address, a private sender needs the owner's public keys and the factor, and the public keys give the account ID.
+
 ## How programs update account state
 
 When an LEE program executes, it modifies the accounts provided to it. These accounts could be either public or private, as an LEE program can be executed over both types of accounts. In either case, the program is executed using the same bytecode, the main difference being whether the user who runs a program will generate a zero knowledge proof. The sequencer executes public handlers transparently, like any standard RISC-V VM call. Private handlers run on the user's machine instead, which generates zero knowledge proofs of their execution via Risc0, and the sequencer verifies those proofs.
 
 The LEE uses a modified version of [Erlang's](https://en.wikipedia.org/wiki/Erlang_(programming_language)) [actor model](https://en.wikipedia.org/wiki/Actor_model) to effect state updates. In the LEE, updates are executed via *actors*, each of which is a pairing of a program's address and an account. Each actor behaves as defined by the program's code, and maintains its own state relevant to that program (for example, the account's custom token balance for a token contract). This state is stored together with the account the actor belongs to (on-chain for public accounts and locally for private accounts) rather than with the program.
+
+Every transaction lists every public actor its execution may reach (known as its *declared actors*) and the sequencer runs public handlers only for those. Applying a transaction to the live state in a block, running its public handlers, recording its private updates, and charging its fee, is known as *settlement*.
+
+#### Messages
 
 Actors receive instructions for execution in the form of *messages*, which could originate from the transaction itself or from another actor. To read or make updates to state belonging to other actors, an actor must send a message asking the other actor to report or change its state, and that actor decides whether to do so. An actor processes the messages it receives via its program's *message handler* function. Each time an actor receives a message, the handler sees the actor's current state, the message, the actor that sent it (if any), and the [*grants*](#authorisation-and-grants) it holds: the actors it has authority over (for example, through the account owner's signature). It returns the following:
 
@@ -74,3 +87,19 @@ A grant represents authority over a single actor. A handler checks that the mess
 - **Fee paid inside a proof**: when a private transaction pays its fee inside its proof, the fee transfer receives a grant over the fee payer's native token balance, and nothing else. A public transaction's fee is reserved and settled outside its messages, so it involves no grant.
 
 After that, grants must be passed to other actors. An actor can attach the grants it holds to the synchronous messages it sends, for example a router program forwarding a user's grant to a pool program, which forwards it in turn to the token program that debits the user. An actor cannot create a new grant or attach one it does not hold, and the transaction fails if it tries. Asynchronous messages never carry grants, because they were written by someone other than the actor that claims them. A grant over a private actor that reaches a public program can be published under a blinded address, so the public program can pass it along without learning which account it belongs to.
+
+When proving a transaction, the user supplies a regular private account's key at one of three strengths:
+
+- **Authorised**: the authorisation secret key, which lets the account authorise actors in the transaction, for example to spend from it.
+- **Nullifying**: the nullifier secret key only, which is enough to update the account and receive messages, but authorises nothing.
+- **Fee only**: the authorisation secret key, used to authorise only the transaction's fee, for a fee payer that the transaction doesn't otherwise involve.
+
+### Input echoes
+
+A zero knowledge proof of a program run proves what the program output, not what it was given. In a private transaction the handler runs on the user's machine, so without further checks the user could run it on a made-up state, sender or grant set.
+
+The LEE closes this gap with an *input echo*. A handler's output carries its whole input next to its response. On the sequencer, the LEE compares the echoed input with the input it supplied, and in a private transaction, the privacy circuit requires a proof for exactly the input the LEE computed. This way, a program handler never needs to check that its input is genuine, only that it's acceptable.
+
+:::warning
+An input echo assumes the program's code is honest: a program with a hand-written entry point could echo an input it didn't use. Input echoes only ensure that a prover cannot feed a program a false input.
+:::

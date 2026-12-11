@@ -128,7 +128,9 @@ cryptarchia:
       offline_grace_period:
         grace_period: 20m            # A node offline for longer than this starts in Bootstrapping again
         state_recording_interval: 1m # How often the node records its time and state for this check
-      # While bootstrapping, other forks whose ledger states stay in memory, the highest ones. Older ones are rebuilt from stored blocks when needed.
+      # While bootstrapping, ledger states are kept in memory only for the local chain and
+      # this many other forks, the highest ones. The states of the other forks are rebuilt
+      # from stored blocks when needed.
       max_forks_with_states_in_memory: 16
     sync:
       block_provider:

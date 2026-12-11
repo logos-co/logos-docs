@@ -86,7 +86,7 @@ Download the Logos Blockchain [module](../../get-started/glossary.md#module) fro
     --yes
     ```
 
-    - If you are upgrading a node from 0.3.x, keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, 0.4.3 upgrades the config file to the new format if it needs to, and saves the original next to it, named after the version it came from, for example `user_config.yaml.0.3.4.bak`.
+    - If you are upgrading a node from 0.3.x, keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, 0.4.3 upgrades the config file to the new format if it needs to, and saves the original next to it as `user_config.yaml.0.3.2.bak`. Configs written before 0.4.0 carry no version number, so the node reads any 0.3.x config as `0.3.2` and names the backup after that.
     - A node upgraded from 0.3.x syncs the chain again from the start. Since 0.4.0, the node stores its database in a new folder, `state/db-v2`, and does not read the old one, `state/db`, which you can delete once the node is `Online`. Your keys and balances are not affected.
 
     :::note

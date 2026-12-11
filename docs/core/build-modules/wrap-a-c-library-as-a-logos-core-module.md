@@ -17,7 +17,7 @@ sidebar_position: 3
 #### Expose functions from a C shared library through a Logos core module.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure walks you through wrapping a C shared library (`.so` on Linux, `.dylib` on macOS) as a Logos [module](../../get-started/glossary.md#module). You write one plain C++ class, with no Qt code and no plugin boilerplate, and `logos-module-builder` generates the Qt plugin around it. By the end, you have a `calc_module` that builds, loads into `logosctl` and answers method calls, and unit tests that run it against a mock of the C library.
@@ -57,11 +57,11 @@ The `with-external-lib` template of `logos-module-builder` provides the `flake.n
 
    ```bash
    mkdir logos-calc-module && cd logos-calc-module
-   nix flake init -t github:logos-co/logos-module-builder/0.3.2#with-external-lib
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0#with-external-lib
    ```
 
    - The template already follows the pure C++ pattern that this procedure uses: one plain class in `src/external_lib_impl.h` and `src/external_lib_impl.cpp`, and `"interface": "universal"` in `metadata.json`.
-   - For a module that wraps no external library, use the default template instead: `nix flake init -t github:logos-co/logos-module-builder/0.3.2`.
+   - For a module that wraps no external library, use the default template instead: `nix flake init -t github:logos-co/logos-module-builder/0.4.0`.
 
 1. Remove the template's example class. The following steps replace it with the sources of `calc_module`:
 
@@ -295,7 +295,7 @@ logos-calc-module/
      description = "Calculator module - wraps libcalc C library for Logos";
 
      inputs = {
-       logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
+       logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      };
 
      outputs = inputs@{ logos-module-builder, ... }:
@@ -732,7 +732,7 @@ Because the module is a plain C++ class, you can unit-test it directly, with no 
      description = "Calculator module - wraps libcalc C library for Logos";
 
      inputs = {
-       logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
+       logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      };
 
      outputs = inputs@{ logos-module-builder, ... }:

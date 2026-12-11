@@ -714,6 +714,8 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
 
    **Expected result:** the view shows `Memory: 8` and `Version event: 1.0.0`.
 
+   ![Logos C++ calculator view showing Memory: 8 and Version event: 1.0.0](../assets/build-a-logos-cpp-ui-module/calc-cpp-memory.png)
+
    - `Memory` is the `READWRITE` property: the view wrote it, and the value synced back from the backend.
    - `Version event` arrives through the event path: the button made `calc_module` emit `versionReady`, and the backend's subscription wrote the payload to the `versionEvent` property.
 

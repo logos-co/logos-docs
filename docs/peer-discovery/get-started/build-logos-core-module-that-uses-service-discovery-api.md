@@ -49,10 +49,10 @@ Applications on the Logos network need a protocol-agnostic way to find peers off
 
 Build and run the self-contained two-node demo to confirm the module and its C bindings are working before writing your own module.
 
-1. Clone the repository at the [`v1.1.1`](https://github.com/logos-co/logos-libp2p-module/releases/tag/v1.1.1) release and enter the project directory:
+1. Clone the repository at the [`v1.1.2`](https://github.com/logos-co/logos-libp2p-module/releases/tag/v1.1.2) release and enter the project directory:
 
    ```sh
-   git clone --branch v1.1.1 https://github.com/logos-co/logos-libp2p-module
+   git clone --branch v1.1.2 https://github.com/logos-co/logos-libp2p-module
    cd logos-libp2p-module
    ```
 
@@ -207,7 +207,7 @@ Run the scaffold tool from the parent directory to generate the module skeleton,
      logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.3";
      nix-bundle-lgx.url = "github:logos-co/nix-bundle-lgx";
      libp2p_module = {
-       url = "github:logos-co/logos-libp2p-module/v1.1.1";
+       url = "github:logos-co/logos-libp2p-module/v1.1.2";
        inputs.logos-module-builder.follows = "logos-module-builder";
      };
    };

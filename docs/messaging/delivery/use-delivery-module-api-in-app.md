@@ -22,7 +22,7 @@ This document is accurate for **Testnet v0.4.0**.
 
 This procedure covers building a Logos [module](../../get-started/glossary.md#module) that calls the [Logos Delivery](../../get-started/glossary.md#logos-delivery) API to subscribe to content topics, send messages, react to delivery events, and exchange messages over a reliable channel. It gives application developers a working pattern for integrating Logos messaging into their C++ modules.
 
-The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.0`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.0)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.2) (tag `v0.4.0-rc.2`).
+The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.1`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.1)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.1) (tag `v0.4.1`).
 
 :::info[Prerequisites]
 
@@ -103,7 +103,7 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
    inputs = {
      logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.1";
      delivery_module = {
-       url = "github:logos-co/logos-delivery-module/v0.4.0";
+       url = "github:logos-co/logos-delivery-module/v0.4.1";
        # Your module and delivery_module must be built by the same
        # logos-module-builder: the event emitter and the consumer have to agree
        # on the binary event wire format.
@@ -402,7 +402,7 @@ Reliability shows only between two participants of the same channel. Use the sam
 Messages arriving on both sides, each attributed to the sending participant, confirms the channel journey: channel creation on a shared content topic and acknowledgement through SDS.
 
 :::tip
-[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.0-rc.2) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its RLN panel shows the membership state and the messages left in the current epoch.
+[`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.1) drives both verifications from its UI: every API call is a button, and its event log renders every event described above. Its RLN panel shows the membership state and the messages left in the current epoch.
 :::
 
 ## Troubleshooting the Logos Delivery module

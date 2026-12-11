@@ -197,8 +197,8 @@ Download and install the three module packages from the configured module [catal
    --root-hash 8ca6486092dcea324f5768d362ef540a8b17fa3449bf02a25db360125966baab \
    --yes
    logosctl package install delivery_module \
-   --version 0.4.0 \
-   --root-hash 9063e67c94dd862e7a13fa22fc778f1dedc079c7592c5cb64dc2a5a6b3e28571 \
+   --version 0.4.1 \
+   --root-hash b87ed10a76421c338a782543c6d03873c58c1b952ca7aaf702fd91512c5ac3d8 \
    --yes
    ```
 
@@ -216,7 +216,7 @@ Download and install the three module packages from the configured module [catal
 
    ```text
    blockchain_module 0.4.0
-   delivery_module 0.4.0
+   delivery_module 0.4.1
    storage_module 3.1.0
    ```
 
@@ -594,7 +594,7 @@ Create the kernel-only Delivery config for a node operator and start the module.
    - Use fixed `tcpPort` and `discv5UdpPort`; do not leave public nodes on random ports.
    - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
    - The `logos.test` preset provides the delivery network bootstrap settings.
-   - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.0` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
+   - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.1` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
 
 1. Load and start the [Delivery module](../../get-started/glossary.md#delivery-module):
 

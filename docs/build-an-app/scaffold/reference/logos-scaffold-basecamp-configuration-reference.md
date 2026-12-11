@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Look up the `scaffold.toml` keys, launch environment, and directories behind `lgs basecamp`.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.4.0** built from `master` at commit `d4b15ff`, and Basecamp **0.3.0**.
+This document is accurate for `logos-scaffold` **0.5.0** and Basecamp **0.3.0**, the only Basecamp release scaffold 0.5.0 supports.
 :::
 
 This page lists what [Logos Scaffold](../about-logos-scaffold.md) reads and sets when it builds, installs, and launches Logos [modules](../../../get-started/glossary.md#module) in [Basecamp](../../../get-started/glossary.md#basecamp). For the workflow itself, see [Develop a Logos module with Logos Scaffold](../get-started/develop-a-logos-module-with-logos-scaffold.md). The full module-project contract is also available offline with `lgs basecamp docs`.
@@ -83,8 +83,8 @@ log_file    = ".scaffold/basecamp/profiles/maker/basecamp.log"
 SWAP_UI_AUTO_ROLE = "maker"
 ```
 
-:::warning
-Write each `env` as its own `[… .env]` table, as above. `logos-scaffold` 0.4.0 silently ignores the inline form, `env = { KEY = "value" }`, for both `[basecamp]` and profiles.
+:::note
+The inline form, `env = { KEY = "value" }`, works too. Releases before `logos-scaffold` 0.5.0 silently ignored it, for both `[basecamp]` and profiles, so use `[… .env]` tables if the project might be built with an older release.
 :::
 
 ## Launch environment
@@ -94,6 +94,7 @@ Write each `env` as its own `[… .env]` table, as above. `logos-scaffold` 0.4.0
 | Variable | Value |
 |:---|:---|
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` | `<profile-dir>/xdg-config`, `xdg-data`, `xdg-cache` |
+| `HOME` | `<profile-dir>/home`, kept across launches, so that modules that keep their identity or data under `$HOME` stay separate per profile and out of your own home directory. For example, the Storage module keeps its config, data and node key in `$HOME/.logos_storage`. |
 | `TMPDIR`, `XDG_RUNTIME_DIR` | The profile's [runtime directory](#runtime-directory) |
 | `LOGOS_PROFILE` | The profile name |
 | `LOGOS_USER_DIR` | `<profile-dir>/xdg-data/Logos/LogosBasecamp`, with `Dev` appended for a development build. This is Basecamp's [base directory](#base-directory) for the profile. |

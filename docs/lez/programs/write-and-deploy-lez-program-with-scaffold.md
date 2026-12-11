@@ -19,7 +19,7 @@ sidebar_position: 1
 #### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.4.0** built from `master` at commit `d4b15ff`, which pins LEZ **v0.1.2**. It deploys to a local sequencer only; see [Deploy to the testnet](#deploy-to-the-testnet).
+This document is accurate for `logos-scaffold` **0.5.0**, which pins LEZ **v0.2.4**. It deploys to a local sequencer only; see [Deploy to the testnet](#deploy-to-the-testnet).
 :::
 
 [`logos-scaffold`](https://github.com/logos-co/scaffold) is a project scaffold and CLI tool that manages the full lifecycle of a [LEZ](../../get-started/glossary.md#lez) guest [program](../../get-started/glossary.md#program)—from project creation to deployment. It pins LEZ and SPEL dependencies, builds a project-local sequencer, and handles wallet interactions, so you can focus on writing your program logic.
@@ -31,7 +31,13 @@ This guide walks each stage separately so you can see what the tool does. Once t
 - A supported OS:
     - Linux: x86_64
     - macOS
-- `git`, and Rust 1.81 or newer with `cargo`.
+- `git`, and Rust 1.85 or newer with `cargo`.
+- On Linux, `pkg-config` and the PCSC development headers, which the LEZ wallet links against for Keycard support. Without them, `setup` fails to build the wallet with `Could not find a PCSC library`:
+
+    ```bash
+    sudo apt install pkgconf libpcsclite-dev   # Debian and Ubuntu
+    sudo dnf install pkgconf pcsc-lite-devel   # Fedora
+    ```
 - The Unix process helpers `lsof`, `ps`, and `kill`, and `curl`.
 - The [RISC Zero toolchain](https://dev.risczero.com/api/zkvm/install), installed with `rzup`:
 
@@ -41,7 +47,7 @@ This guide walks each stage separately so you can see what the tool does. Once t
     rzup install cargo-risczero 3.0.5
     ```
 
-    `rust` builds the guest programs. `cargo-risczero` provides `r0vm`, which the sequencer needs to execute transactions, and it must be the version LEZ `v0.1.2` pins, `3.0.5`: scaffold only looks for that version, under `~/.risc0/extensions/`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and `deploy` then fails. If you installed `rzup` with a custom `RISC0_HOME`, export `RISC0_SERVER_PATH` with the full path to that `r0vm`.
+    `rust` builds the guest programs. `cargo-risczero` provides `r0vm`, which the sequencer needs to execute transactions, and it must be the version LEZ `v0.2.4` pins, `3.0.5`: scaffold only looks for that version, under `extensions/` in the `rzup` home: `$RISC0_HOME` if you set it, otherwise `~/.risc0`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and `deploy` then fails.
 - [Docker](https://docs.docker.com/get-docker/), with the daemon running. Scaffold builds guest programs inside the pinned `risczero/risc0-guest-builder` container by default, so that a `program_id` is the same on every machine. Without Docker, opt out as described in [Step 5](#step-5-build-the-project).
 - About 5 GB of free disk space for the pinned LEZ and `spel` builds.
 
@@ -56,13 +62,13 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
 
 ## Step 1: Install logos-scaffold
 
-1. Install the CLI from the scaffold repository, pinned to the commit this guide was tested with:
+1. Install the CLI from [crates.io](https://crates.io/crates/logos-scaffold), pinned to the release this guide describes:
 
     ```bash
-    cargo install --locked --git https://github.com/logos-co/scaffold --rev d4b15ff logos-scaffold
+    cargo install --locked logos-scaffold --version 0.5.0
     ```
 
-    This installs two binaries on your PATH: `logos-scaffold` and the shorter alias `lgs`. They are functionally identical. The `logos-scaffold` 0.4.0 release on [crates.io](https://crates.io/crates/logos-scaffold) predates the Docker guest build in [Step 5](#step-5-build-the-project), so `cargo install logos-scaffold` gives you a CLI without `--guest` and with guest artifacts in a different place.
+    This installs two binaries on your PATH: `logos-scaffold` and the shorter alias `lgs`. They are functionally identical.
 
 1. Verify the installation:
 
@@ -79,7 +85,7 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
     cd my-program
     ```
 
-    This generates a project with the `default` template, which includes sample guest programs and runner scripts. For an Anchor-style framework with IDL and generated client bindings, pass `--template lez-framework` instead; this guide follows the default template.
+    This generates a project with the `default` template, which includes sample guest programs and runner scripts. For the [SPEL](https://github.com/logos-co/spel) framework, with an IDL and a generated client, pass `--template spel` instead; this guide follows the default template. `--template lez-framework` is a deprecated alias for `spel`.
 
     :::info
     `new` also clones the pinned LEZ source into scaffold's shared cache; with the builds from [Step 3](#step-3-set-up-the-project) the cache grows to about 3.5 GB. To keep it somewhere else, pass `--cache-root <path>` or set `LOGOS_SCAFFOLD_CACHE_ROOT`.
@@ -244,9 +250,9 @@ Use the project-local wallet CLI to submit transactions to your deployed program
     RISC0_DEV_MODE=1 cargo run --bin run_hello_world -- <ID>
     ```
 
-    The LEZ `v0.1.2` wallet that scaffold pins by default reads `NSSA_WALLET_HOME_DIR`, and LEZ v0.2.0 and later read `LEE_WALLET_HOME_DIR`. Exporting both keeps the runner working on either pin.
+    The LEZ `v0.2.4` wallet that scaffold pins reads `LEE_WALLET_HOME_DIR`, and LEZ releases before v0.2.0 read `NSSA_WALLET_HOME_DIR`. Exporting both keeps the runner working on either pin. Without either, the runner fails with `failed to initialize wallet from environment`.
 
-    The runner prints the transaction hash. Once the next block is produced, the account holds the greeting `Hola mundo!`, hex-encoded in `data`:
+    The runner prints the transaction hash as `tx_hash=...`, followed by `verification hint:` lines naming the wallet commands that show its write. Once the next block is produced, the account holds the greeting `Hola mundo!`, hex-encoded in `data`:
 
     ```bash
     logos-scaffold wallet -- account get --account-id Public/<ID>
@@ -269,7 +275,7 @@ RISC0_DEV_MODE=1 logos-scaffold run
 It runs these steps in order, printing progress for each:
 
 1. **Build**, which chains `setup` internally.
-1. **Build the IDL**, a no-op for projects that are not built on the `lez-framework` template.
+1. **Build the IDL**, a no-op for projects that are not built on the `spel` template.
 1. **Start localnet**, or reuse the one already running.
 1. **Top up** the default wallet.
 1. **Deploy**, skipped when the guest binaries, IDL, config, and sequencer are all unchanged since the last `run`. A manual `logos-scaffold deploy` does not count, so the first `run` deploys again.
@@ -308,7 +314,7 @@ Hooks run through `sh -c` from the project root with these variables set:
 | Variable | Value |
 |:---|:---|
 | `SEQUENCER_URL` | The localnet RPC URL. |
-| `NSSA_WALLET_HOME_DIR`, `LEE_WALLET_HOME_DIR` | The project wallet directory, under both the name LEZ `v0.1.2` reads and the one v0.2.0 and later read. |
+| `NSSA_WALLET_HOME_DIR`, `LEE_WALLET_HOME_DIR` | The project wallet directory, under both the name LEZ releases before v0.2.0 read and the one v0.2.0 and later read. |
 | `SCAFFOLD_PROJECT_ROOT`, `SCAFFOLD_IDL_DIR` | Absolute paths to the project root and the IDL output directory. |
 | `SCAFFOLD_TOPUP_SKIPPED`, `SCAFFOLD_DEPLOY_SKIPPED` | `1` or `0`. Always set, so branch on the value rather than on whether the variable exists. |
 | `SCAFFOLD_PROGRAMS` | Space-separated names of the project's deployable programs. |
@@ -322,9 +328,9 @@ Hooks run through `sh -c` from the project root with these variables set:
 `logos-scaffold` cannot deploy to the current LEZ public testnet. Use the local sequencer from this guide.
 :::
 
-The public testnet runs LEZ v0.3, and scaffold pins `v0.1.2` by default. Pointing the project wallet at `https://testnet.lez.logos.co/` fails the compatibility check: `logos-scaffold wallet -- check-health` panics with `Missing authenticated transfer ID from remote`, and `logos-scaffold doctor` reports `FAIL | wallet usability`.
+The public testnet runs LEZ v0.4.1, and scaffold 0.5.0 pins `v0.2.4`, so the project wallet and the guest programs it builds are from an older LEZ release than the testnet's. `deploy` has no testnet option: it submits to the sequencer address in the project wallet's `.scaffold/wallet/wallet_config.json`.
 
-To deploy to the testnet today, set up a standalone wallet as described in [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md), built from the LEZ release the testnet runs, and use its `deploy-program` command with a guest program built against that same release. Check the wallet with `wallet check-health` first: at the time of writing, a wallet built from LEZ `v0.3.1` passes against the testnet and one built from scaffold's `v0.1.2` pin does not.
+To deploy to the testnet today, set up a standalone wallet as described in [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md), built from LEZ v0.4.1, and use its `deploy-program` command with a guest program built against that same release. Check the wallet with `wallet check-health` first.
 
 ## Next steps
 

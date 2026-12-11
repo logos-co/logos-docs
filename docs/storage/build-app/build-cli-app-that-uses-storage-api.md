@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Wrap the Storage module API in a simple synchronous CLI interface.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4.0**. This tutorial uses **Storage module v3.1.0**, **Logos module builder 0.4.0**, and `logosctl 0.4.0`.
+This document is accurate for **Testnet v0.4.0**. This tutorial builds against **Storage module v3.1.1** and runs the `storage_module` 3.1.0 package, the newest in the catalogue. It also uses **Logos module builder 0.4.0** and `logosctl 0.4.0`.
 :::
 
 The [Storage Module API](../reference/storage-module-api-reference.md) offers a comprehensive way to access the Storage module, but can be inconveniently complex for CLI access. This tutorial builds a wrapper [module](../../get-started/glossary.md#module)—a separate module that depends on [Logos Storage](../../get-started/glossary.md#logos-storage) and exposes a simpler, synchronous interface over it. It is intended for developers building custom Logos modules who want a straightforward CLI-style interface instead of working with the Storage module's asynchronous API directly.
@@ -102,7 +102,7 @@ nix flake init -t github:logos-co/logos-module-builder/0.4.0
     {
       inputs = {
         logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
-        storage_module.url = "github:logos-co/logos-storage-module/v3.1.0";
+        storage_module.url = "github:logos-co/logos-storage-module/v3.1.1";
       };
 
       # ...

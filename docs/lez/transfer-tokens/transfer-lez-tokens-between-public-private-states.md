@@ -73,6 +73,7 @@ The sender credits the recipient's account by its keys. The transaction doesn't 
 
    - Pass `--to-npk <recipient-npk-hex> --to-vpk <recipient-vpk-hex>` instead of `--to-keys` if you have the keys as hex values.
    - A public sender pays the fee itself, and the reserve covers the whole fee: nothing is refunded. Most of it is the fixed gas that verifies the privacy proof, plus the size of the proof in bytes, so it doesn't depend on the amount being sent. At the minimum base fee of `8`, a dry run reports a reserve of about 5,200,000, and it rises with the base fees.
+   - Your transaction is complete once the pending message is stored. If the recipient never receives it, the tokens stay in their mailbox and don't come back to you.
 
 ## Step 3: Receive and spend the incoming funds as the recipient
 
@@ -99,13 +100,17 @@ The recipient finds the pending messages sent to their accounts, receives each o
    ```
 
    - Receiving is a transaction, and its fee is paid out of the received amount.
-   - Repeat this step for each pending message.
+   - `<position>` is the message's position in the chain's commitment tree, not an index into your own list. A position that isn't yours, or that you already received, fails with `No pending message at this position`.
+   - Before it runs, any privacy-preserving send from this wallet, including `wallet pending receive`, also claims up to four other pending native token transfers to the private accounts it signs for or to its fee payer, largest first. So one `receive` can clear up to five messages. The wallet claims them only when it's synced to within 64 blocks of the latest block.
+   - Run `wallet pending list` again, and repeat this step for each message that is still listed.
 
 1. Check the account's balance:
 
    ```sh
    wallet account get --account-id savings
    ```
+
+   - A pending message isn't part of the balance until you receive it. If the balance looks wrong, run `wallet pending list` first.
 
 1. Spend from the account like any private account you own, for example:
 
@@ -133,6 +138,16 @@ For more information on transaction fees, see [Calculate the fees for public LEZ
 ### Why does `wallet pending list` show nothing after the sender's transfer?
 
 The sender's transaction may not be included yet, or the sender used other keys. Confirm that the sender used the NPK and VPK from Step 1, wait for the next block, then run `wallet account sync-private` and `wallet pending list` again.
+
+### Why doesn't `sync-private` find a transfer to an account in this wallet?
+
+A new wallet starts synced at the latest block, so `wallet account sync-private` only reads the blocks after it. `wallet restore-keys` and `wallet account import private` move the sync position back to the first block for you. If you still suspect the wallet missed an account, rediscover every private account that the wallet's keys open, scanning from the first block:
+
+```sh
+wallet account sync-private --rescan
+```
+
+The rescan keeps the wallet's other records and its sync position. If it fails with `History ends before block <n>`, the wallet was set up against a different network with a longer chain, for example before a `wallet change-network`: create a new wallet directory for this network with `LEE_WALLET_HOME_DIR`.
 
 ### Why does the balance not change after `sync-private`?
 

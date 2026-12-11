@@ -17,7 +17,7 @@ sidebar_position: 2
 #### Scaffold, build, package, and test a core module on Logos.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Logos is a modular application framework built on Qt 6. Applications are composed of dynamically loaded modules that provide features and functionality. Logos [core modules](../../get-started/glossary.md#core-module) are non-UI modules that provide backend functionality, loaded by a Logos runtime such as `logosctl` or Logos Basecamp.
@@ -59,7 +59,7 @@ The `logos-module-builder` provides a template for each kind of module. The defa
 
    ```bash
    mkdir <module-name> && cd <module-name>
-   nix flake init -t github:logos-co/logos-module-builder/0.3.2
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0
    ```
 
    - The other templates are `#with-external-lib` (see [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md)), `#ui-qml-backend` (see [Build a Logos C++ UI module](build-a-logos-cpp-ui-module.md)), `#ui-qml`, `#rust` and `#rust-with-external-lib`.
@@ -106,7 +106,7 @@ Rename the `minimal` placeholders in the generated files to your module's name, 
    - `logos_module()` reads `NAME` from `metadata.json`, so the two cannot drift apart.
 
 1. Edit `flake.nix` and update the `description` field.
-   - The generated `flake.nix` uses an unpinned `logos-module-builder` URL. For reproducible builds, pin it: `logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";`.
+   - The generated `flake.nix` uses an unpinned `logos-module-builder` URL. For reproducible builds, pin it: `logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";`.
 
 1. Replace the example methods and event in `src/<module-name>_impl.h` and `src/<module-name>_impl.cpp` with your own, or keep them for now to follow the examples in this procedure.
    - Every `public` method is part of the module's API. Use the parameter and return types in the table in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-3-configure-the-logos-module), for example `int64_t` and `std::string`, not `int` or `QString`.
@@ -442,8 +442,8 @@ These steps use a development build of Logos Basecamp, which installs the develo
 1. Build the development version of Logos Basecamp and the `lgpm` package manager, which installs packages into a directory of your choice:
 
    ```bash
-   nix build 'github:logos-co/logos-basecamp/0.3.2' --out-link ./logos-basecamp
-   nix build 'github:logos-co/logos-package-manager/0.3.0#cli' --out-link ./pm
+   nix build 'github:logos-co/logos-basecamp/0.4.1' --out-link ./logos-basecamp
+   nix build 'github:logos-co/logos-package-manager/0.3.1#cli' --out-link ./pm
    ```
 
 1. Create a data directory for Logos Basecamp, and install the development package into its `modules/` directory:
@@ -469,13 +469,13 @@ These steps use a development build of Logos Basecamp, which installs the develo
 
 1. Click **Interface** in your module's row.
 
-   **Expected result:** each method is listed with its signature, its description and a **Call** button.
+   **Expected result:** each method is listed with its signature, its description, a field for each parameter, labelled with its name and type, and a **Call** button.
 
 1. Click **Call** next to a method that takes no arguments, such as the template's `getStatus`.
 
    **Expected result:** the **Result** area shows what the method returned, as JSON. For `getStatus`, that is `{"result":"Minimal module is running."}`.
 
-   - **Call** passes no arguments, so a method that takes parameters reports `invalid_args`. Call those methods with `logosctl call` instead.
+   - To call a method that takes parameters, fill in its fields first. A field for a value that isn't plain text shows an example of the format, such as `true or false` or `[1, 2]`.
 
 :::tip
 Try running the [Blockchain module](../../blockchain/get-started/run-blockchain-node-from-cli.md), [Storage module](../../storage/get-started/run-storage-node-from-cli.md) or [Chat module](../../messaging/get-started/send-1-1-messages-logos-chat.md) or browse the [Logos module catalogue](https://github.com/logos-co/logos-modules-release#module-set). `logosctl package search` lists it from the command line.

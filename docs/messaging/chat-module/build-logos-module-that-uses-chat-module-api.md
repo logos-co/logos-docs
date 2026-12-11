@@ -342,7 +342,7 @@ A group conversation starts with its creator as the only member. Unlike a [direc
    - After a restart, `get_messages` returns a conversation's newest 500 messages.
 
    :::warning
-   Do not make a synchronous module read (`list_conversations`, `get_messages`, `status`) from *inside* an event handler—it re-enters the IPC replica while its read notifier is disabled and stalls until the call times out. Defer the read to the next event-loop turn instead (see `deferToEventLoop` in [`logos-chat-ui`](https://github.com/logos-co/logos-chat-ui/blob/v0.3.0/src/ChatBackend.cpp)).
+   Do not make a synchronous module read (`list_conversations`, `get_messages`, `status`) from *inside* an event handler—it re-enters the IPC replica while its read notifier is disabled and stalls until the call times out. Defer the read to the next event-loop turn instead (see `deferToEventLoop` in [`logos-chat-ui`](https://github.com/logos-co/logos-chat-ui/blob/v0.4.1/src/ChatBackend.cpp)).
    :::
 
 1. Read a group conversation roster at any time:

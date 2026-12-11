@@ -20,7 +20,7 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to build a Logos [module](../../get-started/glossary.md#module) that calls the [logos-chat-module](https://github.com/logos-co/logos-chat-module) API (tag `v0.4.0`) to exchange addresses, open private 1:1 (or *direct*) and group conversations, and send and receive end-to-end encrypted messages on the Logos network. It is intended for application developers who want to integrate private messaging without taking direct dependencies on `logos-chat` or `logos-delivery`.
+This procedure covers how to build a Logos [module](../../get-started/glossary.md#module) that calls the [logos-chat-module](https://github.com/logos-co/logos-chat-module) API (tag `v0.4.1`) to exchange addresses, open private 1:1 (or *direct*) and group conversations, and send and receive end-to-end encrypted messages on the Logos network. It is intended for application developers who want to integrate private messaging without taking direct dependencies on `logos-chat` or `logos-delivery`.
 
 The module keeps its account in the instance directory, so its address and display name stay the same across restarts. Each launch is still a new chat **installation** of that account. Conversations and their messages come back after a restart, but only as read-only history: you can read them, but not send into them.
 
@@ -116,8 +116,8 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
      # module was released against.
      logos-module-builder.follows = "chat_module/logos-module-builder";
      # Pin chat_module to the released tag so its API can't shift under `nix flake update`.
-     chat_module.url = "github:logos-co/logos-chat-module/v0.4.0";
-     # Build against the exact delivery_module that chat_module v0.4.0 is built against.
+     chat_module.url = "github:logos-co/logos-chat-module/v0.4.1";
+     # Build against the exact delivery_module that chat_module v0.4.1 is built against.
      logos-delivery-module.follows = "chat_module/logos-delivery-module";
    };
 
@@ -131,7 +131,7 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
    ```
 
 :::info
-`chat_module` reaches `delivery_module` over IPC, but the builder still resolves each `metadata.json` dependency's runtime from a matching flake input. `delivery_module` therefore needs the `logos-delivery-module` input, mapped in through `flakeInputs`. Without it, `nix build` cannot resolve `delivery_module`. This mirrors how [`logos-chat-ui`](https://github.com/logos-co/logos-chat-ui/blob/v0.4.0/flake.nix) wires the two modules together.
+`chat_module` reaches `delivery_module` over IPC, but the builder still resolves each `metadata.json` dependency's runtime from a matching flake input. `delivery_module` therefore needs the `logos-delivery-module` input, mapped in through `flakeInputs`. Without it, `nix build` cannot resolve `delivery_module`. This mirrors how [`logos-chat-ui`](https://github.com/logos-co/logos-chat-ui/blob/v0.4.1/flake.nix) wires the two modules together.
 :::
 
 :::info
@@ -191,7 +191,7 @@ The template's backend derives `LogosUiPluginContext`, which provides `modules()
    }
    ```
 
-   See the [Chat module API reference](https://logos-co.github.io/logos-chat-module/v0.4.0/pages/api_reference.html) for the exact argument list of every method and event. It is generated from [`rust-lib/chat_module.lidl`](https://github.com/logos-co/logos-chat-module/blob/v0.4.0/rust-lib/chat_module.lidl), the contract this tutorial's client is built from.
+   See the [Chat module API reference](https://logos-co.github.io/logos-chat-module/v0.4.1/pages/api_reference.html) for the exact argument list of every method and event. It is generated from [`rust-lib/chat_module.lidl`](https://github.com/logos-co/logos-chat-module/blob/v0.4.1/rust-lib/chat_module.lidl), the contract this tutorial's client is built from.
 
 ## Step 4: Initialise the chat client
 

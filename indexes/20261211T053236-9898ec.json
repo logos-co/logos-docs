@@ -1,0 +1,364 @@
+{
+  "task_id": "20261211T053236-9898ec",
+  "org": "logos-co",
+  "repo": "logos-docs",
+  "domain": "guide",
+  "domains": [
+    "guide"
+  ],
+  "branch": "bork/proof/20261211T053236-9898ec",
+  "unit": [
+    "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md"
+  ],
+  "workflow": "audit-guide",
+  "input": {
+    "path": "inflight/20261211T053236-9898ec.input.json",
+    "sha256": "6c50e63c049411416de5c1d0bd01ff6e858145719f43d94fca92582f79f87331"
+  },
+  "environment": {
+    "producer": "claude/claude-opus-5-5",
+    "verifier": "codex",
+    "reporter": "claude/claude-opus-5-5",
+    "claude_version": "2.1.337 (Claude Code)",
+    "codex_version": "codex-cli 0.174.0",
+    "image_id": "sha256:abf96deb2e65e45ad9337df51c01e55c1fde0594cd0bc5065494874fe8a44441",
+    "host": "Skritek"
+  },
+  "base": "main",
+  "base_sha": "cb0296551f32cf606ae0aebc70fcf5acb8024a8b",
+  "generated": "2026-12-11T05:38:08Z",
+  "producer": "claude/claude-opus-5-5",
+  "verifier": "codex",
+  "verifier_refused": null,
+  "reporter": "claude/claude-opus-5-5",
+  "proof_changes": {
+    "reverted": [],
+    "unit": [],
+    "other": []
+  },
+  "gate_sha": "29bdab64d1005ef0e8c87530ace5f8374b591327",
+  "gate_base": "cb0296551f32cf606ae0aebc70fcf5acb8024a8b",
+  "gate_setup": null,
+  "gate_env": {
+    "tools": {}
+  },
+  "image": {
+    "id": "sha256:abf96deb2e65e45ad9337df51c01e55c1fde0594cd0bc5065494874fe8a44441",
+    "source": "c6b3cdc3e3d2d6d44b67f43c0eb97073b5fa663fdc0a1249a60a4916ecc43b71",
+    "name": "bork/worker:latest"
+  },
+  "reader": {
+    "repaired": 0,
+    "cut": 0,
+    "unshaped": 0,
+    "folded": 0
+  },
+  "findings_count": 8,
+  "confirmed_count": 7,
+  "findings": [
+    {
+      "id": "20261211T053236-9898ec/1",
+      "domain": "guide",
+      "class": "output-differs",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 3 expects 'name version' lines from package ls, but logosctl 0.4.0 prints a JSON array",
+      "claim": "Step 3 says the output of `logosctl package ls --type core` must list the lines `blockchain_module 0.4.0`, `delivery_module 0.4.0` and `storage_module 3.1.0`. On the fresh host the command exited 0 but printed one JSON array with name and version in separate fields, so none of those lines appear. The three packages were installed at the pinned versions, alongside eight more core packages the guide does not mention, so a reader comparing output to the guide finds no match.",
+      "fingerprint": "sha256:24a5e09bfa96e1abbb85b2958cef7d4436d4b2f42eb7ef94f4621d5e08a5ae31",
+      "handle": "F-24a5e09b",
+      "fp_version": 1,
+      "evidence": "logosctl 0.4.0 prints `package ls` as a single-line JSON array of package objects (at least without a TTY), with `name` and `version` as separate keys, so the guide's `name version` lines never appear and the step's expected text cannot match.\n\nStep `3.6-package-ls` (as logos, cwd /var/lib/logos-node): `logosctl package ls --type core` - exit 0, attempts 1, mark failed because the expected text was absent. Guide lines 215-221: \"The output must list:\" then `blockchain_module 0.4.0`, `delivery_module 0.4.0`, `storage_module 3.1.0`.\n\ntranscripts/3.6-package-ls.out is one line, a JSON array of 11 objects, e.g. `{\"author\":\"Logos Blockchain Team\",...,\"name\":\"blockchain_module\",...,\"type\":\"core\",\"version\":\"0.4.0\",\"view\":\"\"}`, and likewise `\"name\":\"delivery_module\"...\"version\":\"0.4.0\"` and `\"name\":\"storage_module\"...\"version\":\"3.1.0\"`. The other eight entries are capability_module 1.0.0, libp2p_module 1.1.1, membership_allocation_client_module 0.3.3, modules_state 0.1.0, package_downloader 1.0.0, package_manager 1.0.0, rln_lez_module 6.3.0 and rln_module 0.20.0. The .err file holds only a newline.\n\nOther logosctl commands in the same run (`3.2-config-set`, `3.3-daemon-status`, the `3.5-install-*` steps) also printed JSON, so this is the CLI's normal non-interactive format; the run does not show whether an interactive terminal gets a table. Every daemon-dependent step after this one was blocked because this step failed.",
+      "fix_hint": "Replace the expected-text block with a command whose output the reader can compare directly, e.g. `logosctl package ls --type core | jq -r '.[] | \"\\(.name) \\(.version)\"'`, and say the list also contains the embedded core modules and the RLN/libp2p dependencies that delivery_module pulls in. Alternatively state that the output is JSON and show an excerpt. Check: on a fresh host the documented command prints lines containing `blockchain_module 0.4.0`, `delivery_module 0.4.0` and `storage_module 3.1.0`.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "impact": {
+        "frequency": "Every time, whenever logosctl 0.4.0 prints JSON (seen without a TTY)",
+        "scope": "Step 3 verification; the reader cannot confirm the install against the guide's stated output"
+      },
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            209,
+            221
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/1/repro.sh",
+        "cmd": "bash bork-proof/1/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": true,
+          "output": "ge_downloader_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"package_downloader\",\"optionalDependencies\":[\"storage_module\",\"modules_state\"],\"source\":\"\",\"type\":\"core\",\"version\":\"1.0.0\",\"view\":\"\"},{\"author\":\"Logos Core Team\",\"category\":\"management\",\"dependencies\":[],\"description\":\"Plugin manager for the Logos system\",\"displayName\":\"Package Manager\",\"hashes\":{\"root\":\"493ad00f3020482453fd17db2a339881b1784a6cba213bffe4c25749beca2318\"},\"icon\":\"\",\"installDir\":\"/tmp/.mount_logoscFOAoad/usr/modules-pkg/package_manager\",\"installType\":\"embedded\",\"license\":\"\",\"mainFilePath\":\"/tmp/.mount_logoscFOAoad/usr/modules-pkg/package_manager/package_manager_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"package_manager\",\"source\":\"\",\"type\":\"core\",\"version\":\"1.0.0\",\"view\":\"\"},{\"author\":\"Logos Blockchain Team\",\"category\":\"blockchain\",\"dependencies\":[],\"description\":\"RLN registry provider (LEZ chain reads + registration/funding txs)\",\"displayName\":\"RLN LEZ Module\",\"hashes\":{\"root\":\"4cf46f26151de674ec96e8e908f0b361f55d9433cd748f21d3813d1c472a1208\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/rln_lez_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/rln_lez_module/rln_lez_module_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"rln_lez_module\",\"source\":\"\",\"type\":\"core\",\"version\":\"6.3.0\",\"view\":\"\"},{\"author\":\"Logos Blockchain Team\",\"category\":\"blockchain\",\"dependencies\":[\"rln_lez_module\",\"membership_allocation_client_module\"],\"description\":\"Registry-agnostic RLN membership management (RLN-MEMBERSHIP-MANAGEMENT)\",\"displayName\":\"RLN Module\",\"hashes\":{\"root\":\"632bfe3e08dcb47fb99a8de43d3f52ea70b6fcfa014259fdfc28a66691abe698\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/rln_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/rln_module/rln_module_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"rln_module\",\"source\":\"\",\"type\":\"core\",\"version\":\"0.20.0\",\"view\":\"\"},{\"author\":\"Logos Core Team\",\"category\":\"protocol\",\"dependencies\":[],\"description\":\"Storage module\",\"displayName\":\"Storage Module\",\"hashes\":{\"root\":\"8ca6486092dcea324f5768d362ef540a8b17fa3449bf02a25db360125966baab\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/storage_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/storage_module/storage_module_plugin.so\",\"manifestVersion\":\"0.7.0\",\"name\":\"storage_module\",\"source\":\"\",\"type\":\"core\",\"version\":\"3.1.0\",\"view\":\"\"}]"
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Read 3.6-package-ls.out and .err and compared steps.json to guide lines 209–221. The exact guide command, `logosctl package ls --type core`, had no deviation and exited 0 on its first attempt. Stdout is a JSON array with separate name and version fields, for example `\"name\":\"blockchain_module\"` and `\"version\":\"0.4.0\"`. Parsing the transcript confirmed all three required package/version pairs, while none appears in the guide's displayed format. Stderr contains only a newline. The mismatch is in the documented verification output for the captured invocation. Interactive formatting remains unverified. The transcript has 11 entries, so the claim's incidental count of seven additional packages should be eight."
+        }
+      ],
+      "step": "3.6-package-ls",
+      "proof": {
+        "patch": "findings/20261211T053236-9898ec/1.patch",
+        "sha256": "33d788e73675ec7c884e300b320d6d3769824b20b56e16e9dce0e1b8ae98580f",
+        "paths": [
+          "bork-proof/1/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261211T053236-9898ec/2",
+      "domain": "guide",
+      "class": "stale",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Step 5 warning still tells readers to upgrade before 7 December 2026, a date already past",
+      "claim": "The Step 5 warning is titled 'Upgrade to 0.4.0 before 7 December 2026'. It says the testnet moves to new rules on 7 December 2026 at 15:10 UTC and tells readers to upgrade before then. As of 11 December 2026 that date has passed, so the advice now refers to a past event. A 0.3.x node has already stopped following the chain, and the warning does not say how to recover.",
+      "fingerprint": "sha256:d91510cdc18e0d37cf6ef3ea685c42b78475094c4196ac0b4f6a24203382e24a",
+      "handle": "F-d91510cd",
+      "fp_version": 1,
+      "evidence": "The warning is written as future advice with a fixed deadline that passed four days before this audit, and gives no recovery path for a node that missed it.\n\nGuide lines 271-272: `:::warning[Upgrade to 0.4.0 before 7 December 2026]` / \"The testnet moves to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running Blockchain module `0.3.x` stop following the chain at that slot. Upgrade to `0.4.0` before then.\" The run's ledger is dated 2026-12-11. This finding comes from reading the guide; no step of the run exercises it. The adjacent 'Upgrading from 0.3.x' note (lines 277-283) does give the upgrade procedure.",
+      "fix_hint": "Rewrite the warning in the past tense: since 7 December 2026 at 15:10 UTC (epoch 17, slot 5,100,000), 0.3.x nodes no longer follow the chain and must be upgraded to 0.4.0. Point to the existing 'Upgrading from 0.3.x' note for the procedure.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            271,
+            275
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Read guide lines 271–282 and compared the warning's deadline, 7 December 2026 at 15:10 UTC, with the fresh target ledger date of 11 December 2026. The instruction to upgrade before that time is already stale. Fetched the published guide at https://docs.logos.co/run-a-node and the pinned node and module 0.4.0 release pages on GitHub. The published guide repeats the dated warning. The releases establish the version context, while the calendar comparison establishes staleness without a live chain check. The guide does have an adjacent upgrade procedure, so the verdict is limited to the outdated deadline wording."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/3",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 2 lists firewall ports to open but gives no command or procedure to open them",
+      "claim": "Step 2 tells readers to open 3000/udp, 9000/udp, 30303/tcp and 30303/udp on the host firewall but gives only the port list, with no command for any firewall and no link to a procedure. A reader on a host that filters inbound traffic has to work out the rules alone, and Step 8's local `ss` check cannot reveal whether they worked, since it only sees local listeners.",
+      "fingerprint": "sha256:0eb1a73419b1cd25c3d548ec0305bc4d0ee5d799bb156bf46db7023a8246f85e",
+      "handle": "F-0eb1a734",
+      "fp_version": 1,
+      "evidence": "The Step 2 text block contains 3000/udp, 9000/udp, 30303/tcp and 30303/udp, then tells NAT users to forward them. There is no firewall command or link to a procedure for a supported firewall. The target step file contains no firewall configuration step. Step 8 uses a local ss listing, which cannot detect filtering before traffic reaches the listener.",
+      "fix_hint": "Give an example for a named supported firewall and tell readers using another firewall or cloud ingress policy to apply equivalent rules. Verify the configured rules on a host with incoming traffic denied by default.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            146,
+            155
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read guide lines 45-48 and 146-155: the prerequisite and Step 2 only list 3000/udp, 9000/udp, 30303/tcp, 30303/udp with no firewall command or link; Step 8 (lines 629-643) checks local listeners with ss only. steps.json has no firewall step. Agreed from reading; severity lowered to low since firewall tooling varies by host and the port list is the essential content."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/4",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Bootstrap-failure recovery edits peers.json, which the restart never reads",
+      "claim": "When no bootstrap peer answers, the guide says to check that peers.json lists the current peers and restart with user_config.yaml. But peers.json is read only by generate_user_config; the restart reads network.backend.initial_peers from user_config.yaml. Correcting peers.json alone changes nothing, so the restarted node retries the same unreachable peers and fails again.",
+      "fingerprint": "sha256:0683078d25bdceedaa22147a09d635053af1ef1fe08a6434f6cc6e0420d30b01",
+      "handle": "F-0683078d",
+      "fp_version": 1,
+      "evidence": "peers.json feeds only `generate_user_config` (line 306), which copies it into user_config.yaml as network.backend.initial_peers (line 328); the recovery block at lines 353-358 restarts from user_config.yaml without carrying over any peers.json edit.\n\nLines 353-358: \"Check that outbound UDP traffic is allowed and that `peers.json` lists the current bootstrap peers, then restart the module:\" followed by `logosctl call blockchain_module stop` and `logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml \"\"`. Line 278 tells upgraders not to run generate_user_config again. steps.json puts this recovery block out of scope (block 28) and the run never reached Blockchain start, so this rests on reading the guide.",
+      "fix_hint": "Tell the reader to update network.backend.initial_peers in /var/lib/logos-node/user_config.yaml (show the YAML) before the stop/start, and say not to re-run generate_user_config on a node with an existing keystore.yaml. Check: after replacing a dead peer list in user_config.yaml and restarting, the node log shows dials to the new peers.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            353,
+            358
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read lines 301-358: peers.json is consumed only by generate_user_config (line 306); line 328 says initial_peers is generated from peers.json; the recovery at 353-358 tells the reader to check peers.json then stop/start with user_config.yaml, never regenerating or editing initial_peers. Line 278 forbids re-running generate_user_config on upgrade, so the reader has no documented way to apply new peers. The block is out of scope in steps.json (block 28), so reading only."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/5",
+      "domain": "guide",
+      "class": "missing-prerequisite",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Step 8 port check uses ss, which the guide neither lists as a prerequisite nor installs",
+      "claim": "Step 8 uses ss, but the guide neither lists it as a prerequisite nor installs its package. On a minimal Linux image without ss, the local port verification cannot run even after the listed dependencies are installed.",
+      "fingerprint": "sha256:a75ca2018b471d7029f54236e474997d7fdac57a141b49eee8b230eac4645a63",
+      "handle": "F-a75ca201",
+      "fp_version": 1,
+      "evidence": "Step 1 installs curl, jq and tar, and the prerequisite block mentions FUSE but omits ss. Step 8 and the optional Blend check use ss. Debian's manual identifies ss as an iproute2 command: https://manpages.debian.org/trixie/iproute2/ss.8.en.html. The VM's 8.2-ports step was blocked, so the claim is limited to images that lack the utility.",
+      "fix_hint": "List iproute2 for the Debian and Ubuntu example, or require an available ss executable and provide an install command. Check the verification step on a minimal supported image.",
+      "found_by": "codex",
+      "status": "unconfirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            629,
+            633
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "unclear",
+          "note": "Read lines 85-90 and 629-655: ss is used but not listed. However iproute2 is priority important on Debian/Ubuntu and present on standard server and cloud images; the run cannot say whether the Ubuntu VM had it because 8.2-ports was blocked. Only container-minimal images lack it, and the guide targets a host. Could not confirm it affects a supported setup."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/6",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "systemd section creates the unit file but never says to stop the manual daemon or enable the unit",
+      "claim": "The unattended-operation section gives the contents of /etc/systemd/system/logos-node.service but stops there. It does not say to stop the daemon started by hand in Step 4, run systemctl daemon-reload, enable and start the unit, or check its status. A reader who only creates the file has no service running now or after reboot.",
+      "fingerprint": "sha256:477cc0a4afb25f057c1bd78911bb9e70936ff76573ad95255a077544d2355f80",
+      "handle": "F-477cc0a4",
+      "fp_version": 1,
+      "evidence": "The optional section supplies /etc/systemd/system/logos-node.service and WantedBy=multi-user.target. Creating the file does not enable or start the service. The earlier manual foreground daemon uses the same session, so a reader switching modes also needs to stop it before starting the service. No target step exercised this optional setup. systemctl documents activation and enablement separately at https://www.freedesktop.org/software/systemd/man/latest/systemctl.html.",
+      "fix_hint": "Show how to stop the manual daemon, reload systemd, enable and start the unit, and check its status. Verify that the daemon starts after a reboot.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            671,
+            693
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read lines 667-707: the section gives the unit file and journald settings but no systemctl daemon-reload, enable --now, or instruction to stop the manually started daemon from Step 4 first. Not exercised by the run."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/7",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "systemd section requires a module bootstrap script but supplies neither the script nor its trigger",
+      "claim": "The systemd section says a separate bootstrap script should wait for the daemon and load and start the Blockchain, Storage and Delivery modules, and forbids doing it from ExecStartPost. It supplies no script and no unit or timer to run one. After a reboot or a Restart=always restart, the documented unit brings back only the daemon, with no modules running until someone starts them by hand.",
+      "fingerprint": "sha256:72572ae2a18f10a20f49cb54fb8519802173bc761522d10a02e4708a198b8834",
+      "handle": "F-72572ae2",
+      "fp_version": 1,
+      "evidence": "The unit's ExecStart is /usr/local/bin/logosctl daemon start. The single bootstrap paragraph names readiness and module startup requirements but supplies no executable script, service hook, or dependent unit. The optional branch is absent from the target run. The omission is visible in the guide without exercising systemd.",
+      "fix_hint": "Provide a runnable bootstrap script and a separate systemd unit or trigger that runs it after daemon readiness and on daemon restart. Verify that Blockchain, Storage and Delivery resume operation after a reboot.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            695,
+            695
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read line 695: the bootstrap script is described only by its requirements; no script, unit, or trigger is provided, and line 669 forbids ExecStartPost. A reader following the section gets a daemon with no modules started after reboot. Not exercised by the run."
+        }
+      ]
+    },
+    {
+      "id": "20261211T053236-9898ec/8",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Blend note asks to verify public reachability but the guide shows only local checks",
+      "claim": "The Blend join note tells operators to verify public reachability after activation, but the guide only shows a local query of the declaration API and a local `ss -lun`. Neither reaches the advertised QUIC address from outside the host, so a node can pass both checks and still be unreachable to other Blend nodes.",
+      "fingerprint": "sha256:639d0d6f547a309888f755e0c0ac35c34a42b518b60d8dddf2c183dabfa20d06",
+      "handle": "F-639d0d6f",
+      "fp_version": 1,
+      "evidence": "The note at line 465 calls for verifying public reachability. Lines 479–502 show a local HTTP query for the declaration, and lines 651–657 only show a local ss command and a reminder to confirm forwarding. Neither exercises the advertised QUIC endpoint from outside the host. The target did not join Blend because the optional branch needs funded keys.",
+      "fix_hint": "Document a protocol-aware check from an external peer against the declared address and port, with a success signal the operator can recognize.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            464,
+            465
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read line 465 (asks to verify public reachability after activation), lines 479-502 (local HTTP declaration check) and 651-657 (local ss -lun). No external check is given. The optional Blend section is out of scope in steps.json (blocks 35-37, 49). Low impact."
+        }
+      ]
+    }
+  ],
+  "proof_sha": "29bdab64d1005ef0e8c87530ace5f8374b591327",
+  "gate_on_proof": true
+}

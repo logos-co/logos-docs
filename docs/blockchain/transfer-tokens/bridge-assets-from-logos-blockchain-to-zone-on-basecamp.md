@@ -39,7 +39,7 @@ This procedure covers how to lock one or more of your Logos Blockchain wallet [n
 - You can select one or more wallet notes and lock their full value into a channel through a four-step wizard.
 - You can review the exact deposit payload, including channel ID, notes, keys, fee, and metadata, before submitting.
 - You can confirm the deposit succeeded by finding the returned transaction hash in the **Explorer** tab, where the transaction carries a **Channel Deposit** operation.
-- You can build the deposit metadata that names your LEZ account, and see a LEZ deposit arrive in your LEZ wallet once the block that includes it is final.
+- You can build the deposit metadata that names your LEZ account, and see a LEZ deposit arrive in your LEZ wallet, usually well before the block that includes it is final.
 
 ## Build the deposit metadata for the LEZ
 
@@ -145,7 +145,7 @@ In the Blockchain app, the bridging wizard collects the deposit payload across t
    - The result shows the transaction and the slot of the block it was included in. Its operation is labelled **Channel Deposit** (`op 18`).
    - If the result reads `Nothing found for “<hash>”.`, the transaction is not in a block yet. Wait for a few blocks and search again.
 
-1. For a LEZ deposit, wait for the funds to arrive in the LEZ wallet. The LEZ credits a deposit only once the block that includes it is [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain. The deposit is then credited in the next LEZ block.
+1. For a LEZ deposit, wait for the funds to arrive in the LEZ wallet. The LEZ sequencer does not wait for the block that includes the deposit to be [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain: it credits the deposit by [pinning](../zone-sdk/bridge-assets-between-blockchain-and-zone.md) it, in a LEZ block that can only land on a branch where the deposit exists. The credit usually arrives within minutes.
 
    - To check, open the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) and click **Refresh** in the **Accounts** panel. The public account whose initial key you encoded in **Metadata** shows the deposited amount added to its balance.
 
@@ -176,7 +176,7 @@ The module rejected the transaction. Common causes are insufficient funds to cov
 
 ### The deposit does not show up in the LEZ wallet
 
-- The block that includes the deposit is not final on the Logos Blockchain yet. The LEZ credits it only once that block is final. Wait, then click **Refresh** in the **Accounts** panel of the LEZ wallet again.
+- The LEZ sequencer has not credited the deposit yet. It does not wait for the block that includes the deposit to be final, so the credit usually arrives within minutes. Wait, then click **Refresh** in the **Accounts** panel of the LEZ wallet again.
 - **Metadata** did not hold `01 00` followed by the account's initial key, encoded in base58. A deposit with an account ID, or with no metadata, can't be decoded, so the LEZ never credits it, and the notes stay locked.
 - The deposit was sent to a channel other than the LEZ testnet's **Blockchain channel** in [Testnet endpoints](../../get-started/testnet-endpoints.md).
 

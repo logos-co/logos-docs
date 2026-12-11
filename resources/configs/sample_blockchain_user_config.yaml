@@ -1,5 +1,5 @@
 # The release whose format this file is in. A file without it is read as a 0.3.2 config and upgraded.
-version: 0.4.0
+version: 0.4.2
 # P2P networking (libp2p) used for blocks, transactions, and peer discovery.
 network:
   backend:
@@ -128,6 +128,8 @@ cryptarchia:
       offline_grace_period:
         grace_period: 20m            # A node offline for longer than this starts in Bootstrapping again
         state_recording_interval: 1m # How often the node records its time and state for this check
+      # While bootstrapping, other forks whose ledger states stay in memory, the highest ones. Older ones are rebuilt from stored blocks when needed.
+      max_forks_with_states_in_memory: 16
     sync:
       block_provider:
         batch_size: 1000             # Most blocks sent per request to a peer that is syncing from this node
@@ -196,7 +198,7 @@ api:
 # Block database.
 storage:
   backend:
-    folder_name: ./db                # Relative to state.base_folder. The node adds a state version suffix: ./db-v2 in 0.4.0
+    folder_name: ./db                # Relative to state.base_folder. The node adds a state version suffix: ./db-v2 since 0.4.0
     read_only: false
     column_family: blocks
 # Key management.

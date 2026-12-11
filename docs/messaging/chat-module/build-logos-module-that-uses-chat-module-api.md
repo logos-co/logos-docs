@@ -63,7 +63,7 @@ Scaffold a new module using [`logos-module-builder`](https://github.com/logos-co
 1. Initialise from the template:
 
    ```bash
-   nix flake init -t github:logos-co/logos-module-builder/0.3.1#ui-qml-backend
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0#ui-qml-backend
    ```
 
 1. Initialise a Git repository and stage all generated files:
@@ -82,6 +82,8 @@ Scaffold a new module using [`logos-module-builder`](https://github.com/logos-co
    | `metadata.json`, `flake.nix` | Build config | Step 2 only |
 
    You add your chat code in `UiExampleBackend::onContextReady()`. Leave the example `add` / `status` UI as is for now.
+
+   - The template's `metadata.json` sets `"backend": "module"`, so the backend runs as the core module `ui_example_backend`, which the host loads when the app opens. Only the view can call it.
 
 :::info
 Keep the module named `ui_example`. The name is referenced in `metadata.json`, `CMakeLists.txt`, the `src/ui_example*` files, and `Main.qml` (`logos.module("ui_example")`)—they must all match, or `nix build` fails. To use a different name, change it in every one of these.
@@ -112,9 +114,10 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
 
    ```nix
    inputs = {
-     # Follow chat_module's own builder so the codegen chain matches the one the
-     # module was released against.
-     logos-module-builder.follows = "chat_module/logos-module-builder";
+     # Your own builder: the backend runs as a core module ("backend": "module"),
+     # which the builder chat_module v0.4.1 is released with predates. The two
+     # talk over IPC like any two separately built modules.
+     logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      # Pin chat_module to the released tag so its API can't shift under `nix flake update`.
      chat_module.url = "github:logos-co/logos-chat-module/v0.4.1";
      # Build against the exact delivery_module that chat_module v0.4.1 is built against.
@@ -140,13 +143,13 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
 
 ## Step 3: Subscribe to `chat_module` events
 
-The template's backend derives `LogosUiPluginContext`, which provides `modules()`: typed calls and event subscriptions for each module in `dependencies`. `modules()` is ready only once the framework calls `onContextReady()`, so subscribe there, and subscribe before calling `init()` so you do not miss early events or the first incoming messages.
+The template's backend derives `LogosModuleContext`, the context every C++ core module derives, which provides `modules()`: typed calls and event subscriptions for each module in `dependencies`. `modules()` is ready only once the framework calls `onContextReady()`, so subscribe there, and subscribe before calling `init()` so you do not miss early events or the first incoming messages.
 
 1. Override `onContextReady()` in the header `src/ui_example_backend.h`:
 
    ```cpp
    class UiExampleBackend : public UiExampleSimpleSource,
-                            public LogosUiPluginContext
+                            public LogosModuleContext
    {
    public:
        int add(int a, int b) override;
@@ -371,10 +374,10 @@ A group conversation starts with its creator as the only member. Unlike a [direc
    nix build
    ```
 
-1. Preview the module using `logos-standalone-app` (for `ui_qml` modules):
+1. Preview the module in Logos Basecamp's standalone mode, which hosts only this module and installs its dependencies at the revisions `flake.lock` pins:
 
    ```sh
-   nix run                       # preview via logos-standalone-app (for ui_qml modules)
+   nix run                       # preview in Basecamp's standalone mode
    nix build '.#lgx-portable'    # package as .lgx for installation into a released logos-basecamp
    ```
 

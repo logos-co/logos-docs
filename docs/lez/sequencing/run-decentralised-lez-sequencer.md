@@ -9,7 +9,7 @@ authors: schouhy, kashepavadan
 owner: logos
 doc_version: 1
 slug: run-decentralised-lez-sequencer
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 # Run a decentralised LEZ sequencer

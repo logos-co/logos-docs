@@ -64,11 +64,18 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 
    - The tag must match the programs the testnet runs.
 
-1. Rename the existing wallet directory (if you have one) to avoid conflicts:
+1. Choose where the wallet keeps its configuration (`wallet_config.json`) and keys (`storage.json`). The wallet uses the directory that `LEE_WALLET_HOME_DIR` names, or `~/.lee/wallet` when the variable isn't set. Give each network its own directory, so that a testnet wallet and a local one never share keys or sync state:
 
    ```sh
-   mv ~/.lee/wallet ~/.lee/wallet.old 2>/dev/null || true
+   export LEE_WALLET_HOME_DIR=~/lez-wallets/testnet
    ```
+
+   - Export the variable in every shell you run `wallet` from, or add it to your shell profile.
+   - To keep using `~/.lee/wallet` instead, rename any existing wallet there first to avoid conflicts:
+
+     ```sh
+     mv ~/.lee/wallet ~/.lee/wallet.old 2>/dev/null || true
+     ```
 
 1. Install the wallet CLI:
 
@@ -85,6 +92,8 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 1. At `New wallet password (empty for none):` and `Repeat the wallet password:`, enter a password for the wallet storage. A forgotten password can't be recovered. If you leave it empty, the storage isn't encrypted.
 
 1. Write down the recovery phrase that the wallet prints after `Recovery phrase:`, and store it securely.
+
+   - The phrase restores only the accounts the wallet generates from it, with `wallet restore-keys`. It doesn't restore imported accounts, groups, or labels. Keep the secret of each imported account and each group separately.
 
 :::note
 Every later `wallet` command asks for the password at `Wallet password:`. To skip the prompt, for example in a script, set it in the `LEE_WALLET_PASSWORD` environment variable. To change the password later, run `wallet set-password`.
@@ -104,6 +113,10 @@ Every later `wallet` command asks for the password at `Wallet password:`. To ski
    ✅All looks good!
    ```
 
+:::tip[Use a local sequencer instead]
+To try the wallet without testnet tokens, run a standalone sequencer on your machine and point a separate wallet home at it with `wallet change-network local`, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). Any other value than `testnet` or `local` is taken as a sequencer URL.
+:::
+
 ## Complete a minimal wallet flow
 
 In this flow, you create an [account](../../get-started/glossary.md#account), claim testnet funds, send a transfer, and confirm resulting balances.
@@ -117,6 +130,8 @@ In this task, wallet account and transfer commands interact with the `authentica
    ```bash
    wallet account new public
    ```
+
+   - To give the account a label, add `--label LABEL`, or set one later with `wallet account label --account-id ACCOUNT-ID --label LABEL`. A label is unique in the wallet and works wherever `--from`, `--to`, or `--account-id` takes an account ID, but not in `--fee-payer` or `--refund-to`.
 
 1. Using the sender public `account_id` from the previous step, check the sender status:
 
@@ -245,11 +260,11 @@ The following are all the commands available for the `wallet` CLI, what they are
 |--------------------------|----------------------------------------------------------------------|
 | `wallet auth-transfer`   | Authenticated transfer (send)                                        |
 | `wallet chain-info`      | Chain info queries (current-block-id, block, transaction)            |
-| `wallet account`         | Account management (id, get, new, sync-private, list, label, import, show-keys) |
-| `wallet bridge`          | Bridge withdrawals to the Logos Blockchain (withdraw)                |
+| `wallet account`         | Account management (id, get, new, sync-private, list, label, import, show-keys). `wallet account list` prints each account's derivation path, blank for an imported account, and its labels |
+| `wallet bridge`          | Bridge withdrawals to the Logos Blockchain (withdraw). Withdrawals are disabled in this version, and the bridge program rejects them |
 | `wallet program-loader`  | Program deployment and updates                                       |
-| `wallet program`         | Call any program with a message you encode yourself                  |
-| `wallet group`           | Group key management                                                 |
+| `wallet program`         | Send one public transaction to any program, with a message you encode yourself. There's no command for a private call to an arbitrary program |
+| `wallet group`           | Group key management for shared private accounts (new, list, remove, invite, join, new-sealing-key) |
 | `wallet pending`         | Pending messages sent to this wallet's accounts (list, receive)      |
 | `wallet check-health`    | Health checks that the wallet is connected to the node               |
 | `wallet config`          | Config setup (get, set, description)                                 |
@@ -258,7 +273,26 @@ The following are all the commands available for the `wallet` CLI, what they are
 | `wallet restore-keys`    | Keys restore from the recovery phrase at given `depth`               |
 | `wallet help`            | Help                                                                 |
 
-Fee options are global flags that apply to any command that sends a transaction: `--dry-run` and `--tip` for both kinds, `--max-fee` and `--gas-limit` for public transactions, and `--fee-payer` and `--refund-to` for privacy-preserving ones. Run `wallet help` to list them.
+The `wallet keycard` commands for Keycard signing aren't in the default build, and Keycard accounts can't be used in this version: a Keycard holds one fixed key, while the wallet signs each nonce of a public account with a new key.
+
+### Global flags
+
+The following flags are global, so they work with any subcommand. Put them before or after the subcommand, for example `wallet --dry-run auth-transfer send ...`.
+
+| Flag | Description |
+|------|-------------|
+| `--dry-run` | Simulate the transaction the command would send and report its cost instead of sending it. |
+| `--gas-limit GAS` | Declare this execution gas limit on a public transaction, instead of the cycles a simulation measures plus the configured margin. |
+| `--max-fee AMOUNT` | Cap a public transaction's fee, instead of its reserve at the base fees the headroom allows for. The sequencer rejects a cap below the reserve that a dry run reports. |
+| `--tip AMOUNT` | Tip on top of the base fees, declared on a public transaction or paid inside the proof of a privacy-preserving one. |
+| `--fee-headroom BLOCKS` | Price the fee at the base fees after this many blocks of the steepest allowed rise, instead of the configured headroom of 5 blocks. |
+| `--fee-payer ACCOUNT-TYPE/ACCOUNT-ID` | Pay a privacy-preserving transaction's fee from this account: `Private/ACCOUNT-ID` for a private account in this wallet, whether or not the transaction involves it, or `Public/ACCOUNT-ID` for a public account the transaction already signs with. |
+| `--refund-to ACCOUNT-ID` | Refund a privacy-preserving transaction's fee surplus to this public account, instead of privately to the payer. Takes a base58 ID without a prefix. Use it only for a transaction that already credits that account publicly, such as a transfer from a private account to a public one: any other target links the transaction to that account. |
+| `--allow-revert` | Send a public transaction even though its simulation reverts. The transaction still pays its fee. |
+
+On a public transaction, setting both `--gas-limit` and `--max-fee` without `--dry-run` skips the simulation, so the wallet checks neither the fee nor whether the transaction reverts.
+
+Every command that sends a transaction prints a long `Transaction data is` line after the block it was included in. To leave that line out, for example in a script, set the `SUPPRESS_VERBOSE_PRINTS` environment variable to any value.
 
 ## Next steps
 

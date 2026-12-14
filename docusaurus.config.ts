@@ -135,16 +135,6 @@ const config: Config = {
             from: '/build-an-app/integrate-logos',
             to: '/build-an-app',
           },
-          // SPEL v0.8 retired the guest framework, and with it the extension
-          // mechanism these pages documented. Authority is per actor now.
-          {
-            from: [
-              '/lez/extensions/admin-authority',
-              '/lez/extensions/freeze-authority',
-              '/lez/extensions/build-a-spel-extension-library',
-            ],
-            to: '/lez/programs/write-lez-program-that-handles-messages',
-          },
           // run-an-app (-> basecamp / blockchain / lez)
           {
             from: '/run-an-app',

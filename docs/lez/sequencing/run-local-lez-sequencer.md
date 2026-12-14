@@ -149,14 +149,15 @@ Run every command in this step in the second terminal, from the repository root.
    Balance 10000000000000, nonce 0
    ```
 
-To use a wallet you installed with `cargo install` instead, give it its own home and point it at the local sequencer:
+To use a wallet you installed with `cargo install` instead, give it its own home, and copy in the repository's local wallet configuration before you run any `wallet` command there:
 
 ```bash
 export LEE_WALLET_HOME_DIR=~/lez-wallet-local
-wallet change-network local
+mkdir -p "$LEE_WALLET_HOME_DIR"
+cp lez/wallet/configs/debug/wallet_config.json "$LEE_WALLET_HOME_DIR/"
 ```
 
-`change-network local` sets the sequencer address to `http://127.0.0.1:3040`. Import the test accounts into that wallet with `wallet account import public --secret <key>`, using the two secret keys in the `wallet-import-test-accounts` recipe of the repository's `Justfile`.
+The configuration sets the sequencer address to `http://127.0.0.1:3040`. Don't use `wallet change-network local` on a new wallet home: the wallet is created on the testnet first and records the testnet's block height as its sync point, which the local chain never reaches. Import the test accounts into that wallet with `wallet account import public --secret <key>`, using the two secret keys in the `wallet-import-test-accounts` recipe of the repository's `Justfile`.
 
 :::warning
 The test accounts' keys are public, so never use them outside a local chain. The sequencer's RPC has no authentication. It listens on `127.0.0.1:3040` by default, so only widen it with `--rpc-listen-address` behind a firewall.

@@ -442,7 +442,7 @@ These steps use a development build of Logos Basecamp, which installs the develo
 1. Build the development version of Logos Basecamp and the `lgpm` package manager, which installs packages into a directory of your choice:
 
    ```bash
-   nix build 'github:logos-co/logos-basecamp/0.4.1' --out-link ./logos-basecamp
+   nix build 'github:logos-co/logos-basecamp/0.4.2' --out-link ./logos-basecamp
    nix build 'github:logos-co/logos-package-manager/0.3.1#cli' --out-link ./pm
    ```
 

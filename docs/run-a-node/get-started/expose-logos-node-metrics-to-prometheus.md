@@ -49,8 +49,8 @@ runuser -u logos -- env HOME=/var/lib/logos-node bash
 
    ```sh
    logosctl package install openmetrics \
-   --version 0.1.2 \
-   --root-hash 15b22b2020bf83f775b6d55f2e62ceb85582d1720c5d56099b8edd33928a13bb \
+   --version 0.1.3 \
+   --root-hash 2135e301788f0e073f3f5fb43e5c2adf9ff766f7ae07220d8d46168dec206bb2 \
    --yes
    ```
 

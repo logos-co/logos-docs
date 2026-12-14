@@ -85,6 +85,7 @@ Scaffold builds every tool a project depends on from a pinned commit recorded in
 |:---|:---|:---|
 | LEZ (sequencer and wallet) | `v0.2.4` | `[repos.lez]` |
 | `spel` | `v0.7.0` | `[repos.spel]` |
+| `logos-blockchain-circuits` | `0.4.2` | `[circuits].version` |
 | Guest build image | `risczero/risc0-guest-builder:r0.1.97.0` | `[build].risc0_docker_tag` |
 | Basecamp | `0.3.0` | `[repos.basecamp]` |
 | `lgpm` | The `logos-package-manager` revision that Basecamp 0.3.0 locks | `[repos.lgpm]` |

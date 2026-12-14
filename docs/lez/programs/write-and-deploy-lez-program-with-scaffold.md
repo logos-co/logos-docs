@@ -32,7 +32,7 @@ This guide walks each stage separately so you can see what the tool does. Once t
     - Linux: x86_64
     - macOS
 - `git`, and Rust 1.85 or newer with `cargo`.
-- On Linux, `pkg-config` and the PCSC development headers, which the LEZ wallet links against for Keycard support. Without them, `setup` fails to build the wallet with `Could not find a PCSC library`:
+- On Linux, `pkg-config` and the PCSC development headers, which the LEZ wallet links against for Keycard support. Without them, `setup` fails to build the wallet with `Could not find a PCSC library`; `logos-scaffold doctor` reports this ahead of time as a `PCSC library` row:
 
     ```bash
     sudo apt install pkgconf libpcsclite-dev   # Debian and Ubuntu

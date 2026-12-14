@@ -115,8 +115,8 @@ The flake input name (`chat_module`) must match the dependency name in `metadata
    ```nix
    inputs = {
      # Your own builder: the backend runs as a core module ("backend": "module"),
-     # which the builder chat_module v0.4.1 is released with predates. The two
-     # talk over IPC like any two separately built modules.
+     # which chat_module's release builder predates. The two talk over IPC like
+     # any two separately built modules.
      logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      # Pin chat_module to the released tag so its API can't shift under `nix flake update`.
      chat_module.url = "github:logos-co/logos-chat-module/v0.4.1";

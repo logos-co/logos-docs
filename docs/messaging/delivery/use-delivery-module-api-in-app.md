@@ -190,11 +190,9 @@ Add `onContextReady()` to the backend the template scaffolded, and arm the deliv
 The node is a singleton per Logos Core instance: call `createNode` exactly once per context, and expect the node to already exist when another module created it first.
 :::
 
-1. Initialise the node with `createNode`. For a complete list of node configuration keys, see [`createNode`](../reference/delivery-module-api-reference.md#createNode) in the Delivery module API reference.
+1. Initialise the node with `createNode`. For a complete list of node configuration keys, see [`createNode`](../reference/delivery-module-api-reference.md#createNode) in the Delivery module API reference. The snippet continues `onContextReady()` after the Step 3 subscriptions, so it reuses the `delivery` reference declared there.
 
    ```cpp
-   auto& delivery = modules().delivery_module;
-
    // "mode": "Core" (relay node) or "Edge" (light node).
    // "preset": the network to join — "logos.test" or "logos.dev"
    LogosResult r = delivery.createNode(R"({"mode":"Core","preset":"logos.test"})");
@@ -259,7 +257,7 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
    - `send()` refuses a message it can't take, with an error and no event: the node isn't started or has no reachable peer, the content topic maps to no shard, 50 sends are already in flight, the RLN epoch budget is spent, or the message is too large. The error text ends with the kind of refusal, for example `(NotConnected)` or `(RateLimited)`. Nothing is queued, so your module decides whether to send again.
    - `send()` doesn't subscribe the node to the content topic. Call `subscribe()` for every topic you want to receive on.
 
-1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message another node publishes on a subscribed topic. A node doesn't receive its own messages.
+1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message another node publishes on a subscribed topic. It also fires for the Mix network's own `/mix/1/metadata/proto` topic on `logos.test`, and for the content topic of every open reliable channel. Check `contentTopic` and ignore topics your module didn't subscribe to. A node doesn't receive its own messages.
 
 1. Stop receiving on a topic with `delivery.unsubscribe(contentTopic)`. Subscriptions are node-wide and not counted per caller: one `unsubscribe()` drops the topic however many times it was subscribed, so unsubscribing a topic another module subscribed to stops its traffic too. Calling `unsubscribe()` on a topic the node doesn't subscribe to succeeds and does nothing.
 
@@ -384,7 +382,7 @@ nix run . -- --user-dir ~/.local/share/ui_example_a
 nix run . -- --user-dir ~/.local/share/ui_example_b
 ```
 
-1. In both instances, run `createNode` with the same preset, then `start()`, and wait until each reports a connected state through `connectionStateChanged`. On `logos.test`, each instance that sends needs an active RLN membership.
+1. In both instances, run `createNode` with the same preset, then `start()`, and wait until each reports a connected state through `connectionStateChanged`. On `logos.test`, each instance that sends needs an active RLN membership. On the first launch with a new session directory, the RLN module obtains one in the background a few minutes after `start()`. Until then, every `send()` returns a hash and then fires `messageError` with `NotPropagated` and `Unable to send within the delivery window`, so send again until `messageSent` fires.
 1. In both instances, call `subscribe(contentTopic)` on the same content topic.
 1. In instance A, call `send(contentTopic, payload)`. A's `messagePropagated` and `messageSent` events fire, carrying the message hash the call returned.
 1. Instance B fires `messageReceived` with the same payload bytes on that content topic. Instance A doesn't fire it for its own message.

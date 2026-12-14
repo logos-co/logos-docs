@@ -83,7 +83,7 @@ Scaffold a new module using [`logos-module-builder`](https://github.com/logos-co
 
    You add your chat code in `UiExampleBackend::onContextReady()`. Leave the example `add` / `status` UI as is for now.
 
-   - The template's `metadata.json` sets `"backend": "module"`, so the backend runs as the core module `ui_example_backend`, which the host loads when the app opens. Only the view can call it.
+   - The template's `metadata.json` sets `"backend": "module"`, so the backend runs as the core module `ui_example_backend`, which the host loads when the app opens and unloads when it closes. Only this app's own view can call it.
 
 :::info
 Keep the module named `ui_example`. The name is referenced in `metadata.json`, `CMakeLists.txt`, the `src/ui_example*` files, and `Main.qml` (`logos.module("ui_example")`)—they must all match, or `nix build` fails. To use a different name, change it in every one of these.

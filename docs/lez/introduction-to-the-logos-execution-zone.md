@@ -20,10 +20,13 @@ This document reflects the state of this Logos component as it will exist on mai
 
 The [Logos Execution Zone](../get-started/glossary.md#logos-execution-zone) ([LEZ](../get-started/glossary.md#lez)) is the primary execution layer for applications built on the Logos stack. It is implemented as a [Zone](../blockchain/concepts/about-zones.md) on the [Logos Blockchain](../get-started/glossary.md#logos-blockchain) and uses zero knowledge proofs to ensure the correctness of its operations. The LEZ runs a Risc0-based virtual machine, the [Logos Execution Environment](../get-started/glossary.md#logos-execution-environment) ([LEE](../get-started/glossary.md#lee)), which separates state into public and private components that LEE programs can use and modify seamlessly. This selective privacy lets developers write generic programs while the LEE enforces privacy and correctness.
 
+The LEE is the state machine, the program interface, and the privacy circuit: the part that decides what a program is and what a proof must show. The LEZ is the Zone built on it, with the sequencer, the wallet, the indexer, and most of the built-in programs. Program developers work almost entirely with LEE types, from the `lee_core` crate.
+
 ## The basics
 
 - The LEZ is the flagship Zone for general-purpose applications on Logos, with built-in support for private execution.
-- The LEZ separates state into public and private accounts. Public executions are validated by re-execution, and private executions are proven with zero knowledge proofs.
+- The LEE is the state machine that the LEZ runs.
+- The LEE separates state into public and private accounts. Public executions are validated by re-execution, and private executions are proven with zero knowledge proofs.
 - The LEZ supports applications with high transaction throughput, and inscribes its state updates on the Logos Blockchain through the LEZ [channel](../get-started/glossary.md#channel).
 
 ## Accounts Model
@@ -36,7 +39,11 @@ For more information about the LEE program model, see [About the LEE program mod
 
 ## LEZ Node Architecture
 
-The LEZ operates as a Zone, with updates to its state (both public and private) inscribed on the Logos Blockchain. The LEZ is sequenced in a decentralised manner by a permissioned set of sequencer nodes, who take turns posting the latest updates to the LEZ channel on [Mantle](../blockchain/concepts/about-mantle.md). In addition to the sequencers, the LEZ relies on a network of validators that anyone can join, which update the Zone state by transparently executing programs (for public executions) or by verifying zero knowledge proofs of correct state transitions (for private executions). Anybody can join the validator network and contribute to the correctness of the LEZ state, submitting the latest state to an LEZ sequencer to post on the blockchain. The LEZ also supports read-only indexer nodes that follow the LEZ channel for purposes such as block exploration and development.
+The LEZ operates as a Zone, with updates to its state (both public and private) inscribed on the Logos Blockchain through the LEZ channel on [Mantle](../blockchain/concepts/about-mantle.md). Deposits from the Logos Blockchain cross into the LEZ through the same channel. Withdrawals back to the Logos Blockchain are disabled in the current version.
+
+The LEZ is sequenced by a committee of staked keys. Any key whose stake in the sequencer stake program reaches the channel's minimum becomes a member, and members take turns inscribing blocks in a round-robin schedule. Members share pending transactions with each other over gossip, and pass on approvals for slashing and system upgrades the same way.
+
+Every node re-executes final blocks, re-running public handlers and verifying the zero knowledge proofs of private updates. A node that finds an invalid block reports the key that signed it. A slash, approved by two thirds of the committee and never fewer than two members, burns that key's whole stake. Being offline isn't slashed.
 
 ## Use Cases
 

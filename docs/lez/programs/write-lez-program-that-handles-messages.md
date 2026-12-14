@@ -45,6 +45,7 @@ This procedure walks through the example programs in the [`examples/program_depl
 - You can require authorisation over the receiving account, and pass authorisation on to another program with a [PDA](../../get-started/glossary.md#pda) seed.
 - You can compose programs by sending messages from one actor to another.
 - You can deploy the example programs to a local network and run them against public and [private accounts](../../get-started/glossary.md#private-account).
+- You can pass authorisation on, limit when a transaction is valid, read another actor's state, and test a handler without a chain.
 
 ## Step 1: Get the example programs
 
@@ -477,6 +478,142 @@ Each runner deploys its program first, sending one transaction per bytecode segm
    ```
 
    **Expected result:** the actor state of `hello_world_with_authorization` decodes to `Hello from tail call with Program Derived Account ID`. Nobody signed for the PDA: the delivery authorised it because `tail_call_with_pda` attached its seed to the message.
+
+## Go further with the handler interface
+
+The example programs use a small part of the handler interface. The rest of this section walks through the other parts, with code from the protocol's own test programs in [`test_programs/guest/src/bin`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/test_programs/guest/src/bin) and from [`lee/state_machine/core/src/native_token.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lee/state_machine/core/src/native_token.rs) at `v0.4.1`.
+
+### Refuse a message
+
+A handler refuses a message by panicking, as `hello_world_with_authorization` does. A panic fails the whole transaction, including the state changes of every handler that ran before it:
+
+- When a public handler panics, its state changes are dropped, but the fee payer is still charged.
+- When a private handler panics, no proof can be made, so there is no transaction to submit.
+
+### Pass authorisation on with `with_grants`
+
+A program can't create a [grant](../../get-started/glossary.md#grant), only pass on one that it holds. `send_sync` attaches no grant, so a message sent with it fails at runtime wherever the receiver checks `is_authorized()`. For example, the native token program refuses a debit with `UnauthorizedSender`. To pass a grant on, build the message with `SyncMessage::new` and attach the grant with `.with_grants(..)`.
+
+`time_locked_transfer.rs` debits the account it receives a message on. The transaction's signature gives it a grant over the account's native balance, which it attaches to the transfer:
+
+```rust
+fn handle_message(
+    input: &ReceiveInput,
+    (amount, deadline, receiver): (u128, Timestamp, AccountId),
+) -> Response {
+    let payer = Actor::native_balance(input.receiver.account_id);
+    Response::keep_state().timestamp_window(deadline..).send(
+        SyncMessage::new(
+            payer,
+            &native_token::Message::Transfer {
+                to: receiver,
+                amount,
+            },
+        )
+        .with_grants([payer]),
+    )
+}
+```
+
+Attaching a grant that the sender doesn't hold fails the transaction with `UnheldGrant`. An `AsyncMessage` never carries a grant, and neither does a stored message when its owner receives it.
+
+A grant means that this delivery carries authority over the receiver, not that the account's owner asked for this message. A program you sign for holds your grant for the transaction's first message, and it can attach that grant to anything it sends. Keep these rules in mind:
+
+- If only the account's owner may start an operation, check both `input.is_authorized()` and `input.from.is_none()`. A message the transaction itself sends has no sender, and its grant exists only because the owner signed.
+- If another program may start the operation, check `input.from` against that program.
+- When you build a transaction, mark the fewest accounts as signers: its first program holds a grant over every one of them.
+
+### Limit when a transaction is valid
+
+A handler can limit the blocks or times at which its transaction is valid. In `time_locked_transfer.rs` above, `.timestamp_window(deadline..)` makes the transfer valid only in a block whose timestamp is at or past `deadline`. Timestamps are in milliseconds.
+
+- `.block_window(..)` takes a range of block IDs, and `.timestamp_window(..)` takes a range of timestamps. Both take open-ended ranges, such as `from..` or `..to`.
+- A closed range such as `from..to` can be empty, so it goes to `.try_block_window(..)` or `.try_timestamp_window(..)`, which return an error for an empty range.
+- The lower bound is inclusive, and the upper bound is exclusive.
+- The sequencer intersects the windows of every handler in the transaction and checks the result against the block it's building. An empty intersection fails the transaction.
+
+### Read another actor's state
+
+A handler can't read another actor's state directly, so reading takes two messages: one asking for the state, and a reply. The native token program answers a `ReadState` message by sending a `StateReply` with its balance back to the sender:
+
+```rust
+Message::ReadState => {
+    let reader = input
+        .from
+        .ok_or(TransferError::UnroutableRead { account_id })?;
+    // The reply returns the grant the reader lent, so its handler can act on it.
+    Response::keep_state()
+        .send(SyncMessage::new(reader, &StateReply::from(input)).with_lent_grant(input))
+}
+```
+
+- The reader's handler runs again to receive the reply, so it must tell a reply from its other messages. Decode a `StateReply` only from the program you asked, by checking `input.from`. Without that check, anyone could send a forged reply.
+- `.with_lent_grant(input)` hands back the grant over the reader that the request carried, if any, so the reader can act on what it read.
+- A message that the transaction itself sends has no sender to reply to, so a `ReadState` sent that way fails.
+
+`cooldown.rs` reads the time from the clock program the same way. It uses the `raw` form of the entry point, which passes the handler only the input, because it decodes the message bytes differently depending on the sender:
+
+```rust
+lee_core::actor_entrypoint!(raw handle_message);
+
+fn handle_message(input: &ReceiveInput) -> Response {
+    let clock = clock_core::clock_actor();
+    if input.from != Some(clock) {
+        return Response::keep_state().send_sync(
+            clock,
+            &clock_core::Message::ReadTimestamp { granularity: 1 },
+        );
+    }
+    let Reply::Timestamp(now) = Reply::from_message(&input.message) else {
+        // ...
+```
+
+### Know the order messages run in
+
+A transaction's messages form a tree, rooted at the message the transaction sends. They're processed depth first: of several messages a handler returns, the first and everything it triggers complete before the second is delivered. Within one response, synchronous messages run before any asynchronous ones that are delivered in the same transaction.
+
+So a handler can run more than once in one transaction, as in the `ReadState` exchange above. The second time, `pre_state` holds the state that its first run wrote.
+
+An asynchronous message runs on whatever program is deployed at its destination when it's received, which can be much later. When you update a program, keep it accepting the messages that may still be pending to it.
+
+### Keep a message layout that matches who may send it
+
+A program needs a handler for every message it can receive, not for the messages it sends. One layout that keeps handlers honest separates the message types by sender:
+
+```rust
+/// Anyone may send these.
+enum Message { Transfer { .. }, ReadState }
+
+/// Only actors of this same program may send these.
+enum Internal { Credit(u128) }
+
+/// Sent to other programs, never received.
+enum Outbound { StateReply(..) }
+```
+
+The handler checks `input.from` first, then decodes the message with the type that sender may use. For a value that must be set only once, `lee_core::program::write_once(pre_state, data)` returns `data`, and panics if the actor state already holds something different.
+
+### Test a handler without generating proofs
+
+A handler is an ordinary function, so you can test it without generating proofs, running a chain or setting up a wallet by building its input by hand. The clock program's tests in [`lez/programs/clock/src/main.rs`](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/programs/clock/src/main.rs) show the shape:
+
+```rust
+fn run_on(account_id: AccountId, from: Option<Actor>, pre: ClockAccountData, message: Message)
+    -> Transition
+{
+    let receiver = Actor::new(account_id, CLOCK);
+    let input = ReceiveInput {
+        receiver,
+        from,
+        grants: std::collections::BTreeSet::new(),
+        pre_state: ActorState::from(pre.to_bytes()),
+        message: borsh::to_vec(&message).unwrap(),
+    };
+    handle_message(&input, message).into_transition(input)
+}
+```
+
+For each message the program handles, test that an authorised message from the right sender gives the right state and messages, and that a message from the wrong sender or without authorisation is refused. These tests cover each handler on its own. To test the messages between programs, run them on a local sequencer, as in [Step 7](#step-7-see-the-example-programs-in-action).
 
 ## Troubleshooting
 

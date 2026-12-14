@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method and event the Storage module exposes.
 custom_edit_url: https://github.com/logos-co/logos-storage-module/blob/master/src/storage_module_plugin.h
 source_repo: logos-co/logos-storage-module
-source_version: v3.1.1
+source_version: v3.2.0
 ---
 
 # Storage module API reference
@@ -17,8 +17,8 @@ source_version: v3.1.1
 #### Look up every method and event the Storage module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.1.1/api_reference.html) published with
-`logos-storage-module` v3.1.1, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-storage-module/v3.2.0/api_reference.html) published with
+`logos-storage-module` v3.2.0, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-storage-module`](https://github.com/logos-co/logos-storage-module), not this page.
 :::
 
@@ -707,13 +707,35 @@ StdLogosResult nameStopPublishing(const std::string &label)
 
 Delete the name record of the label locally: the node stops advertising it. The name record stays in the DHT until it expires. This method is synchronous: its result says if the delete succeeded.
 
+### `nameList` {#nameList}
+
+```cpp
+StdLogosResult nameList()
+```
+
+List the names the node publishes.
+
+Returns StdLogosResult::value as a JSON array on success, one entry per label:
+
+```json
+{
+  "label":   string,
+  "cid":     string,
+  "nameKey": string
+}
+```
+
+The method is synchronous.
+
 ### `nameRefresh` {#nameRefresh}
 
 ```cpp
-StdLogosResult nameRefresh(const std::string &nameKey)
+StdLogosResult nameRefresh(const std::string &nameKey, const std::string &record)
 ```
 
-Read the name record of the name key in the DHT and advertise it again, unchanged, in the background. Any node can refresh any name.
+Advertise a signed name record of the name key in the DHT, in the background. The node doesn’t keep the name record and doesn’t republish it.
+
+`record` – the signed name record, in base64url. Another key than the node’s key can sign it. The refresh fails when the record is not valid for the name key, when the node holds a newer one, or when the record isn’t stored on any peer.
 
 This method doesn’t block: its result only says if the command was sent. The `storageNameRefreshDone` event carries the outcome.
 

@@ -88,7 +88,7 @@ This procedure builds the sequencer from the LEZ `v0.4.1` release, starts it on 
    RISC0_DEV_MODE=1 just run-sequencer-standalone
    ```
 
-   The first run sets up a sequencer home in `lez/sequencer/service/sequencer_home` from the [local network configuration](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/sequencer/service/networks/local.json), then builds the sequencer in release mode, which takes several minutes. Later runs reuse the home and continue the same chain.
+   The first run sets up a sequencer home in `lez/sequencer/service/sequencer_home` from the [local network configuration](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/sequencer/service/networks/local.json), then builds the sequencer in release mode. On a cold cache that takes about 20 minutes on a four-core machine, most of it with no output. Later runs reuse the home and continue the same chain.
 
    **Expected result:** the log shows that the RPC server started, then a new block every 15 seconds:
 

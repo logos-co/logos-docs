@@ -38,6 +38,17 @@ You write two things: a `.rep` file, the contract between the view and the backe
    mkdir -p ~/.config/nix
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
+
+   - Add the Logos binary cache, so that `nix run` downloads Basecamp and its modules instead of compiling them from source. Nix ignores the cache settings in Basecamp's own flake, so the Nix daemon has to trust the cache through `/etc/nix/nix.conf`:
+
+   ```bash
+   sudo tee -a /etc/nix/nix.conf <<'EOF'
+   extra-substituters = https://cache.nix.logos.co/public
+   extra-trusted-public-keys = public:zaDAOkd+E3cQyFm9J7qejQYd9HoLJc1SJvnk68hNWeI=
+   EOF
+   ```
+
+   - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
 :::
 
 ## What to expect
@@ -356,6 +367,11 @@ The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, 
 
    Item {
        id: root
+
+       Rectangle {
+           anchors.fill: parent
+           color: "#1e1e2e"
+       }
 
        property string result: ""
        property string errorText: ""
@@ -739,7 +755,7 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
 
 1. Edit and save a `.qml` or `.js` file under `src/qml/`.
 
-   **Expected result:** the view re-renders with your change, and the launcher logs `QML reloaded` with the file's path.
+   **Expected result:** the view re-renders with your change, and the launcher logs `Hot reload: calc_ui_cpp reloaded`.
 
    - The backend keeps running in its own process, so its state and connections survive a reload. QML state, such as the text in a field, resets.
    - A QML syntax error is logged with its line number and blanks the view until the next save that compiles.

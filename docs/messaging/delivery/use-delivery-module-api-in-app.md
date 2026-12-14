@@ -37,6 +37,16 @@ The two repositories used in this tutorial are [`logos-delivery-module`](https:/
     mkdir -p ~/.config/nix
     echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
     ```
+   - Add the Logos binary cache, so that `nix run` downloads Basecamp and its modules instead of compiling them from source. Nix ignores the cache settings in Basecamp's own flake, so the Nix daemon has to trust the cache through `/etc/nix/nix.conf`:
+
+    ```bash
+    sudo tee -a /etc/nix/nix.conf <<'EOF'
+    extra-substituters = https://cache.nix.logos.co/public
+    extra-trusted-public-keys = public:zaDAOkd+E3cQyFm9J7qejQYd9HoLJc1SJvnk68hNWeI=
+    EOF
+    ```
+
+   - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
 - To send on the `logos.test` network: a registered RLN membership. This is typically registered automatically by the `rln_module` Delivery depends on. If this fails, see [Troubleshooting](#messagesent-never-fires-after-a-successful-send).
 :::
 

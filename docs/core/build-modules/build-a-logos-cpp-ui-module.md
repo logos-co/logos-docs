@@ -20,7 +20,7 @@ sidebar_position: 4
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This guide covers building a [UI module](../../get-started/glossary.md#ui-module) that pairs a QML view with a C++ backend. The backend runs as a core module of its own, `calc_ui_cpp_backend`, in a separate process, while the view loads inside Logos Basecamp, so a backend crash cannot bring down the host. Basecamp loads the backend when the app opens and unloads it when the app closes, and only the view can call it. The backend calls the `calc_module` from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md) through a typed, generated API.
+This guide covers building a [UI module](../../get-started/glossary.md#ui-module) that pairs a QML view with a C++ backend. The backend runs as a core module of its own, `calc_ui_cpp_backend`, in a separate process, while the view loads inside Logos Basecamp, so a backend crash cannot bring down the host. Basecamp loads the backend when the app opens and unloads it when the app closes, and only this app's own view can call it. The backend calls the `calc_module` from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md) through a typed, generated API.
 
 You write two things: a `.rep` file, the contract between the view and the backend, and a C++ backend class that implements it. The build generates the Qt plugin and interface classes around them. This guide is intended for developers who want typed, process-isolated calls from their UI to other modules.
 

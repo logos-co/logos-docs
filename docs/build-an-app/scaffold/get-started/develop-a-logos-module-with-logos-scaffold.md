@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Build a module, install it into Basecamp, and iterate on it.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.4.0** built from `master` at commit `d4b15ff`, and Basecamp **0.3.0**.
+This document is accurate for `logos-scaffold` **0.5.0** and Basecamp **0.3.0**, the only Basecamp release scaffold 0.5.0 supports.
 :::
 
 [Logos Scaffold](../about-logos-scaffold.md) drives the loop a [module](../../../get-started/glossary.md#module) author repeats often: build the [`.lgx`](../../../get-started/glossary.md#lgx) package, install it into a [Basecamp](../../../get-started/glossary.md#basecamp) instance, restart Basecamp, and check the result. This guide describes that loop, including running two instances side by side to exercise peer-to-peer features.
@@ -26,7 +26,7 @@ This document is accurate for `logos-scaffold` **0.4.0** built from `master` at 
 
 - Linux (x86_64 or aarch64) or macOS (arm64 or x86_64). Scaffold is Unix-only.
 - [Nix](https://nixos.org/download.html) with flakes enabled. Required by every `basecamp` subcommand.
-- `git`, and Rust 1.81 or newer with `cargo`, to install scaffold.
+- `git`, and Rust 1.85 or newer with `cargo`, to install scaffold.
 - The Unix process helpers `lsof`, `ps`, and `kill`, which scaffold uses to track the processes it starts.
 - A module project that exposes `packages.<system>.lgx` from a `flake.nix`, built with [`logos-module-builder`](https://github.com/logos-co/logos-module-builder) **0.3.0**, the release whose SDK matches Basecamp 0.3.0. See [Pinned versions](../about-logos-scaffold.md#pinned-versions).
     - If you do not have a module yet, start from a 0.3.0 template and pin the builder in the generated `flake.nix`, whose URL the template leaves unpinned:
@@ -53,15 +53,13 @@ This document is accurate for `logos-scaffold` **0.4.0** built from `master` at 
 
 ## Step 1: Install Logos Scaffold
 
-1. Install both binaries from the scaffold repository, pinned to the commit this guide was tested with:
+1. Install both binaries from [crates.io](https://crates.io/crates/logos-scaffold), pinned to the release this guide describes:
 
    ```bash
-   cargo install --locked --git https://github.com/logos-co/scaffold --rev d4b15ff logos-scaffold
+   cargo install --locked logos-scaffold --version 0.5.0
    ```
 
    This installs `logos-scaffold` and its shorter alias `lgs`. They are functionally identical; this guide uses `lgs`.
-
-   The `basecamp` commands behave the same in the `logos-scaffold` 0.4.0 release on [crates.io](https://crates.io/crates/logos-scaffold), so `cargo install logos-scaffold` also works for this guide. Use the pinned commit if you also follow [Write and deploy an LEZ program with `logos-scaffold`](../../../lez/programs/write-and-deploy-lez-program-with-scaffold.md).
 
 1. Confirm the install:
 

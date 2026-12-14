@@ -114,7 +114,7 @@ Every later `wallet` command asks for the password at `Wallet password:`. To ski
    ```
 
 :::tip[Use a local sequencer instead]
-To try the wallet without testnet tokens, run a standalone sequencer on your machine and point a separate wallet home at it with `wallet change-network local`, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). Any other value than `testnet` or `local` is taken as a sequencer URL.
+To try the wallet without testnet tokens, run a standalone sequencer on your machine and give the wallet a separate home that points at it, as in [Run a local LEZ sequencer](../sequencing/run-local-lez-sequencer.md). Create that home from the repository's local wallet configuration rather than with `wallet change-network local`, which on a new wallet records the testnet's block height as its sync point. Any other value than `testnet` or `local` given to `wallet change-network` is taken as a sequencer URL.
 :::
 
 ## Complete a minimal wallet flow

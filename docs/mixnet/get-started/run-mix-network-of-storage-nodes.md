@@ -52,7 +52,7 @@ All six nodes below share one already-unpacked copy of `storage_module`, install
     ```sh
     logosctl daemon start --detach --config-dir ./install-session
     logosctl --config-dir ./install-session catalog refresh
-    logosctl --config-dir ./install-session package install storage_module --version 3.1.0 --yes
+    logosctl --config-dir ./install-session package install storage_module --version 3.1.1 --yes
     ```
 
 1.  Confirm the module landed, then stop this session—its only job was the install:

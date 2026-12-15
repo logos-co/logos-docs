@@ -90,7 +90,7 @@ Because the gas limit includes the margin, a transaction that succeeds is usuall
 
 ### Reverted transactions
 
-A transaction that fails during execution stays in its block. The payer is charged, the signers' nonces advance, and no other state changes. The receipt shows `success: false` and the fee, but not the reason.
+A transaction that fails during execution stays in its block. The payer is charged, every signer's nonce advances, and no other state changes. The receipt shows `success: false` and the fee, but not the reason.
 
 How much a reverted transaction pays depends on how it failed:
 

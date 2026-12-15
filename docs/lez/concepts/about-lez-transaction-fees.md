@@ -18,30 +18,30 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-Every transaction on the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) ([LEZ](../../get-started/glossary.md#lez)) pays a fee. The fee pays for the [program](../../get-started/glossary.md#program) cycles a transaction runs and for the bytes it adds to a block, at prices that the sequencer adjusts block by block to the demand for block space. The sequencer rejects a transaction that doesn't pay instead of running it for free, so every transaction, public or privacy-preserving, names who pays and how much it can be charged.
+Every transaction on the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) ([LEZ](../../get-started/glossary.md#lez)) pays a fee, apart from the few that are part of how the LEZ runs. The fee pays for the [program](../../get-started/glossary.md#program) cycles a transaction runs and for the bytes it adds to a block, at prices that change block by block with the demand for block space. The sequencer rejects a transaction that doesn't pay instead of running it for free, so every transaction, public or privacy-preserving, names who pays and how much it can be charged.
 
-The sequencer holds a reserve from the payer before it runs a transaction, charges what the transaction actually used, and refunds the rest. A public payer is refunded in the same block. A [private account](../../get-started/glossary.md#private-account) that pays inside a proof is refunded later, so that the refund doesn't reveal which account paid. The LEZ wallet simulates each transaction before it sends it and builds the fee from the result.
+The sequencer holds a reserve from the payer before it runs a transaction, charges what the transaction actually used, and refunds the rest. A public payer is refunded in the same block. A [private account](../../get-started/glossary.md#private-account) that pays inside a proof is refunded later, through a pending credit to the alias it paid from. By default, the LEZ wallet simulates each transaction before it sends it and builds the fee from the result.
 
 ## The basics
 
 - A transaction's fee is its execution gas times the execution base fee, plus its storage gas times the storage base fee, plus an optional tip.
-- The sequencer holds a reserve that covers the most the transaction can be charged, runs it, and refunds the difference between the reserve and the actual fee.
+- The sequencer holds a reserve that covers the most the transaction can be charged, runs it, and refunds the difference between the reserve and the actual fee, apart from a private surplus too small to refund.
 - A public transaction declares its fee in a signed fee declaration, and a privacy-preserving transaction pays either inside its proof or through a public signer's declaration.
 - A transaction that reverts stays in its block and still pays its fee, while every other state change it made is dropped.
 
 ## How fees are priced
 
-A fee has two parts, each measured in its own kind of gas and priced by its own base fee. Separate prices let the LEZ charge computation and block space independently, so a transaction that is large but cheap to run, such as a native transfer, isn't priced as if it ran a heavy program.
+A fee has two parts, each measured in its own kind of gas and priced by its own base fee. A native transfer, which runs no metered cycles, pays for its roughly 600 bytes only, while a privacy-preserving transaction pays for a proof charged at 223,047 bytes.
 
 ### Execution gas and storage gas
 
 Execution gas is the number of program cycles a transaction runs. A native transfer runs no metered cycles, so it pays storage gas only. Deploying a program pays one cycle for each byte of state that the program loader reads.
 
-Storage gas is the transaction's serialised size in bytes. A native transfer is about 550 to 600 bytes, and a privacy-preserving transaction, which carries a proof, is over 230,000.
+Storage gas is the transaction's serialised size in bytes. A signed native transfer is about 600 bytes, and a privacy-preserving transaction, which carries a proof, is over 230,000.
 
 ### Base fees
 
-The sequencer sets a base fee for each kind of gas in every block. A block can hold `10000000` cycles of execution gas and `1000000` bytes of storage gas, and targets half of each. A block above its target raises the base fee for the next block, and a block below it lowers the base fee. A base fee moves by at most 12.5% per block, and by at least `1` when the previous block was above its target, so near the minimum the climb is a flat `+1` per block. Neither base fee drops below `8`. On a quiet chain, both stay at `8`.
+The sequencer sets a base fee for each kind of gas in every block. A block can hold `10000000` cycles of execution gas and `1000000` bytes of storage gas, and targets half of each. A block above its target raises the base fee for the next block, and a block below it lowers the base fee, rounded down, so a block just below its target leaves it unchanged. A base fee moves by at most 12.5% per block, and by at least `1` when the previous block was above its target, so near the minimum the climb is a flat `+1` per block. Neither base fee drops below `8`. On a quiet chain, both stay at `8`.
 
 The sequencer's [`getFeeState`](../reference/lez-sequencer-rpc-reference.md#getfeestate) method returns the current base fees, the range each can move to in the next block, and the block maxima.
 
@@ -80,7 +80,7 @@ The sequencer's [`getTransactionReceipt`](../reference/lez-sequencer-rpc-referen
 
 ### How the wallet builds the declaration
 
-The LEZ wallet simulates every public transaction it sends, and fills in the declaration from the result:
+By default, the LEZ wallet simulates every public transaction it sends, and fills in the declaration from the result:
 
 - **Gas limit**: the cycles the simulation measured plus a 25% margin, up to the wallet's own limit of `10000000`.
 - **Maximum fee**: the reserve priced at the base fees after five blocks of the steepest climb, about 80% above the current quote at the 12.5% cap. From a base fee of `8`, the flat `+1` per block prices it at `13`. This headroom covers base fees that rise between the quote and the block that includes the transaction.
@@ -90,7 +90,7 @@ Because the gas limit includes the margin, a transaction that succeeds is usuall
 
 ### Reverted transactions
 
-A transaction that fails during execution stays in its block. The payer is charged, the payer's nonce advances, and no other state changes. The receipt shows `success: false` and the fee, but not the reason.
+A transaction that fails during execution stays in its block. The payer is charged, the signers' nonces advance, and no other state changes. The receipt shows `success: false` and the fee, but not the reason.
 
 How much a reverted transaction pays depends on how it failed:
 
@@ -112,7 +112,7 @@ The table below compares the two:
 | | Paid in the proof | Declared by a public signer |
 |:---|:---|:---|
 | Payer seen by observers | No, only a blinded alias | Yes, next to the transaction |
-| Reserve | The fee after the headroom, left in full | The fee at the current base fees |
+| Reserve | The fee after the headroom, which leaves the account in full | The gas limit at the block's base fees, refunded down to the fee |
 | Refund | A pending credit, claimed by the account's next transaction | In the same block |
 
 ### Verification gas and proof size
@@ -121,18 +121,20 @@ Either way, the execution gas includes a flat `409764` for verifying the proof, 
 
 ### Reserve and refund in the proof
 
-The proof can't know the base fees of the block that will include it, so the payer reserves enough to cover base fees that rise while the proof is generated. With real proofs, that takes several minutes. The sequencer checks the reserve at admission and settles the fee:
+The proof can't know the base fees of the block that will include it, so the payer reserves enough to cover base fees that rise while the proof is generated. With real proofs on a laptop CPU, that takes one to two minutes. The sequencer checks the reserve at admission and settles the fee:
 
 ```text
 reserve  ≥ 409764 × base_fee_exec + tx_bytes × base_fee_stor + tip      (checked at admission)
 actual   = (409764 + public cycles) × base_fee_exec + tx_bytes × base_fee_stor
 surplus  = reserve − actual − tip
-refund   = surplus, if it is above 1000000; otherwise the surplus is added to the tip
+refund   = surplus, if it is above 1000000 and has somewhere to go; otherwise the surplus is added to the tip
 ```
 
-The wallet sets the reserve to the fee at the base fees after five blocks of the steepest climb, capped at what the payer holds and never below the fee at the current base fees. If base fees rise past the reserve while the proof is generated, the sequencer refuses the transaction with `Incorrect fee`, and the wallet prices and proves it again.
+A surplus has somewhere to go when the proof names a public account for the refund, or when the payer's alias is bound to its account so that the account can claim it.
 
-The reserve leaves the private account in full. The sequencer publishes the surplus to the alias the fee was paid from, as a pending credit, and the account's next transaction claims it before it runs. Until then, the private balance is lower than the fee alone explains. The wallet can instead send the refund straight to a public account, which makes it immediate but names that account.
+The wallet sets the reserve to the fee at the base fees after five blocks of the steepest climb, capped at what the payer holds and never below the fee at the current base fees. If base fees rise past the reserve while the proof is generated, the sequencer refuses the transaction with `Incorrect fee`, and the wallet prices and proves it again, up to twice.
+
+The reserve leaves the private account in full. Without a named public account, the sequencer publishes the refund to the alias the fee was paid from, as a pending credit, and the next transaction the account takes part in claims it before it runs. Until then, the private balance is lower than the fee alone explains. The wallet can instead send the refund straight to a public account, which makes it immediate but names that account.
 
 ### How the wallet picks the payer
 
@@ -140,9 +142,10 @@ When a transaction doesn't name a payer, the wallet takes the first of these tha
 
 1. A private account of the transaction that authorises it and holds the reserve.
 1. Another owned private account that holds the reserve.
+1. An owned private account of the transaction that doesn't hold the reserve yet, paying out of what the transaction credits it.
 1. A public signer of the transaction, through a declared fee.
 
-Where the transaction's public part can fail, the payer must cover the fee from what it already holds, otherwise the public signer pays. So a new private account can't pay for the transaction that first funds it.
+The third option applies only where nothing in the transaction's public part can fail. Where it can fail, the payer must cover the fee from what it already holds, otherwise a public signer pays, so a new private account can't pay for a transaction, such as a shield, that first funds it.
 
 ### Fee fallback
 

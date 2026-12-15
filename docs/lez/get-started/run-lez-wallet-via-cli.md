@@ -294,6 +294,18 @@ On a public transaction, setting both `--gas-limit` and `--max-fee` without `--d
 
 Every command that sends a transaction prints a long `Transaction data is` line after the block it was included in. To leave that line out, for example in a script, set the `SUPPRESS_VERBOSE_PRINTS` environment variable to any value.
 
+### Fee settings
+
+These settings in `wallet_config.json` set the defaults that the fee flags override for one command. The wallet writes them with their defaults when it creates the file, and a file without one of the keys uses its default. Only `gas_limit` can be changed with `wallet config set`. Change the other two by editing the file:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `gas_limit` | `10000000` | The most execution gas a public transaction declares when you don't pass `--gas-limit`, and the budget it is simulated within. The default is the execution gas one block holds. |
+| `public_gas_margin_percent` | `25` | The execution gas a public transaction declares above the cycles its simulation measured, in percent. |
+| `fee_headroom_blocks` | `5` | How many blocks of the steepest base fee rise a fee is priced to cover, for a public transaction's maximum fee and a privacy-preserving transaction's reserve. Five blocks is about 80% above the current base fees. `--fee-headroom` overrides it. |
+
+For how the wallet uses these values, see [About LEZ transaction fees](../concepts/about-lez-transaction-fees.md#how-the-wallet-builds-the-declaration).
+
 ## Next steps
 
 - [Transfer native tokens on the LEZ](../transfer-tokens/transfer-native-tokens-on-lez.md)

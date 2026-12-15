@@ -672,7 +672,7 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
    - Leave the placeholder `path:/path/to/your/calc_module` as it is. Nix doesn't accept a relative path such as `../logos-calc-module` in `flake.nix`, so [Step 9](#step-9-build-and-run-the-module) records the real path in `flake.lock` instead.
    - To fetch `calc_module` from a repository instead, use a `github:` URL, for example `calc_module.url = "github:<your-org>/<your-calc-module>";`.
    - `mkLogosQmlModule` compiles the backend, bundles the view, builds the LGX [packages](../../get-started/glossary.md#package) and sets up `nix run`.
-   - `logos-module-builder` is not pinned to a Basecamp. `nix run` and the UI tests in Step 11 run Basecamp from its `master` branch (`github:logos-co/logos-basecamp#dev`), which needs to run backend modules, as 0.4.1 does. To pin a release, set `LOGOS_BASECAMP`, for example `LOGOS_BASECAMP=github:logos-co/logos-basecamp/0.4.1 nix run`.
+   - `logos-module-builder` is not pinned to a Basecamp. `nix run` and the UI tests in Step 11 run Basecamp from its `master` branch (`github:logos-co/logos-basecamp#dev`), which needs to run backend modules, as 0.4.2 does. To pin a release, set `LOGOS_BASECAMP`, for example `LOGOS_BASECAMP=github:logos-co/logos-basecamp/0.4.2 nix run`.
 
 ## Step 9: Build and run the module
 

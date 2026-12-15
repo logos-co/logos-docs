@@ -81,7 +81,7 @@ All three modules come from the official [catalogue](../../get-started/glossary.
    logosctl status
    ```
 
-   **Expected result:** `Status: running`.
+   **Expected result:** the daemon's entry reads `"status":"running"`.
 
 ## Step 3: Find the payer account
 

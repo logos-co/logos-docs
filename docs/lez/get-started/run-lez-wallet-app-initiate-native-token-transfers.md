@@ -30,6 +30,7 @@ Recovering a wallet from its recovery phrase is not yet supported.
 
 :::info[Prerequisites]
 - [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
+ - [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
 - macOS (Apple silicon) or Linux (x86-64 or ARM64) only.
 :::
 
@@ -99,7 +100,7 @@ A new wallet starts with one public account and one private account, both empty.
 
 1.  Optional: to name the account, click the edit (pencil) button next to it, enter a name in the **Add name** dialogue, and click **Save**. Each name must be unique in the wallet, and the edit button shows only on accounts that don't have a name yet.
 
-1.  Fund the account. Next to the account, click the copy button to copy its account ID, then have another testnet user send TestToken to it, or [bridge tokens from the L1](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md). Every transfer pays a fee, so fund the account with more than you plan to send.
+1.  Fund the account by [bridging tokens from Bedrock](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#bridge-to-the-lez). Every transfer pays a fee, so fund the account with more than you plan to send.
 
 ## Send a public transfer
 

@@ -304,4 +304,3 @@ Every command that sends a transaction prints a long `Transaction data is` line 
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)
 - [Register an RLN membership from Basecamp](../../messaging/rln/register-rln-membership-from-basecamp.md)
 - [Run an RLN membership allocator](../../messaging/rln/run-rln-membership-allocator.md)
-- [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md)

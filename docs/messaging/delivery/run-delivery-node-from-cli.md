@@ -61,12 +61,12 @@ This procedure covers how to install and start a `logos-delivery-module` node co
 
    ```bash
    logosctl package install delivery_module \
-   --version 0.4.1 \
+   --version 0.4.2 \
    --yes
    ```
 
    :::note
-   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.1) are pinned independently and do not necessarily match the testnet version number (0.4.0).
+   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.2) are pinned independently and do not necessarily match the testnet version number (0.4.0).
    :::
 
 1. Write the testnet config:
@@ -137,7 +137,7 @@ Query the node's discv5 ENR to confirm it booted with a network identity and joi
 1. Run the [health query](https://github.com/logos-co/logos-delivery-module/blob/master/docs/pages/query-node.md):
 
    ```bash
-   logosctl call delivery_module getNodeInfo MyENR --json | jq
+   logosctl call delivery_module getNodeInfo ENR --json | jq
    ```
 
    Expected output:

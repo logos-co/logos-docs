@@ -197,8 +197,12 @@ Download and install the three module packages from the configured module [catal
    --root-hash 7157e52b218752714a6e42565620da6f2bd96f8efeecf53be70fa9f33ccfd9f9 \
    --yes
    logosctl package install delivery_module \
-   --version 0.4.1 \
-   --root-hash b87ed10a76421c338a782543c6d03873c58c1b952ca7aaf702fd91512c5ac3d8 \
+   --version 0.4.2 \
+   --root-hash e350702db4ea1399ced6eb41a36d1b02712771faeda23e770126d01b265b871e \
+   --yes
+   logosctl package install libp2p_module \
+   --version 1.1.2 \
+   --root-hash d39f8d3599c571541b69ded4575dbad21b047fb35531bdc513f79b93a999e298 \
    --yes
    ```
 
@@ -216,7 +220,8 @@ Download and install the three module packages from the configured module [catal
 
    ```text
    blockchain_module 0.4.3
-   delivery_module 0.4.1
+   delivery_module 0.4.2
+   libp2p_module 1.1.2
    storage_module 3.1.1
    ```
 
@@ -594,7 +599,8 @@ Create the kernel-only Delivery config for a node operator and start the module.
    - Use fixed `tcpPort` and `discv5UdpPort`; do not leave public nodes on random ports.
    - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
    - The `logos.test` preset provides the delivery network bootstrap settings.
-   - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.1` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
+   - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.2` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
+   - With the `logos.test` preset, Delivery `0.4.2` runs Kademlia discovery on `libp2p_module`. Without that module, `start` still succeeds, but the daemon log shows `failed to start discovery backend` and the node runs without Kademlia discovery.
 
 1. Load and start the [Delivery module](../../get-started/glossary.md#delivery-module):
 
@@ -659,7 +665,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
 1. Check the Delivery module bound ports:
 
    ```sh
-   logosctl call delivery_module getNodeInfo MyBoundPorts
+   logosctl call delivery_module getNodeInfo BoundPorts
    ```
 
 1. (Optional) To monitor the node continuously, [expose its metrics to Prometheus](./expose-logos-node-metrics-to-prometheus.md).

@@ -98,19 +98,19 @@ Add `delivery_module` to both `metadata.json` and `flake.nix`, pinning to the re
 The flake input name (`delivery_module`) must exactly match the dependency name in `metadata.json`. `logos-module-builder` uses this name to generate the typed wrapper at build time.
 :::
 
-1. In `metadata.json`, add `delivery_module` to the dependencies array:
+1. In `metadata.json`, add `delivery_module` and `libp2p_module` to the dependencies array:
 
    ```json
    {
-     "dependencies": ["delivery_module"],
+     "dependencies": ["delivery_module", "libp2p_module"],
      ...
    }
    ```
 
    - `delivery_module` requires `rln_module`, which brings its registry provider `rln_lez_module` and its membership client `membership_allocation_client_module`. Your build bundles all three with `delivery_module`, and the host loads them with it on every network, so you don't declare them yourself. `logos.test` uses them to rate-limit sends with RLN.
-   - `delivery_module` also lists `libp2p_module` as an optional dependency. On `logos.test` and `logos.dev`, `delivery_module` 0.4.2 runs Kademlia discovery on `libp2p_module`, and `start()` fails if that module isn't installed. To keep discovery in-process instead, add `"messagingOverrides": {"pluginKadDiscovery": false}` to the `createNode` config.
+   - On `logos.test` and `logos.dev`, `delivery_module` 0.4.2 runs Kademlia discovery on `libp2p_module`. `delivery_module` lists it only as an optional dependency, and `nix run` installs required dependencies only, so your module declares it. Without it, `start()` still succeeds, but the log shows `failed to start discovery backend` and the node runs without Kademlia discovery.
 
-1. In `flake.nix`, add a matching pinned input:
+1. In `flake.nix`, add matching inputs:
 
    ```nix
    inputs = {
@@ -122,9 +122,12 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
        # on the binary event wire format.
        inputs.logos-module-builder.follows = "logos-module-builder";
      };
+     # The libp2p_module that delivery_module pins.
+     libp2p_module.follows = "delivery_module/libp2p_module";
    };
    ```
 
+   - Following the `libp2p_module` input of `delivery_module` builds the same `libp2p_module` that `delivery_module` was released with, instead of pinning a second copy.
    - A module that calls `rln_module` itself, for example to read the membership state, also adds `rln_module` to the dependencies array and `rln_module.follows = "delivery_module/rln_module";` to the inputs. Following the input of `delivery_module` keeps one copy of the RLN module in the build.
 
    :::warning

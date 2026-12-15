@@ -18,7 +18,7 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-Every transaction on the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) ([LEZ](../../get-started/glossary.md#lez)) pays a fee, from LEZ v0.4 onwards. The fee pays for the [program](../../get-started/glossary.md#program) cycles a transaction runs and for the bytes it adds to a block, at prices that the sequencer adjusts block by block to the demand for block space. The sequencer rejects a transaction that doesn't pay instead of running it for free, so every transaction, [public](../../get-started/glossary.md#public-account) or privacy-preserving, names who pays and how much it can be charged.
+Every transaction on the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) ([LEZ](../../get-started/glossary.md#lez)) pays a fee. The fee pays for the [program](../../get-started/glossary.md#program) cycles a transaction runs and for the bytes it adds to a block, at prices that the sequencer adjusts block by block to the demand for block space. The sequencer rejects a transaction that doesn't pay instead of running it for free, so every transaction, public or privacy-preserving, names who pays and how much it can be charged.
 
 The sequencer holds a reserve from the payer before it runs a transaction, charges what the transaction actually used, and refunds the rest. A public payer is refunded in the same block. A [private account](../../get-started/glossary.md#private-account) that pays inside a proof is refunded later, so that the refund doesn't reveal which account paid. The LEZ wallet simulates each transaction before it sends it and builds the fee from the result.
 

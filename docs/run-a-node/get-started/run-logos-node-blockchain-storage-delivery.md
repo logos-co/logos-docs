@@ -600,7 +600,7 @@ Create the kernel-only Delivery config for a node operator and start the module.
    - Delivery enables QUIC by default. Open and, if needed, forward both TCP and UDP on `tcpPort` (`30303` here), plus UDP on `discv5UdpPort` (`9000`).
    - The `logos.test` preset provides the delivery network bootstrap settings.
    - A kernel-only node runs with RLN off and needs no RLN membership. Delivery `0.4.2` still requires the RLN modules (`rln_module`, `rln_lez_module`, and `membership_allocation_client_module`), so loading `delivery_module` loads them too.
-   - With the `logos.test` preset, Delivery `0.4.2` runs Kademlia discovery on `libp2p_module`, so `start` fails if that module isn't installed.
+   - With the `logos.test` preset, Delivery `0.4.2` runs Kademlia discovery on `libp2p_module`. Without that module, `start` still succeeds, but the daemon log shows `failed to start discovery backend` and the node runs without Kademlia discovery.
 
 1. Load and start the [Delivery module](../../get-started/glossary.md#delivery-module):
 

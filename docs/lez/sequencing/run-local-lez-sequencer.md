@@ -180,6 +180,4 @@ Another process listens on port `3040`, such as another local sequencer or a `lo
 
 ## Next steps
 
-- [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md)
-- [Calculate the fees for privacy-preserving LEZ transactions](../programs/calculate-fees-for-privacy-preserving-lez-transactions.md)
 - [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md)

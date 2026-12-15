@@ -157,8 +157,8 @@ The wallet simulates the public part with up to 32M cycles, but the sequencer al
 
 How a privacy-preserving transaction pays decides what an observer learns from it:
 
-- A fee paid in the proof hides the payer, but not the amounts: the reserve, the refund, and so the fee are public.
-- A fee fallback lets an observer tell which of the transaction's private updates belongs to the payer. Nothing links two transactions of the same account.
+- A fee paid in the proof hides the payer behind a blinded alias by default, but not the amounts: the reserve, the refund, and so the fee are public.
+- A fee fallback repeats the payer's nullifier, which picks out the payer's action within the transaction but links nothing across transactions.
 - A refund sent to a public account links the transaction to that account, unless the transaction credits that account anyway.
 - A public payer is visible next to the transaction, and paying for several privacy-preserving transactions from the same public account links them together.
 

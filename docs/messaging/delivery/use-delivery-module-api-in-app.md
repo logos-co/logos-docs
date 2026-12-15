@@ -22,7 +22,7 @@ This document is accurate for **Testnet v0.4.0**.
 
 This procedure covers building a Logos [module](../../get-started/glossary.md#module) that calls the [Logos Delivery](../../get-started/glossary.md#logos-delivery) API to subscribe to content topics, send messages, react to delivery events, and exchange messages over a reliable channel. It gives application developers a working pattern for integrating Logos messaging into their C++ modules.
 
-The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.1`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.1)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.1) (tag `v0.4.1`).
+The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.2`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.2)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.1) (tag `v0.4.1`, which pins `logos-delivery-module` `v0.4.1`).
 
 :::info[Prerequisites]
 
@@ -108,6 +108,7 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
    ```
 
    - `delivery_module` requires `rln_module`, which brings its registry provider `rln_lez_module` and its membership client `membership_allocation_client_module`. Your build bundles all three with `delivery_module`, and the host loads them with it on every network, so you don't declare them yourself. `logos.test` uses them to rate-limit sends with RLN.
+   - `delivery_module` also lists `libp2p_module` as an optional dependency. On `logos.test` and `logos.dev`, `delivery_module` 0.4.2 runs Kademlia discovery on `libp2p_module`, and `start()` fails if that module isn't installed. To keep discovery in-process instead, add `"messagingOverrides": {"pluginKadDiscovery": false}` to the `createNode` config.
 
 1. In `flake.nix`, add a matching pinned input:
 
@@ -115,7 +116,7 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
    inputs = {
      logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      delivery_module = {
-       url = "github:logos-co/logos-delivery-module/v0.4.1";
+       url = "github:logos-co/logos-delivery-module/v0.4.2";
        # Your module and delivery_module must be built by the same
        # logos-module-builder: the event emitter and the consumer have to agree
        # on the binary event wire format.

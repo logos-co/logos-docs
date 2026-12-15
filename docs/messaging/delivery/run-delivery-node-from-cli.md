@@ -77,7 +77,7 @@ This procedure covers how to install and start a `logos-delivery-module` node co
    --yes
    ```
 
-   On `logos.test`, the Delivery module runs Kademlia discovery on `libp2p_module`, and `start` fails if that module isn't installed.
+   `package install delivery_module --yes` usually installs `libp2p_module` already, as an optional dependency, so this step only makes sure the pinned version is there. On `logos.test`, the Delivery module runs Kademlia discovery on `libp2p_module`. Without it, `start` still succeeds, but the daemon log shows `failed to start discovery backend` and the node runs without Kademlia discovery.
 
 1. Write the testnet config:
 

@@ -371,7 +371,7 @@ Because the node is shared by every module on the host, `stop()` also ends the t
    nix build
    ```
 
-1. Preview the module in Logos Basecamp's standalone mode, which hosts only this module and installs `delivery_module` and the RLN modules at the revisions `flake.lock` pins:
+1. Preview the module in Logos Basecamp's standalone mode, which hosts only this module and installs `delivery_module`, `libp2p_module`, and the RLN modules at the revisions `flake.lock` pins:
 
    ```sh
    nix run

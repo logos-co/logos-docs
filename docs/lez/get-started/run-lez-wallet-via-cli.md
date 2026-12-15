@@ -301,7 +301,7 @@ These settings in `wallet_config.json` set the defaults that the fee flags overr
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `gas_limit` | `10000000` | The most execution gas a public transaction declares when you don't pass `--gas-limit`, and the budget it is simulated within. The default is the execution gas one block holds. |
-| `public_gas_margin_percent` | `25` | The execution gas a public transaction declares above the cycles its simulation measured, in percent. |
+| `public_gas_margin_percent` | `25` | The execution gas a public transaction declares above the cycles its simulation measured, as a percentage. |
 | `fee_headroom_blocks` | `5` | How many blocks of the steepest base fee rise a fee is priced to cover, for a public transaction's maximum fee and a privacy-preserving transaction's reserve. Five blocks is about 80% above the current base fees. `--fee-headroom` overrides it. |
 
 For how the wallet uses these values, see [About LEZ transaction fees](../concepts/about-lez-transaction-fees.md#how-the-wallet-builds-the-declaration).

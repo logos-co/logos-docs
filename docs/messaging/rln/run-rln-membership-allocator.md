@@ -73,7 +73,7 @@ All three modules come from the official [catalogue](../../get-started/glossary.
    logosctl package install libp2p_module rln_lez_module membership_allocation_module -y
    ```
 
-   **Expected result:** `libp2p_module` 1.1.1, `rln_lez_module` 6.3.0, and `membership_allocation_module` 0.1.0, or later.
+   **Expected result:** `libp2p_module` 1.1.2, `rln_lez_module` 6.3.1, and `membership_allocation_module` 0.1.2, or later.
 
 1. Check the daemon:
 
@@ -81,7 +81,7 @@ All three modules come from the official [catalogue](../../get-started/glossary.
    logosctl status
    ```
 
-   **Expected result:** `Status: running`.
+   **Expected result:** the daemon's entry reads `"status":"running"`.
 
 ## Step 3: Find the payer account
 
@@ -227,7 +227,7 @@ The allocator serves the testnet's RLN Relay registry and its Mix registry. This
    | `authVerifiers` | The authentication types the allocator accepts. Without it, the allocator is open to anyone. | `peer-any`. |
    | `consumedNullifiersPath` | Where spent credentials are recorded, so each one is used once. | `nullifiers.json` in the session directory. |
    | `advertiseAddrs` | Optional. Multiaddrs to advertise instead of the listen addresses. | Not set. |
-   | `confirmBudgetSec` | Optional. How long a registration may take to show on chain before the request is answered unconfirmed. Defaults to `150`. Raising it much past the client's 190-second limit for the whole exchange has no effect. | Not set. |
+   | `confirmBudgetSec` | Optional. How long a registration may take to show on chain before the request is answered unconfirmed. Defaults to `150`. Raising it much past the client's 350-second limit for the whole exchange has no effect. | Not set. |
    | `advertise` | Optional. Whether to publish the served registries through service discovery, so nodes can find the allocator. Defaults to `true`. Setting it to `true` on a node without discovery mounted is an error. | Not set, so the allocator advertises. |
 
    - If the host's network interface has a private address, the allocator would advertise that address. Add `"advertiseAddrs":["/ip4/<public-ip>/tcp/9100"]`, replacing `<public-ip>` with the host's public IP address.
@@ -344,4 +344,4 @@ A request is waiting for its registration to land on chain. This is expected whi
 ### Known constraints
 
 - Registrations are processed one at a time, and each takes about half a minute to a minute to land. A burst of new nodes is served in turn.
-- A request whose outcome is unknown, for example one that timed out, keeps that peer's credential spent, so that peer can't claim again on that registry.
+- A request whose outcome is unknown, for example one that timed out, keeps that peer's credential spent and tied to the commitment it asked for. When the peer asks again for the same commitment, the allocator answers that the membership is granted once it is active on chain, and it refuses a request for any other commitment. A registration that the sequencer rejects at once, and that is confirmed absent from the chain, frees the credential instead.

@@ -48,11 +48,11 @@ The node first asks one of the network's membership allocators, which grants a m
 ## Step 1: Install the Delivery Demo app
 
 1. In Basecamp's **Package Manager**, find **Delivery Demo** in the official catalogue and click **INSTALL**.
-1. In the **Install Package?** dialogue, click **Install anyway**.
+1. In the **Install Package?** dialogue, click **Install**.
 
-   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.1, `rln_module` 0.20.0, `rln_lez_module` 6.3.0, and `membership_allocation_client_module` 0.3.3. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
+   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.2, `rln_module` 0.20.2, `rln_lez_module` 6.3.1, and `membership_allocation_client_module` 0.3.4. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
    - Under **Optional Packages**, leave `libp2p_module` ticked.
-   - The packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
+   - Every package is signed by Logos, a publisher Basecamp trusts from the start, so the dialogue asks nothing more.
 
    **Expected result:** the **Delivery Demo** row reads **INSTALLED**. If the row shows **RETRY**, click it once more.
 
@@ -61,7 +61,7 @@ The node first asks one of the network's membership allocators, which grants a m
 1. Open **Delivery Demo** from its icon in the sidebar.
 1. In the `createNode` panel, keep `preset` set to `logos.test`, `mode` set to `Core`, and `anonymityLevel` set to `None`, then click **Call**.
 
-   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet. If an allocator answers quickly, **Membership** may already read `pending`.
+   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. While the node is still finding peers, the second badge may read `PARTIALLYCONNECTED`, as in the screenshot below, and settles on `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet. If an allocator answers quickly, **Membership** may already read `pending`.
 
    ![Delivery Demo after creating the node, with the RLN panel showing Membership unknown and 0 / 0 messages left](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-unknown.png)
 

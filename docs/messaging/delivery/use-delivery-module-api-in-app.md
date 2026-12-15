@@ -108,7 +108,7 @@ The flake input name (`delivery_module`) must exactly match the dependency name 
    ```
 
    - `delivery_module` requires `rln_module`, which brings its registry provider `rln_lez_module` and its membership client `membership_allocation_client_module`. Your build bundles all three with `delivery_module`, and the host loads them with it on every network, so you don't declare them yourself. `logos.test` uses them to rate-limit sends with RLN.
-   - On `logos.test` and `logos.dev`, `delivery_module` 0.4.2 runs Kademlia discovery on `libp2p_module`. `delivery_module` lists it only as an optional dependency, and `nix run` installs required dependencies only, so your module declares it. Without it, `start()` still succeeds, but the log shows `failed to start discovery backend` and the node runs without Kademlia discovery.
+   - On `logos.test` and `logos.dev`, `delivery_module` 0.4.2 runs Kademlia discovery on `libp2p_module`. `delivery_module` lists it only as an optional dependency, and `nix run` installs required dependencies only, so your module declares it. Without it, `start()` still returns success, but the node doesn't start: the log shows `failed to start discovery backend` and then `START_NODE failed`, and `connectionStateChanged` never fires.
 
 1. In `flake.nix`, add matching inputs:
 

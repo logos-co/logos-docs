@@ -305,4 +305,4 @@ A packet arrived with an RLN proof that didn't validate. Report it, with the log
 
 ### Known constraints
 
-- A node that isn't publicly reachable, or runs as `Edge`, is never chosen as an intermediate or exit hop.
+- A node that isn't publicly reachable, or runs as `Edge`, is never chosen as an intermediate or exit hop. Such a node can still send messages via Mix, but its acknowledgements can't reach it, meaning each send ends in `messageError`.

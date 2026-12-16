@@ -99,7 +99,7 @@ The node runs in its own `logosctl` session, which holds its configuration, modu
 1. Capture the node's events in the background. The watcher only sees events emitted after it attaches, so start it first:
 
    ```bash
-   logosctl --json watch delivery_module >> events.jsonl 2>&1 &
+   logosctl --json watch delivery_module > events.jsonl 2>&1 &
    ```
 
 1. Create a Core node on `logos.test` that sends only through Mix:

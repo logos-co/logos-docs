@@ -2,7 +2,7 @@
 title: Register an RLN membership from Basecamp
 doc_type: procedure
 user_type: gui_user
-product: lez
+product: messaging
 topics: [lez, rln]
 steps_layout: sectioned
 authors: adklempner, kashepavadan
@@ -35,7 +35,7 @@ The node first asks one of the network's membership allocators, which grants a m
 - `250000000` units of native LEZ tokens for the payer account, from one of these sources:
    - A [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) wallet you can [bridge assets](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md) from.
    - A LEZ account you already hold on the testnet Zone, with enough extra to cover the transfer's own fee.
-- [The LEZ wallet CLI installed](../get-started/run-lez-wallet-via-cli.md)
+- [The LEZ wallet CLI installed](../../lez/get-started/run-lez-wallet-via-cli.md)
 
 :::
 
@@ -48,11 +48,11 @@ The node first asks one of the network's membership allocators, which grants a m
 ## Step 1: Install the Delivery Demo app
 
 1. In Basecamp's **Package Manager**, find **Delivery Demo** in the official catalogue and click **INSTALL**.
-1. In the **Install Package?** dialogue, click **Install anyway**.
+1. In the **Install Package?** dialogue, click **Install**.
 
-   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.0, `rln_module` 0.20.0, `rln_lez_module` 6.3.0, and `membership_allocation_client_module` 0.3.3. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
+   - The dialogue lists the packages Delivery Demo needs that aren't installed yet: `delivery_module` 0.4.2, `rln_module` 0.20.3, `rln_lez_module` 6.3.2, and `membership_allocation_client_module` 0.3.5. These modules ask the allocators, hold the node's wallet, and register its membership. No extra package repository is needed.
    - Under **Optional Packages**, leave `libp2p_module` ticked.
-   - The packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
+   - Every package is signed by Logos, a publisher Basecamp trusts from the start, so the dialogue asks nothing more.
 
    **Expected result:** the **Delivery Demo** row reads **INSTALLED**. If the row shows **RETRY**, click it once more.
 
@@ -61,7 +61,7 @@ The node first asks one of the network's membership allocators, which grants a m
 1. Open **Delivery Demo** from its icon in the sidebar.
 1. In the `createNode` panel, keep `preset` set to `logos.test`, `mode` set to `Core`, and `anonymityLevel` set to `None`, then click **Call**.
 
-   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet. If an allocator answers quickly, **Membership** may already read `pending`.
+   **Expected result:** the status badges read `RLN READY` and `CONNECTED`. While the node is still finding peers, the second badge may read `PARTIALLYCONNECTED`, as in the screenshot below, and settles on `CONNECTED`. The **RLN** panel shows **Membership** `unknown` and **Messages left this epoch** `0 / 0`, because the node has no membership yet. If an allocator answers quickly, **Membership** may already read `pending`.
 
    ![Delivery Demo after creating the node, with the RLN panel showing Membership unknown and 0 / 0 messages left](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-unknown.png)
 
@@ -81,10 +81,14 @@ The membership is stored with the node's keystore in Basecamp's data directory. 
 
 Creating the Delivery node also creates a related LEZ wallet and derives a payer account from it. If no allocator grants a membership, the payer has to pay for the registration.
 
-1. Read the payer account ID from the wallet in Basecamp's data directory. On Linux, with the default data directory:
+1. Read the payer account ID from the wallet in Basecamp's data directory:
 
    ```bash
+   # On Linux, with the default data directory
    cat ~/.local/share/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home/payer.json
+
+   # On macOS
+   cat ~/Library/Application Support/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home/payer.json
    ```
 
    **Expected result:** a 64-character hex account ID.
@@ -107,7 +111,7 @@ Creating the Delivery node also creates a related LEZ wallet and derives a payer
    print("1" * ((len(h) - len(h.lstrip("0"))) // 2) + s)' $ACCOUNT
    ```
 
-1. The payer is a new account, so fund it by its initial key, not its account ID. To read the initial key, [install the wallet CLI](../get-started/run-lez-wallet-via-cli.md) and run it on a copy of the payer's wallet folder, replacing `<BASE58>` with the value above:
+1. The payer is a new account, so fund it by its initial key, not its account ID. To read the initial key, [install the wallet CLI](../../lez/get-started/run-lez-wallet-via-cli.md) and run it on a copy of the payer's wallet folder, replacing `<BASE58>` with the value above:
 
      ```bash
      cp -r ~/.local/share/Logos/LogosBasecamp/module_data/rln_lez_module/*/wallet-home /tmp/payer-wallet
@@ -115,13 +119,30 @@ Creating the Delivery node also creates a related LEZ wallet and derives a payer
      rm -r /tmp/payer-wallet
      ```
 
+   **Expected result:** the output ends with the initial key, 66 hex characters that start with `00`:
+
+   ```text
+   initial key <66-hex-characters>
+   ```
+
+   The initial key is the key type (`00`) followed by the 32-byte key commitment.
+
+1. Encode the payer's deposit code, the metadata that names the payer in a bridge deposit. Replace `<INITIAL_KEY>` with the initial key from the previous step:
+
+   ```bash
+   python3 -c "import sys;A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n=int('0100'+sys.argv[1],16);s='';exec('while n:n,r=divmod(n,58);s=A[r]+s');print(s)" <INITIAL_KEY>
+   ```
+
+   **Expected result:** a base58 string of exactly 47 characters. It encodes the bytes `01 00 00` followed by the key commitment, the layout the [LEZ bridge](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/programs/bridge/core/src/deposit.rs) accepts.
+
 ## Step 5: Fund the payer account
 
 To register, the payer must hold the registry's price plus a fee reserve. At the testnet's current fees that is `187800000` native units in total: a price of `6000000` for the `logos.test` rate of 600 messages per epoch, and a fee reserve of `181800000`. The reserve follows the chain's fees, so sending `250000000` leaves headroom. The registration spends the price and the transaction's fee, and the rest stays in the payer account.
 
 1. Send `250000000` native units to the payer account.
 
-   - To bridge from the Logos Blockchain, follow [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md), but use `0100` followed by the payer's initial key as the deposit's metadata, encoded in base58 for the Basecamp app. A deposit is credited on LEZ only once it is final on the blockchain.
+   - To bridge from the Logos Blockchain, [submit a deposit with Channel Deposit](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#submit-a-deposit-with-channel-deposit), and paste the payer's deposit code from Step 4 as **Metadata**. The payer isn't an account in the LEZ Wallet app, so the **Bridge** form can't name it. The LEZ credits a deposit before the block that includes it is final, usually within minutes.
+   - For instructions on transferring tokens from an existing LEZ account, see [Transfer native tokens on the LEZ](../../lez/transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id).
 
 1. Check the payer's balance. Replace `<BASE58>` with the value from Step 4:
 
@@ -163,4 +184,4 @@ No allocator granted a membership, and the payer holds less than the node waits 
 
 ### The balance check returns `0` long after a bridge deposit
 
-The deposit isn't final on the blockchain yet. Wait, and check that the deposit's metadata was `0100` followed by the payer's initial key, as in [Step 5](#step-5-fund-the-payer-account). A deposit whose metadata is the account ID is never credited.
+The LEZ credits a deposit before the block that includes it is final, usually within minutes, so a balance still at `0` after half an hour points at the metadata. Check that the deposit's **Metadata** was the payer's 47-character deposit code from [Step 4](#step-4-find-the-payer-initial-key): the bytes `01 00 00` followed by the payer's key commitment. A deposit whose metadata is the account ID, the initial key without the `01 00` prefix, or an initial key read with a wallet CLI from before LEZ `v0.4.0` can't be decoded, so it is never credited.

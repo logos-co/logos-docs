@@ -24,6 +24,12 @@ This procedure covers how to create a shared [private account](../../get-started
 
 This feature is 1-of-n at the key layer: any GMS holder can derive every key and spend the account. Threshold gating must be implemented at the [program](../../get-started/glossary.md#program) layer. View-only membership is not supported—any GMS holder gets both viewing and spending capability.
 
+Every member sees everything in a shared account, and a member can't be removed from a group. To exclude someone, move the funds to an account of a new group with a new GMS.
+
+:::warning[Keep the GMS]
+The GMS is random, not derived from your wallet's recovery phrase, so `wallet restore-keys` doesn't restore groups or their shared accounts. Back up the wallet's `storage.json`, in the wallet directory, which holds each group's GMS. It's encrypted under the wallet password if you set one.
+:::
+
 :::info[Prerequisites]
 
 - A supported OS:
@@ -82,6 +88,10 @@ The group owner creates a local group with a fresh random GMS, then derives a sh
        --seed <32-byte-hex> --program-id <program-id-hex> --label shared-pda
      ```
 
+     :::warning
+     In LEZ v0.4.1, the PDA form derives the account ID as if the program's account ID were the bytes of its image ID, which holds only for programs built into a test state. For a program deployed with `wallet program-loader`, the account ID that the wallet prints doesn't match the program's PDA on chain. Every member still derives the same keys.
+     :::
+
 ## Step 3: Invite a new member by sealing the GMS
 
 The owner seals the GMS to each new member's sealing public key using ML-KEM-768. The sealed GMS is safe to transmit over any channel.
@@ -113,6 +123,7 @@ The new member unseals the GMS using their local sealing secret key and derives 
    ```
 
    - With the same `--derivation-id`, this produces the same account ID, NPK, VPK, NSK, and VSK as the owner's account derived in Step 2.
+   - The account may have received funds before this wallet existed, so adding a shared account from a joined group moves the wallet's sync position back to the first block. The next `wallet account sync-private` reads the whole chain, which can take a while.
    - For a shared private PDA, run the PDA form with the owner's `--seed` and `--program-id` values instead:
 
      ```sh

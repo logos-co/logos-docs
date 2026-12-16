@@ -62,18 +62,18 @@ In this tutorial, you will:
     logosctl module ls
     ```
 
-    - If it isn't listed, install it from the [catalogue](../../get-started/glossary.md#catalogue), pinned to version 3.1.0, and load it:
+    - If it isn't listed, install it from the [catalogue](../../get-started/glossary.md#catalogue), pinned to version 3.1.1, and load it:
 
     ```sh
     logosctl catalog refresh
-    logosctl package install storage_module --version 3.1.0 --yes
+    logosctl package install storage_module --version 3.1.1 --yes
     logosctl module load storage_module
     ```
 
     - A `module load` sent before the daemon is ready fails with an RPC or missing client config error. If that happens, check `logosctl status` again and retry.
 
     :::note
-    Individual module package versions (for example, Storage module version 3.1.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
+    Individual module package versions (for example, Storage module version 3.1.1) are pinned independently and do not necessarily match the testnet version number (0.4.0).
     :::
 
 1.  Check whether the Storage node is already running:

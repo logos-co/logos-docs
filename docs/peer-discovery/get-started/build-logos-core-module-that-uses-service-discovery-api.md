@@ -17,7 +17,7 @@ sidebar_position: 5
 #### Get started with typed, service-keyed peer lookups in a live Logos network.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Applications on the Logos network need a protocol-agnostic way to find peers offering specific services—[mix](../../get-started/glossary.md#mix) nodes, relay nodes, storage providers—at runtime without hard-coding topology or peer lists. The Service Discovery API enables any Logos Core [module](../../get-started/glossary.md#module) to perform typed, service-keyed peer lookups that work from lightweight client nodes that do not participate in DHT routing, unblocking any app that needs to wire itself into a live Logos network service. This procedure covers how to write and run a Logos Core module that calls the `libp2p_module` Service Discovery API to advertise a named service to the network and discover other peers offering that same service.
@@ -49,10 +49,10 @@ Applications on the Logos network need a protocol-agnostic way to find peers off
 
 Build and run the self-contained two-node demo to confirm the module and its C bindings are working before writing your own module.
 
-1. Clone the repository at the [`v1.1.1`](https://github.com/logos-co/logos-libp2p-module/releases/tag/v1.1.1) release and enter the project directory:
+1. Clone the repository at the [`v1.1.2`](https://github.com/logos-co/logos-libp2p-module/releases/tag/v1.1.2) release and enter the project directory:
 
    ```sh
-   git clone --branch v1.1.1 https://github.com/logos-co/logos-libp2p-module
+   git clone --branch v1.1.2 https://github.com/logos-co/logos-libp2p-module
    cd logos-libp2p-module
    ```
 
@@ -204,10 +204,10 @@ Run the scaffold tool from the parent directory to generate the module skeleton,
 
    ```nix
    inputs = {
-     logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.3";
+     logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      nix-bundle-lgx.url = "github:logos-co/nix-bundle-lgx";
      libp2p_module = {
-       url = "github:logos-co/logos-libp2p-module/v1.1.1";
+       url = "github:logos-co/logos-libp2p-module/v1.1.2";
        inputs.logos-module-builder.follows = "logos-module-builder";
      };
    };

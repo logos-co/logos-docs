@@ -78,7 +78,7 @@ To enforce a consistent style, every document in this project must follow the ru
 | Type | Purpose | Use when... | Template |
 |:---|:---|:---|:---|
 | Procedure | Walk through a goal-oriented workflow step by step. | The reader needs to complete a specific task they already understand. | [Procedure template](./resources/templates/procedure-template.md) |
-| Concept | Explain what something is and how it works. | The reader needs to understand a system, component, or idea before acting. | Coming soon... |
+| Concept | Explain what something is and how it works. | The reader needs to understand a system, component, or idea before acting. | [Concept template](./resources/templates/concept-template.md) |
 | Reference | Provide structured lookup information. | The reader needs to check a flag, parameter, API field, or config option. | Coming soon... |
 | Troubleshooting | Diagnose and fix problems. | The reader hit an error and needs symptom-to-fix guidance. | Coming soon... |
 

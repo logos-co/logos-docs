@@ -146,6 +146,28 @@ The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequen
 
 The delay is caused by Logos Blockchain's block finality time. The indexer only processes finalised blocks from the L1 node, so transactions sent through the sequencer are not visible until the corresponding block is finalised. This is expected behaviour.
 
+### Why doesn't the indexer return a private account's state?
+
+The chain holds only a commitment and an encrypted note for each [private account](../../get-started/glossary.md#private-account), and the indexer doesn't have the keys to open them. No RPC method returns a private account's state. Only a wallet that holds the account's keys can read it, after `wallet account sync-private`.
+
+### Why can't I find a transaction I submitted?
+
+The indexer only knows about transactions that were included in a finalised block. A transaction that's missing may still be on its way, or it may have been refused, for example when the public part of a privacy-preserving transaction fails and nothing pays its fee. Nothing records a refusal, so the indexer can't tell the two apart. Decide how long to wait before you treat a missing transaction as refused.
+
+To check a transaction before its block is final, call the sequencer's `getTransactionReceipt` on port `3040` instead. The sequencer answers from the latest block, which can still change until it's final.
+
+### How do I tell a failed transaction from a successful one?
+
+Read its receipt with `getTransactionReceipt`. A reverted transaction stays in its block and still pays its fee, but its receipt has `success: false`. The receipt doesn't say why the transaction reverted.
+
+```sh
+curl -X POST http://localhost:8779 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"getTransactionReceipt","params":["<tx-hash>"],"id":1}'
+```
+
+The result is `null` for a transaction the indexer hasn't seen, and for the fee and clock transactions at the end of each block.
+
 ### How do I change the indexer configuration?
 
 The indexer config used by `just run-indexer` is located at [lez/indexer/service/configs/debug/indexer\_config.json](https://github.com/logos-blockchain/logos-execution-zone/blob/v0.4.1/lez/indexer/service/configs/debug/indexer_config.json) (a `lez/configs/docker-all-in-one/indexer_config.json` variant is used for the Docker setup). Two fields control connectivity:

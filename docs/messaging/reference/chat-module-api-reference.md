@@ -9,7 +9,7 @@ sidebar_position: 100
 description: Look up every method, event and record the Chat module exposes.
 custom_edit_url: https://github.com/logos-co/logos-chat-module/blob/master/rust-lib/chat_module.lidl
 source_repo: logos-co/logos-chat-module
-source_version: v0.4.0
+source_version: v0.4.1
 ---
 
 # Chat module API reference
@@ -17,8 +17,8 @@ source_version: v0.4.0
 #### Look up every method, event and record the Chat module exposes.
 
 :::note[Mirrored page]
-This page mirrors the [API reference](https://logos-co.github.io/logos-chat-module/v0.4.0/pages/api_reference.html) published with
-`logos-chat-module` v0.4.0, and is regenerated automatically after each release. To change it, edit
+This page mirrors the [API reference](https://logos-co.github.io/logos-chat-module/v0.4.1/pages/api_reference.html) published with
+`logos-chat-module` v0.4.1, and is regenerated automatically after each release. To change it, edit
 the source in [`logos-co/logos-chat-module`](https://github.com/logos-co/logos-chat-module), not this page.
 :::
 

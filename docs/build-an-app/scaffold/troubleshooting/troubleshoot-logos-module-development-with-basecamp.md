@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Diagnose the failures that show up while iterating on a module.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.4.0** built from `master` at commit `d4b15ff`, and Basecamp **0.3.0**.
+This document is accurate for `logos-scaffold` **0.5.0** and Basecamp **0.3.0**, the only Basecamp release scaffold 0.5.0 supports.
 :::
 
 Most problems in the [module](../../../get-started/glossary.md#module) development loop share a shape: the build succeeds, no error is printed, and the running application does not do what the source says it should. This page maps those symptoms to their causes.
@@ -382,7 +382,7 @@ TMPDIR=/tmp/bc-a XDG_RUNTIME_DIR=/tmp/bc-a LogosBasecamp --user-dir /tmp/basecam
 TMPDIR=/tmp/bc-b XDG_RUNTIME_DIR=/tmp/bc-b LogosBasecamp --user-dir /tmp/basecamp-b &
 ```
 
-Launching the same scaffold profile twice in parallel is not supported. If two instances still collide on a port after isolation, that is a module-level issue worth reporting against the module that owns the port.
+Launching the same scaffold profile twice in parallel is not supported. `launch` assigns no module ports, so give each profile its own port for a module that binds one, through `[basecamp.profiles.<name>.env]`, for example a distinct `LOGOS_STORAGE_API_PORT` for `alice` and `bob`. See [Launch environment](../reference/logos-scaffold-basecamp-configuration-reference.md#launch-environment).
 
 ## Profiles share state on macOS
 

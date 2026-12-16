@@ -17,7 +17,7 @@ sidebar_position: 2
 #### Move tokens between Logos Blockchain and a Zone using channels and the Zone SDK.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 [Logos Zones](../concepts/about-zones.md) are customizable, high-performance blockchains for applications built on Logos. [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) [notes](../../get-started/glossary.md#note) can be bridged from [Bedrock](../concepts/about-bedrock.md) to Zones. A Zone's [channel](../../get-started/glossary.md#channel) holds the bridged funds as [**channel notes**](../../get-started/glossary.md#channel-note): ledger notes registered to the channel, which only the channel's accredited keys can spend.
@@ -32,7 +32,7 @@ Bridging has two directions:
 :::info[Prerequisites]
 
 - A running [Logos Blockchain node](../get-started/run-blockchain-node-from-cli.md) reachable over HTTP, with a funded key in its wallet to pay transaction fees.
-- The Zone SDK (`lb_zone_sdk`) and `lb_core` crates from release 0.3.2 added to your project.
+- The Zone SDK crate (`lb_zone_sdk`) from [`logos-zone-sdk`](https://github.com/logos-blockchain/logos-zone-sdk/tree/v0.2.1) v0.2.1, and the `lb_core` crate from `logos-blockchain` 0.4.0, the release that Zone SDK version builds against, added to your project.
 - You have completed the [Zone SDK inscription tutorial](./inscribe-data-on-chain-using-zone-sdk.md).
 :::
 
@@ -46,7 +46,7 @@ Bridging has two directions:
 
 A channel is created automatically the first time an operation references a previously unseen `ChannelId`. Whoever signs that first operation becomes the sole accredited key, and the channel starts with `configuration_threshold = 1`, `transfer_threshold = 1`, and no channel notes.
 
-1. Generate a [`Ed25519Key`](https://github.com/logos-blockchain/logos-blockchain/blob/0.3.2/kms/keys/src/keys/ed25519/mod.rs) for your sequencer. The private key is used to sign inscriptions and channel operations, while the public key defines the `ChannelId`. An example implementation is shown below:
+1. Generate a [`Ed25519Key`](https://github.com/logos-blockchain/logos-blockchain/blob/0.4.0/kms/keys/src/keys/ed25519/mod.rs) for your sequencer. The private key is used to sign inscriptions and channel operations, while the public key defines the `ChannelId`. An example implementation is shown below:
 
    ```rust
    // Generate Ed25519 key pair
@@ -167,7 +167,7 @@ A deposit happens when a Bedrock user submits a transaction with a `ChannelDepos
    - Deposits in `deposits` are observations, not finalised state: a branch change can surface the same deposit again or reorg it out.
    - If the deposit is not on the current branch, `publish_pin_deposit` returns `Error::Network` and posts nothing. Pin it again on a later event.
    - The pin surfaces as `ChannelUpdateTx::PinDeposit` in `channel_update.adopted()`, and in `channel_update.orphaned()` if it is shed, in which case pin it again.
-   - `DepositLifecyclePolicy` in `tests/src/cucumber/steps/zone/operations/deposit_policy.rs` in the `logos-blockchain` repository is the reference implementation.
+   - `DepositLifecyclePolicy` in `tests/zone-sdk/src/cucumber/steps/zone/operations/deposit_policy.rs` in the `logos-zone-sdk` repository is the reference implementation.
 
 ## Step 3: Submit a withdrawal
 

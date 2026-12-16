@@ -19,6 +19,7 @@ EmPoWering
 [Oo]nboarding
 [Pp]rebuilt
 [Pp]reimage
+[Pp]rovers?
 [Pp]seudonymity
 [Rr]einstall(s|ed|ing)?
 [Rr]escan
@@ -78,7 +79,7 @@ deanonymise
 definition's
 deployable
 deployment's
-deshielded
+[Dd]eshield(ed|s)?
 devnet
 dir
 dirs

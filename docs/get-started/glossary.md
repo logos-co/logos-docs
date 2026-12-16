@@ -288,7 +288,7 @@ Traffic routing used to improve privacy properties.
 
 ### Mixnet
 
-A privacy-preserving network layer, which uses traffic routing to improve privacy properties. See [Mixnet](../mixnet/get-started/send-anonymised-messages-over-the-mix-network.md).
+A privacy-preserving network layer, which uses traffic routing to improve privacy properties. See [Mix](../storage/concepts/mix.md).
 
 ### Module
 

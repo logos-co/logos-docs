@@ -224,16 +224,22 @@ const config: Config = {
             from: '/build-an-app/build-modules/readme',
             to: '/core/build-modules/build-and-run-a-logos-core-module',
           },
-          // Shortened canonical URLs. The page now lives at the short path
-          // (frontmatter `slug`), and the long path it used to own is kept
-          // alive here because it is spoken in a published demo video and
-          // embedded in in-app feedback links. Docusaurus's redirect page
-          // carries the query string and hash across, so deep links to a
-          // named step still land on that step.
+          // Removed atomic swaps proof-of-concept walkthrough. Both of its
+          // URLs are spoken in a published demo video and embedded in in-app
+          // feedback links, so they keep landing on Basecamp's install page.
           {
-            from: '/basecamp/swap-eth-and-lez-tokens-in-logos-basecamp',
-            to: '/basecamp/atomic-swaps-poc',
+            from: [
+              '/basecamp/atomic-swaps-poc',
+              '/basecamp/swap-eth-and-lez-tokens-in-logos-basecamp',
+            ],
+            to: '/basecamp/install-logos-basecamp',
           },
+          // RLN pages moved from the LEZ section to Messaging.
+          ...[
+            'register-rln-membership-from-basecamp',
+            'register-rln-membership-on-lez-with-delivery-node',
+            'run-rln-membership-allocator',
+          ].map((page) => ({from: `/lez/rln/${page}`, to: `/messaging/rln/${page}`})),
           // Removed Zone SDK tutorial (and its earlier `dapp` URL), superseded
           // by the Logos SQL guide.
           {
@@ -318,6 +324,25 @@ const config: Config = {
           {
             from: '/storage/get-started/run-mix-network-of-storage-nodes',
             to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
+          },
+          // Removed pages: LEZ v0.4.0 dropped cross-zone messaging
+          // (logos-execution-zone#1147), and Chat can't run over Mix.
+          {
+            from: '/lez/cross-zone/send-verified-messages-between-lez-zones',
+            to: '/lez',
+          },
+          {
+            from: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
+            to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
+          },
+          // The fee procedures became the About LEZ transaction fees concept page.
+          {
+            from: '/lez/programs/calculate-fees-for-public-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
+          },
+          {
+            from: '/lez/programs/calculate-fees-for-privacy-preserving-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
           },
         ],
       } satisfies PluginClientRedirects.Options,

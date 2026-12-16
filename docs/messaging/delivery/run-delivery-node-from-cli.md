@@ -61,12 +61,12 @@ This procedure covers how to install and start a `logos-delivery-module` node co
 
    ```bash
    logosctl package install delivery_module \
-   --version 0.4.0 \
+   --version 0.4.2 \
    --yes
    ```
 
    :::note
-   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
+   Individual module [package](../../get-started/glossary.md#package) versions (for example, Delivery module version 0.4.2) are pinned independently and do not necessarily match the testnet version number (0.4.0).
    :::
 
 1. Write the testnet config:
@@ -137,7 +137,7 @@ Query the node's discv5 ENR to confirm it booted with a network identity and joi
 1. Run the [health query](https://github.com/logos-co/logos-delivery-module/blob/master/docs/pages/query-node.md):
 
    ```bash
-   logosctl call delivery_module getNodeInfo MyENR --json | jq
+   logosctl call delivery_module getNodeInfo ENR --json | jq
    ```
 
    Expected output:
@@ -173,4 +173,4 @@ The daemon may not have finished starting. Wait a few seconds after `logosctl da
 ## Next steps
 
 - [Use the Delivery module API in an app](./use-delivery-module-api-in-app.md)
-- [Register an RLN membership on LEZ with a Delivery node](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md)
+- [Register an RLN membership on LEZ with a Delivery node](../rln/register-rln-membership-on-lez-with-delivery-node.md)

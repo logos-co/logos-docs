@@ -77,6 +77,14 @@ If you don't want to run your own LEZ explorer instance, navigate instead to the
 
 Block production takes up to one minute after the stack starts. Refresh the page manually; live updates are not yet implemented.
 
+### Why doesn't a transaction I just sent appear?
+
+The Explorer reads from the LEZ Indexer, which only processes finalised blocks. A transaction appears once its block is final. A transaction that the sequencer refused never appears, because it's in no block.
+
+### Why doesn't a private account show its balance?
+
+The chain holds only a commitment and an encrypted note for each [private account](../../get-started/glossary.md#private-account), so the Explorer, like the indexer, can't show its state. Read a private account from a wallet that holds its keys, with `wallet account sync-private` followed by `wallet account get`.
+
 ### Why does LEZ Explorer fail to load block data?
 
 Confirm that the LEZ Indexer is running and reachable. By default, the Explorer connects to `http://localhost:8779`. Check that `just run-indexer` is active in its terminal and that no firewall rule is blocking port `8779`.

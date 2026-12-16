@@ -1,0 +1,886 @@
+{
+  "task_id": "20261216T053321-dff1f6",
+  "org": "logos-co",
+  "repo": "logos-docs",
+  "domain": "guide",
+  "domains": [
+    "guide"
+  ],
+  "branch": "bork/proof/20261216T053321-dff1f6",
+  "unit": [
+    "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md"
+  ],
+  "workflow": "audit-guide",
+  "input": {
+    "path": "inflight/20261216T053321-dff1f6.input.json",
+    "sha256": "28e3c890decd8835b344c5ca56b344807492aa9f6f5dbd6eb51bcb5ab1aa5b20"
+  },
+  "environment": {
+    "producer": "claude/claude-opus-5-5",
+    "verifier": "codex",
+    "reporter": "claude/claude-opus-5-5",
+    "claude_version": "2.1.337 (Claude Code)",
+    "codex_version": "codex-cli 0.174.0",
+    "image_id": "sha256:6334758f55a4122f5b741a36903f5199f24ef1d1f21e625ab52b6560bf483d54",
+    "host": "Skritek"
+  },
+  "base": "a1ba558c65544212abb94d2d8c03100c929afec0",
+  "base_sha": "a1ba558c65544212abb94d2d8c03100c929afec0",
+  "generated": "2026-12-16T05:45:04Z",
+  "producer": "claude/claude-opus-5-5",
+  "verifier": "codex",
+  "verifier_refused": null,
+  "reporter": "claude/claude-opus-5-5",
+  "proof_changes": {
+    "reverted": [],
+    "unit": [],
+    "other": []
+  },
+  "gate_sha": "92b41c57015cd87c63fcf9887c342b0cf2e78989",
+  "gate_base": "a1ba558c65544212abb94d2d8c03100c929afec0",
+  "gate_setup": null,
+  "gate_env": {
+    "tools": {}
+  },
+  "image": {
+    "id": "sha256:6334758f55a4122f5b741a36903f5199f24ef1d1f21e625ab52b6560bf483d54",
+    "source": "1cf0d0addb74c17b5296ec9781572ee4c512de41c1b595b6f6ee2c5303960abf",
+    "name": "bork/worker:latest"
+  },
+  "reader": {
+    "repaired": 0,
+    "cut": 0,
+    "unshaped": 0,
+    "folded": 0
+  },
+  "findings_count": 16,
+  "confirmed_count": 10,
+  "findings": [
+    {
+      "id": "20261216T053321-dff1f6/1",
+      "domain": "guide",
+      "class": "missing-prerequisite",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "FUSE prerequisite runs apt install before any apt-get update, so it fails on a fresh host",
+      "claim": "The Prerequisites tell the reader to run 'sudo apt install fuse libfuse2t64' before Step 1. On a fresh Ubuntu host the apt package lists are still empty at that point, so apt cannot find libfuse2t64 and exits 100. The guide only runs apt-get update later, in Step 1. Without FUSE the logosctl AppImage cannot run.",
+      "fingerprint": "sha256:99051bbfc1b262bb80a32c55fe7b7bbbb7b4848290334c8c3f63fd0d72cc918b",
+      "handle": "F-99051bbf",
+      "fp_version": 1,
+      "evidence": "The prerequisite is the first package command the guide gives, and nothing before it refreshes the apt lists; on a freshly provisioned host they are empty, so the install cannot resolve the package.\n\nExplore log n=1: /var/lib/apt/lists was empty before the run. Log n=3 ran the prerequisite exactly as written at line 50, 'sudo apt install fuse libfuse2t64': rc 100, stderr 'Error: Unable to locate package libfuse2t64' (log/3.err). After Step 1's 'apt-get update' block (n=5, rc 0), 'apt-get install -y fuse libfuse2t64' (n=6) exited 0.\n\nReplay on a rebuilt machine: step 1-fuse (deviation, needs 1-apt, adds -y) held, exit 0, 'Setting up libfuse2t64:amd64 (2.9.9-9build1)'. The guide's command has no -y either, so it also stops for a prompt in a script.",
+      "fix_hint": "Make the prerequisite 'sudo apt-get update && sudo apt-get install -y fuse libfuse2t64', or drop it from the Prerequisites and add fuse and libfuse2t64 to Step 1's 'apt-get install -y curl jq tar' line, after apt-get update. Test: on a host whose /var/lib/apt/lists is empty, the prerequisite as written exits 100 and the corrected one exits 0.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            50,
+            50
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/1/repro.sh",
+        "cmd": "bash bork-proof/1/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "aded.\nNeed to get 93.0 kB of archives.\nAfter this operation, 341 kB of additional disk space will be used.\nGet:1 https://mirror.hetzner.com/ubuntu/packages resolute/universe amd64 fuse all 3.18.2-1 [1,840 B]\nGet:2 https://mirror.hetzner.com/ubuntu/packages resolute/universe amd64 libfuse2t64 amd64 2.9.9-9build1 [91.2 kB]\nFetched 93.0 kB in 0s (2,635 kB/s)\nSelecting previously unselected package fuse.\r\n(Reading database… \r(Reading database… 5%\r(Reading database… 10%\r(Reading database… 15%\r(Reading database… 20%\r(Reading database… 25%\r(Reading database… 30%\r(Reading database… 35%\r(Reading database… 40%\r(Reading database… 45%\r(Reading database… 50%\r(Reading database… 55%\r(Reading database… 60%\r(Reading database… 65%\r(Reading database… 70%\r(Reading database… 75%\r(Reading database… 80%\r(Reading database… 85%\r(Reading database… 90%\r(Reading database… 95%\r(Reading database… 100%\r(Reading database… 52235 files and directories currently installed.)\r\nPreparing to unpack …/archives/fuse_3.18.2-1_all.deb…\r\nUnpacking fuse (3.18.2-1)…\r\nSelecting previously unselected package libfuse2t64:amd64.\r\nPreparing to unpack …/libfuse2t64_2.9.9-9build1_amd64.deb…\r\nAdding “diversion of /lib/x86_64-linux-gnu/libfuse.so.2 to /lib/x86_64-linux-gnu/libfuse.so.2.usr-is-merged by libfuse2t64”\r\nAdding “diversion of /lib/x86_64-linux-gnu/libfuse.so.2.9.9 to /lib/x86_64-linux-gnu/libfuse.so.2.9.9.usr-is-merged by libfuse2t64”\r\nAdding “diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.usr-is-merged by libfuse2t64”\r\nAdding “diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1.usr-is-merged by libfuse2t64”\r\nUnpacking libfuse2t64:amd64 (2.9.9-9build1)…\r\nSetting up fuse (3.18.2-1)…\r\nSetting up libfuse2t64:amd64 (2.9.9-9build1)…\r\nRemoving “diversion of /lib/x86_64-linux-gnu/libfuse.so.2 to /lib/x86_64-linux-gnu/libfuse.so.2.usr-is-merged by libfuse2t64”\r\nRemoving “diversion of /lib/x86_64-linux-gnu/libfuse.so.2.9.9 to /lib/x86_64-linux-gnu/libfuse.so.2.9.9.usr-is-merged by libfuse2t64”\r\nRemoving “diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.usr-is-merged by libfuse2t64”\r\nRemoving “diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1.usr-is-merged by libfuse2t64”\r\nProcessing triggers for libc-bin (2.43-2ubuntu2.8)…\r\n\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\n\nRunning kernel seems to be up-to-date.\n\nNo services need to be restarted.\n\nNo containers need to be restarted.\n\nNo user sessions are running outdated binaries.\n\nNo VM guests are running outdated hypervisor (qemu) binaries on this host."
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Log 3 is tagged agent, not guide, and the ledger therefore says failed_in_log:false. I compared its literal command with the inline prerequisite at line 50. Both read 'sudo apt install fuse libfuse2t64'. Log 1 showed no apt lists and only the ADX check intervened. Log 3 exited 100 with 'Error: Unable to locate package libfuse2t64'. Logs 5 and 6 succeeded after updating the lists. Rebuilt 1-apt then 1-fuse exited 0 and printed 'Setting up libfuse2t64:amd64 (2.9.9-9build1)'. That supports the ordering defect. The switch to apt-get and -y also accommodates automation. No prompt failure was demonstrated."
+        }
+      ],
+      "step": "1-fuse",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/1.patch",
+        "sha256": "baec6399deb051cf7dabdbdf8449ad6e7e5f7a1f70dbc799030f64d80aba1c16",
+        "paths": [
+          "bork-proof/1/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/2",
+      "domain": "guide",
+      "class": "command-fails",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Mix downloadToUrl right after Storage starts times out with exit 4; the tip names another error",
+      "claim": "Step 6.4 runs a mix downloadToUrl soon after Storage starts. In the replay the guide's command timed out after 20000 ms and logosctl exited 4, while the guide says the file streams to disk. Its fresh-node tip covers only '\"error\":\"Failed to start download.\"' and a 10-second wait, so a reader who meets the timeout is not told what to do. In the exploration the same block worked on a node that had been up longer, so the failure is intermittent.",
+      "fingerprint": "sha256:7430994eff0d9728a7152616151183a1991b9c2249e98beba1e5c5518482dcc1",
+      "handle": "F-7430994e",
+      "fp_version": 1,
+      "evidence": "On a Storage node about 30 s old with no mix relays yet ('Starting node with Mix relay pool count=0'), the mix download's manifest request stays in flight longer than logosctl's 20 s call timeout, so the call fails instead of streaming.\n\nReplay, rebuilt machine, step 6-mix, first attempt (the guide's block as written, lines 540-548): 'remove' returned success, then '{\"code\":\"METHOD_FAILED\",\"error\":{\"code\":\"timeout\",\"message\":\"call to 'storage_module.downloadToUrl' timed out after 20000ms\"...},\"status\":\"error\"}', exit 4. Storage had started at 03:16:08 (6-start) and the direct download (6-download) succeeded at 03:16:18. storage.log (log n=132-133) shows 'Network reachability changed ... current=NotReachable' at 03:16:23, 'Relay connectivity established' the same second, and the StorageDownloadManifestReq still in flight at 35-45 s. The repair agent judged the fault the guide's (n=134-135).\n\nThe repaired step retried, but its second attempt exited 1 at 'rm: cannot remove ./farewell-to-westphalia.pdf: No such file or directory' before any retry; that failure is the step file's, not the guide's, and left 6-mix failed and 6-mix-file blocked. So the replay never showed the retry the fix proposes succeeding. In exploration the block worked (n=42 rc 0; n=44 the file reached 2276462 bytes in about 50 s).",
+      "fix_hint": "Extend the tip at line 554: on a freshly started node, downloadToUrl can also fail with 'timed out after 20000ms' (exit 4) while the mix relays connect; wait about a minute and run downloadToUrl again. Use 'rm -f' in the block so it can be run again after a failed attempt. Test: run Step 6.2 then Step 6.4 straight away on a new node, follow the tip, and confirm the file reaches its full size.",
+      "found_by": "claude",
+      "status": "unconfirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            538,
+            555
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/2/repro.sh",
+        "cmd": "bash bork-proof/2/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 1,
+          "expect": "nonzero",
+          "demonstrated": true,
+          "output": "\nrm: cannot remove './farewell-to-westphalia.pdf': No such file or directory"
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "unclear",
+          "note": "The timeout and missing troubleshooting case are real. Guide log 42 exited 0 and logs 43–44 show the mix file grew from 0 to 2276462 bytes. In the rebuilt run 6-running was true, 6-file was complete, then the original 6-mix removed the file and returned 'timed out after 20000ms' (exit 4 in repairs.jsonl). Logs 126, 130 and 132–133 show a missing file, a manifest failure, a reachability change and a pending request. They do not isolate a startup race from a network failure. The repair repeated the removal and exited 1 at 'No such file or directory' before any retry. 6-mix-file was blocked. The guide says to repeat downloadToUrl alone. A successful retry of just that call followed by a complete file on the same machine would help establish the remedy. The repair's second failure belongs to the replay script."
+        }
+      ],
+      "step": "6-mix",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/2.patch",
+        "sha256": "0a3ffa3b06c3c70414c956c3e4d9ef209989f21d7593558fbc6fab35fcbc41f9",
+        "paths": [
+          "bork-proof/2/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/3",
+      "domain": "guide",
+      "class": "output-differs",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 5.4 says Online in about an hour; a new node took over 2 h (block download plus bootstrap)",
+      "claim": "Step 5.4 says the node takes about an hour to finish bootstrapping and reach Online. On the testnet at blockchain_module 0.4.3 it took more than two hours, in both the exploration and the replay: about 67 minutes of Initial Block Download, then about 64 minutes of Prolonged Bootstrap Period. A reader who moves on to mining after an hour can call pow_status before Online, which the guide itself warns hangs the RPC.",
+      "fingerprint": "sha256:ff64cae4d1fd06509a290867409ec443413dcc4e06da9a823abb17ee559bfac1",
+      "handle": "F-ff64cae4",
+      "fp_version": 1,
+      "evidence": "The node reaches Online only after two phases, block download and a Prolonged Bootstrap Period of about an hour; the guide's figure covers roughly one of them.\n\nExploration: the blockchain log (n=86) shows the last IBD start at 00:43:39 and 'IBD completed ... entering ProlongedBootstrapPeriod phase' at 01:51:03; n=92 shows 'Prolonged Bootstrap Period completed: switching chain to online' at 02:55:11 and 'chain switched to online' at 02:55:20, 2h12m after the last restart and 2h22m after the first start (note n=94). The guide's own check (n=93, rc 0) then read Online.\n\nReplay, rebuilt machine: 5-start at 03:15:55; the guide's 5-info at 03:15:59 read '\"mode\": \"Bootstrapping\"', height 167. Step 10-online polled the guide's get_cryptarchia_info 26 times over 7763 s and held at 05:30:02 with '\"mode\": \"Online\"', height 167430, more than 2h10m after start. The replay also restarted the daemon under systemd at 03:20, but replaying 8 476 stored blocks does not account for the extra hour. This is one testnet's timing, not a fixed figure.",
+      "fix_hint": "Replace 'about an hour' with the observed range, for example 'two hours or more: the block download, then a Prolonged Bootstrap Period of about an hour'. Tell the reader to repeat the get_cryptarchia_info command until it shows '\"mode\": \"Online\"' before going to mining. Test: time a new node from Step 5.3 to Online and check the stated figure covers it.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            357,
+            357
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/3/repro.sh",
+        "cmd": "bash bork-proof/3/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "{\n  \"height\": 167430,\n  \"lib\": \"a5af9d50177f6bc15252d32b5254794ad317151b6769b4325f0bbfb3b3dd20b7\",\n  \"lib_slot\": 5818663,\n  \"mode\": \"Online\",\n  \"slot\": 5842729,\n  \"tip\": \"b94bea776686aace04c74dd6742f32eefa4ecff602958730cc8fe3572e4041a7\"\n}"
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Line 357 estimates the whole wait to Online. Log 86 records the last IBD start at 00:43:39 and entry to ProlongedBootstrapPeriod at 01:51:03. Log 92 records 'chain switched to online' at 02:55:20, over 131 minutes from that restart. Guide log 93 returned Online. Rebuilt 5-start at 03:15:55 was followed by a systemd restart, then 10-online took 7763 seconds across 26 polls after 9-loaded and returned Online at height 167430. The restart does not account for the extra hour. Log 104 also shows Online after the later exploration reboot. Replay after_restart fields are null. The timing is an observation on this testnet, not a fixed wait."
+        }
+      ],
+      "step": "10-online",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/3.patch",
+        "sha256": "f86111b8657c663aba7d104f8f4b2cb1158210c9adb1ab4c66d54400336b5b72",
+        "paths": [
+          "bork-proof/3/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/4",
+      "domain": "guide",
+      "class": "missing-prerequisite",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "RAM prerequisite 'Minimal (1 Gb)' is below the Blockchain module's own RSS of 1.0-1.54 GB",
+      "claim": "The hardware prerequisites give 'Memory (RAM): Minimal (1 Gb)'. The Blockchain module process alone held about 1.0 GB resident while syncing and 1.54 GB once Online and after a restart, and host memory in use was about 2 GB with all modules running. A host sized to the stated minimum is likely to swap or be OOM-killed, and the guide names no swap or larger figure. The run did not try a 1 GB host.",
+      "fingerprint": "sha256:ab1444e5888b9b3eb9489e6b03788d4212e00e30811ce6335331b3d64bf5d272",
+      "handle": "F-ab1444e5",
+      "fp_version": 1,
+      "evidence": "The figure at line 64 is below what the run measured for one module process, before counting the daemon, Storage and Delivery.\n\nSamples of the Blockchain module's logos_host process on a 3.8 GB host with no swap and no OOM (VmRSS): n=34 00:34 122520 kB at sync start; n=78-82 rising from 569808 to 907608 kB during the block download; n=87 note 1034536 kB at 02:15 in the Prolonged Bootstrap Period; n=90 02:45 'VmRSS: 1227568 kB VmSwap: 0 kB', 'Mem: 3809 1757 used'; n=91 02:56 Online 'VmRSS: 1536800 kB', 'Mem: 3809 2053 used'; n=105 after the machine restart, Online, 'VmRSS: 1540920 kB VmSwap: 0 kB'.\n\nRSS can include shared or reclaimable pages, and no memory-limited run was made, so the failure on a 1 GB host is inferred from these numbers, not demonstrated. Reading only; no replay step.",
+      "fix_hint": "Raise the RAM prerequisite to at least 2 GB for the Blockchain module and 4 GB for the full node with Storage and Delivery, or state the swap it needs. Test: run the guide on a host with the stated RAM and no swap, and confirm the Blockchain module reaches Online without an OOM kill.",
+      "found_by": "claude",
+      "status": "unconfirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            64,
+            64
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "unclear",
+          "note": "The RSS observation holds. The stronger assertion that a 1 GB node cannot run needs a constrained test. Log 1 shows 3809 MiB and no swap. Log 91 shows 2053 MiB used and oom=0. RSS on this host includes potentially reclaimable or shared pages. Rebuilt 10-online succeeded without a memory limit test or RSS series. Exploration UTC time, height and VmRSS in kB follow. VmSwap was 0 kB in every sample. Logs 34/60/67/74/76/78–82/85/88–91/105 respectively: 00:34 786 122520, 00:38 10138 283708, 00:40 10859 286232, 00:43 12170 334476, 00:44 13243 335564, 00:54 38034 569808, 01:04 63845 803696, 01:14 82087 848184, 01:24 109128 849292, 01:34 134702 907608, 02:15 166961 1034536, 02:25 166990 1035804, 02:35 167013 1037628, 02:45 unavailable 1227568, 02:56 Online 167059 1536800, 02:59 after reboot Online 167066 1540920. Log 84 records a sampling gap and log 90 has a jq error. Test through sync and reboot on the stated minimum with no swap to decide feasibility."
+        }
+      ]
+    },
+    {
+      "id": "20261216T053321-dff1f6/5",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "systemd section requires a module bootstrap script but gives none; a restart reloads no module",
+      "claim": "The systemd section says a separate bootstrap script must load and start the Blockchain, Storage and Delivery modules, but it gives neither the script nor a unit to run it. logos-node.service only starts the daemon. After a daemon or machine restart only the five built-in modules are loaded, Storage is not running, and Blockchain and Delivery are not loaded, so an unattended node set up from this section runs none of its three services after its first restart.",
+      "fingerprint": "sha256:3a212c93ea39955df64e61e944755c9fda4a2beab05e4c84baebfcbe3515f2e5",
+      "handle": "F-3a212c93",
+      "fp_version": 1,
+      "evidence": "The guide (lines 675-701) gives the text of logos-node.service and one sentence describing what a bootstrap script should do; there is no script, no unit and no command. A daemon started by that unit loads only the built-in modules, so every module the node exists to run is gone after a restart.\n\nExplore log n=61 (agent, rc 0): after 'logosctl daemon stop' and 'logosctl daemon start --detach', daemon status lists only package_manager, storage_module, package_downloader, modules_state and capability_module as loaded; blockchain_module, delivery_module and its dependencies are not_loaded, and 'logosctl call storage_module isRunning' returns \"result\":false (note n=62). n=64: the guide's unit enabled and active, still five modules loaded.\n\nReplay, rebuilt machine: deviation 9-bootstrap writes /usr/local/bin/logos-node-bootstrap (the guide's Step 5-7 commands, tolerating modules already loaded) and a oneshot logos-node-bootstrap.service; it held, exit 0, 'Result=success' and \"Created symlink '/etc/systemd/system/logos-node.service.wants/logos-node-bootstrap.service'\". 9-loaded then read '{\"crashed\":0,\"loaded\":11,\"not_loaded\":0}'. After a machine reboot in exploration (n=100-107) the same pair brought back 11 modules, Storage running, Delivery BoundPorts and the node Online.\n\nThe script exits 0 regardless of individual calls, so Result=success alone does not prove each module started; 9-loaded and the success checks cover that.",
+      "fix_hint": "Add the bootstrap script to the section: wait for 'logosctl daemon status', load and start blockchain_module (Step 5.2-5.3), init and start storage_module and poll isRunning (Step 6.2), load delivery_module and run createNode and start (Step 7.2), skipping modules already loaded. Add its oneshot unit with After=, Requires= and PartOf=logos-node.service, WantedBy=logos-node.service and TimeoutStartSec of about 30 min, plus the commands to install and enable it. Test: reboot the machine and confirm 'logosctl daemon status --json' shows 11 loaded modules and 'logosctl call storage_module isRunning' returns true; without the script it shows 5.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            675,
+            701
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/5/repro.sh",
+        "cmd": "bash bork-proof/5/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "Result=success\n\nCreated symlink '/etc/systemd/system/logos-node.service.wants/logos-node-bootstrap.service' → '/etc/systemd/system/logos-node-bootstrap.service'."
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Lines 675–701 specify the script's responsibilities but supply only the daemon unit. In log 61 after restart, Blockchain and Delivery are not_loaded and Storage is loaded with result:false. Log 64 shows the enabled service active with only five loaded. Log 66 confirms completion of the added oneshot despite the inactive status in 65. Rebuilt 9-bootstrap returned Result=success and 9-loaded showed 11 loaded, 0 crashed. The script ends with exit 0, so the independent Storage, Delivery and Online checks matter. Logs 102–104 verify them after an exploration reboot. Log 101 is an intermediate sample during startup, not a reboot without the script."
+        }
+      ],
+      "step": "9-bootstrap",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/5.patch",
+        "sha256": "9d49bc08f6180e30170e40a9c3f7c33f30312e9e49f80f8caf80cc3521b83fda",
+        "paths": [
+          "bork-proof/5/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/6",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "systemd section gives the unit text but no command to stop the manual daemon or enable the unit",
+      "claim": "The section says 'Create /etc/systemd/system/logos-node.service' and shows the unit, but gives no command to stop the daemon the reader started by hand in Step 4, which holds the same session, and no daemon-reload or enable --now to start the unit and keep it across reboots.",
+      "fingerprint": "sha256:477cc0a4afb25f057c1bd78911bb9e70936ff76573ad95255a077544d2355f80",
+      "handle": "F-477cc0a4",
+      "fp_version": 1,
+      "evidence": "A reader who follows Steps 4-8 has a daemon running in the logos session; the unit starts a second one in the same session unless the first is stopped, and the unit does nothing until it is enabled.\n\nThe guide (lines 677-699) gives only the unit text. The replay needed two deviations. 9-stop-manual ran 'logosctl daemon stop' as logos and held: exit 0, '{\"message\":\"Daemon shutting down.\",\"status\":\"ok\"}'. 9-unit wrote the unit, ran 'systemctl daemon-reload' and 'systemctl enable --now logos-node.service', and held: exit 0, \"Created symlink '/etc/systemd/system/multi-user.target.wants/logos-node.service'\". check.service-active held after the replay. Exploration did the same (n=63-64, rc 0, service active). A clash between a still-running manual daemon and the unit was not tested.",
+      "fix_hint": "After the unit, add: in the logos shell, 'logosctl daemon stop'; then as root 'systemctl daemon-reload' and 'systemctl enable --now logos-node.service', checked with 'systemctl is-active logos-node.service'. Test: after a reboot 'systemctl is-active logos-node.service' prints active.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            677,
+            699
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/6/repro.sh",
+        "cmd": "bash bork-proof/6/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "\nCreated symlink '/etc/systemd/system/multi-user.target.wants/logos-node.service' → '/etc/systemd/system/logos-node.service'."
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "The file path and unit contents are present, but the handoff and activation instructions are absent. Log 63 reused the earlier daemon stop command and printed 'Daemon shutting down.' Log 64 added daemon-reload and enable --now as root and returned active. Rebuilt 9-stop-manual and 9-unit exited 0, with the multi-user.target.wants symlink created. check.service-active passed. This proves a working handoff. A collision with an existing daemon was not separately tested."
+        }
+      ],
+      "step": "9-unit",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/6.patch",
+        "sha256": "4cc33907eb46360d2156f214c1032d53d05b378e8e55b859b0ff889f629586bb",
+        "paths": [
+          "bork-proof/6/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/7",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Journald retention settings are given with no file to put them in and no command to apply them",
+      "claim": "The guide recommends a [Journal] block to cap disk use but names no file for it and gives no command to apply it. The reader has to know that it belongs in a journald.conf drop-in and that systemd-journald must be restarted; otherwise the cap never takes effect.",
+      "fingerprint": "sha256:cae7b4de6d3d52d3e0580b7d7c7686a93f7e474d667ca50dac64a62763efc4f7",
+      "handle": "F-cae7b4de",
+      "fp_version": 1,
+      "evidence": "The settings only apply from journald.conf or a file under /etc/systemd/journald.conf.d/, read when systemd-journald starts; the guide gives neither the path nor the restart.\n\nThe guide (lines 703-711) gives the [Journal] settings only. Exploration n=69 (rc 0) wrote them to /etc/systemd/journald.conf.d/logos-node.conf, restarted systemd-journald and showed through 'systemd-analyze cat-config systemd/journald.conf' all four values in effect, including SystemMaxUse=200M. Replay, rebuilt machine: deviation 9-journald (same drop-in and restart) held, exit 0.",
+      "fix_hint": "Say to write the block to /etc/systemd/journald.conf.d/logos-node.conf (creating the directory) and run 'systemctl restart systemd-journald'. Test: 'systemd-analyze cat-config systemd/journald.conf' shows SystemMaxUse=200M.",
+      "found_by": "claude",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            703,
+            711
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/7/repro.sh",
+        "cmd": "bash bork-proof/7/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it"
+        }
+      },
+      "reviews": [
+        {
+          "model": "codex",
+          "verdict": "confirmed",
+          "note": "Lines 703–711 give only the settings. Log 69 added the drop-in path and restart, exited 0 and printed all four values via cat-config, including SystemMaxUse=200M. Rebuilt 9-journald exited 0. This confirms the missing application instructions. The rotated files in log 52 are separate daemon files, so their size is not evidence of journal usage or of retention enforcement."
+        }
+      ],
+      "step": "9-journald",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/7.patch",
+        "sha256": "5374118f35b20403bb4f476775415ac78b8eacb35effb7673631a34da8e16040",
+        "paths": [
+          "bork-proof/7/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/8",
+      "domain": "guide",
+      "class": "stale",
+      "severity": "info",
+      "confidence": "medium",
+      "summary": "Step 3 intro says three module packages, but its install block pins four",
+      "claim": "Step 3 opens with 'Download and install the three module packages', but its install block now installs four pinned packages, adding libp2p_module 1.1.2, and the check that follows expects all four. The count was left behind when libp2p_module was added.",
+      "fingerprint": "sha256:eb29d1a65f943f8b3e138dec9a3b3e8a8535f29b9bbf4388f1b4fe6e2c248feb",
+      "handle": "F-eb29d1a6",
+      "fp_version": 1,
+      "evidence": "Line 159 reads 'Download and install the three module packages'. Lines 191-206 hold four 'logosctl package install' calls: blockchain_module 0.4.3, storage_module 3.1.1, delivery_module 0.4.2 and libp2p_module 1.1.2, and lines 221-226 expect all four. Explore log n=21 (guide's block, rc 0) installed them; the last call reported '\"action\":\"installed\",\"fromVersion\":\"1.1.2\"' for libp2p_module because delivery_module had already pulled it in as an optional package. Replay 3-install and 3-ls held with all four versions. Wording only; nothing fails.",
+      "fix_hint": "Say 'the four module packages' or 'the packages for the three services, plus libp2p_module for Delivery's discovery'. Check the count against the install block whenever the pins change.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            159,
+            159
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/8/repro.sh",
+        "cmd": "bash bork-proof/8/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "all\",\"optional_packages\":[],\"reloaded\":[\"storage_module\"],\"status\":\"ok\",\"stopped_dependents\":[]}\n{\"affected_loaded\":[],\"changes\":[{\"action\":\"install\",\"fromVersion\":\"\",\"name\":\"rln_lez_module\",\"optional\":false,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"977829aeeb902383db61858c3cadeeff4bdae0fea1099f277997cfab1a40abeb\",\"toVersion\":\"6.3.2\",\"topLevel\":false},{\"action\":\"install\",\"fromVersion\":\"\",\"name\":\"membership_allocation_client_module\",\"optional\":false,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"868f70965efcd4975387e0186af7353ec47a34ee1da0432e329cc9eb3d66d089\",\"toVersion\":\"0.3.5\",\"topLevel\":false},{\"action\":\"install\",\"fromVersion\":\"\",\"name\":\"rln_module\",\"optional\":false,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"9e0d914b29963cb7cd358cd598712019e8f1535796654c66bd7021b65e8e3e9a\",\"toVersion\":\"0.20.3\",\"topLevel\":false},{\"action\":\"install\",\"fromVersion\":\"\",\"name\":\"delivery_module\",\"optional\":false,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"e350702db4ea1399ced6eb41a36d1b02712771faeda23e770126d01b265b871e\",\"toVersion\":\"0.4.2\",\"topLevel\":true},{\"action\":\"install\",\"fromVersion\":\"\",\"name\":\"libp2p_module\",\"optional\":true,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"d39f8d3599c571541b69ded4575dbad21b047fb35531bdc513f79b93a999e298\",\"toVersion\":\"1.1.2\",\"topLevel\":true}],\"installed\":[\"rln_lez_module\",\"membership_allocation_client_module\",\"rln_module\",\"delivery_module\",\"libp2p_module\"],\"op\":\"install\",\"optional_packages\":[{\"name\":\"libp2p_module\",\"requiredBy\":\"delivery_module\",\"status\":\"install\",\"version\":\"1.1.2\"}],\"reloaded\":[],\"status\":\"ok\",\"stopped_dependents\":[]}\n{\"affected_loaded\":[],\"changes\":[{\"action\":\"installed\",\"fromVersion\":\"1.1.2\",\"name\":\"libp2p_module\",\"optional\":false,\"repository\":\"https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json\",\"requiredFor\":[],\"rootHash\":\"d39f8d3599c571541b69ded4575dbad21b047fb35531bdc513f79b93a999e298\",\"toVersion\":\"1.1.2\",\"topLevel\":true}],\"op\":\"install\",\"optional_packages\":[],\"status\":\"ok\",\"stopped_dependents\":[]}"
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read line 159 ('three module packages') against the four install commands at lines 191-206 and the four expected lines at 221-226."
+        }
+      ],
+      "step": "3-install",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/8.patch",
+        "sha256": "0f921af138e9e2f264e6ebf8731fca7b0d6f26fb5133bc575a1de224fe184ef4",
+        "paths": [
+          "bork-proof/8/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/9",
+      "domain": "guide",
+      "class": "output-differs",
+      "severity": "info",
+      "confidence": "medium",
+      "summary": "package ls example shows name/version lines; piped output is JSON with embedded modules too",
+      "claim": "Step 3.6 shows the expected output of 'logosctl package ls --type core' as four 'name version' lines. When stdout is not a terminal, logosctl prints a JSON array that also lists embedded modules; in a terminal it prints a NAME/VERSION/TYPE/SOURCE table. Neither is the literal text shown, though both contain the four pairs.",
+      "fingerprint": "sha256:24a5e09bfa96e1abbb85b2958cef7d4436d4b2f42eb7ef94f4621d5e08a5ae31",
+      "handle": "F-24a5e09b",
+      "fp_version": 1,
+      "evidence": "Explore log n=23 (guide's command, rc 0, run without a terminal) printed a JSON array with '\"name\":\"blockchain_module\"' and '\"version\":\"0.4.3\"' among embedded modules. n=24 showed '--no-json, --human  Force human-readable output even when piped' and a table with all four pinned versions (note n=25). Replay 3-ls held by checking the four pairs in the JSON. The guide runs the command in an interactive shell (Step 3.1), where the reader gets the table, and says the output 'must list' the four packages, which it does.",
+      "fix_hint": "Optionally say the output is a table listing these packages among others, rather than showing it as literal lines.",
+      "found_by": "codex",
+      "status": "disputed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            213,
+            226
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/9/repro.sh",
+        "cmd": "bash bork-proof/9/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "b2a339881b1784a6cba213bffe4c25749beca2318\"},\"icon\":\"\",\"installDir\":\"/tmp/.mount_logosckIEhjd/usr/modules-pkg/package_manager\",\"installType\":\"embedded\",\"license\":\"\",\"mainFilePath\":\"/tmp/.mount_logosckIEhjd/usr/modules-pkg/package_manager/package_manager_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"package_manager\",\"source\":\"\",\"type\":\"core\",\"version\":\"1.0.0\",\"view\":\"\"},{\"author\":\"Logos Blockchain Team\",\"category\":\"blockchain\",\"dependencies\":[],\"description\":\"RLN registry provider (LEZ chain reads + registration/funding txs)\",\"displayName\":\"RLN LEZ Module\",\"hashes\":{\"root\":\"977829aeeb902383db61858c3cadeeff4bdae0fea1099f277997cfab1a40abeb\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/rln_lez_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/rln_lez_module/rln_lez_module_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"rln_lez_module\",\"signerDid\":\"did:jwk:eyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IlNkOWV4ZHZnN0lmSGJrMXo4aHpHdGJmYm4wTVk0REtLVzVaTThNV3NTUkUifQ\",\"source\":\"\",\"type\":\"core\",\"version\":\"6.3.2\",\"view\":\"\"},{\"author\":\"Logos Blockchain Team\",\"category\":\"blockchain\",\"dependencies\":[\"rln_lez_module\",\"membership_allocation_client_module\"],\"description\":\"Registry-agnostic RLN membership management (RLN-MEMBERSHIP-MANAGEMENT)\",\"displayName\":\"RLN Module\",\"hashes\":{\"root\":\"9e0d914b29963cb7cd358cd598712019e8f1535796654c66bd7021b65e8e3e9a\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/rln_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/rln_module/rln_module_plugin.so\",\"manifestVersion\":\"0.6.0\",\"name\":\"rln_module\",\"signerDid\":\"did:jwk:eyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IlNkOWV4ZHZnN0lmSGJrMXo4aHpHdGJmYm4wTVk0REtLVzVaTThNV3NTUkUifQ\",\"source\":\"\",\"type\":\"core\",\"version\":\"0.20.3\",\"view\":\"\"},{\"author\":\"Logos Core Team\",\"category\":\"protocol\",\"dependencies\":[],\"description\":\"Storage module\",\"displayName\":\"Storage Module\",\"hashes\":{\"root\":\"7157e52b218752714a6e42565620da6f2bd96f8efeecf53be70fa9f33ccfd9f9\"},\"icon\":\"\",\"installDir\":\"/var/lib/logos-node/.logosctl/modules/storage_module\",\"installType\":\"user\",\"license\":\"\",\"mainFilePath\":\"/var/lib/logos-node/.logosctl/modules/storage_module/storage_module_plugin.so\",\"manifestVersion\":\"0.7.0\",\"name\":\"storage_module\",\"signerDid\":\"did:jwk:eyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IlNkOWV4ZHZnN0lmSGJrMXo4aHpHdGJmYm4wTVk0REtLVzVaTThNV3NTUkUifQ\",\"source\":\"\",\"type\":\"core\",\"version\":\"3.1.1\",\"view\":\"\"}]"
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "rejected",
+          "note": "Read lines 161-226 and the notes at n=24-25. The guide runs this in an interactive logos shell (Step 3.1), where logosctl prints a human table containing all four name/version pairs; JSON appears only when piped, which the guide does not do. The text says the output 'must list' these packages, and it does. The first pass's trace also recorded this as format only, no finding."
+        }
+      ],
+      "step": "3-ls",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/9.patch",
+        "sha256": "fd60478ead256b05607a39fe831397e207645883a6866323b89f63fed19473b4",
+        "paths": [
+          "bork-proof/9/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/10",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Step 6 gives no size or check to tell when the streamed book download is complete",
+      "claim": "The mix downloadToUrl call returns success while the PDF on disk is still empty. The guide says the file streams to disk and eventually completes, but gives no expected size and no command to tell a complete book from a partial one, so a reader cannot know when the download has finished.",
+      "fingerprint": "sha256:410c1b4ddffed8371c9c2907437ded3e87a410fb4edf86bdb3dadc1bec185d30",
+      "handle": "F-410c1b4d",
+      "fp_version": 1,
+      "evidence": "downloadToUrl returns as soon as the download is accepted, and the file then fills in the background; without a target size the reader has no completion signal.\n\nExplore log n=42 ran the guide's Step 6.4 block (lines 540-548), rc 0, '\"success\":true'. n=43 straight after: '-rw-r--r-- 1 logos logos 0 ... farewell-to-westphalia.pdf' and the SHA-256 of an empty file (e3b0c442...). n=44 about 50 s later: SIZE=2276462. The direct download (n=39 rc 0, n=40) produced 2276462 bytes. In the replay, deviation 6-file ('stat -c %s farewell-to-westphalia.pdf', waiting for 2276462) held after 6-download; 6-mix-file, the same check after the mix download, was blocked by 6-mix.",
+      "fix_hint": "State the expected size of the book (2276462 bytes) and give 'stat -c %s farewell-to-westphalia.pdf' to repeat until it reaches it, after both Step 6.3 and Step 6.4. Test: the check reports incomplete straight after the mix call returns and complete once the file reaches 2276462 bytes.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            536,
+            550
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/10/repro.sh",
+        "cmd": "bash bork-proof/10/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "2276462"
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read lines 536-550: no size or completion check. Read log/43.out: 0-byte file with the empty-file SHA-256 right after n=42's success; ledger 6-file output 2276462."
+        }
+      ],
+      "step": "6-file",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/10.patch",
+        "sha256": "06563cac3606c54bef53350790af5b01a63c47b74bd80135e2a53765754db46d",
+        "paths": [
+          "bork-proof/10/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/11",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 8's health check sees Storage as loaded but never checks that the Storage node is running",
+      "claim": "Step 8 promises health checks for all three modules. It checks that modules are loaded, the Blockchain sync state, the port bindings and Delivery's ports, but nothing tests whether the Storage node is running. storage_module is loaded as soon as the daemon starts, even when 'isRunning' returns false, so Step 8 passes a node whose Storage is stopped, which is exactly the state after a daemon restart.",
+      "fingerprint": "sha256:31a589d50314085614eb787a916f25044df16ffd3d451111bf0029747a8c84a6",
+      "handle": "F-31a589d5",
+      "fp_version": 1,
+      "evidence": "storage_module is a built-in module the daemon loads on its own, so 'loaded' in daemon status says nothing about whether init and start ran; only isRunning does, and Step 8 does not call it.\n\nExplore log n=29 (guide's Step 4.3, rc 0) already lists '\"name\":\"storage_module\",\"status\":\"loaded\"' before Storage was configured, and n=35 (guide's Step 6.1, rc 0) then returned '\"result\":false'. Replay 4-status and 6-isrunning show the same pair. After a daemon restart (n=61) storage_module is loaded with isRunning false. Step 8's commands (n=54 'logosctl daemon status --json | jq .' and 'logosctl module ls --loaded', n=55 ss, n=56, n=58) contain no isRunning call, and none of the ports they check (3000, 9000, 30303, 8080) belongs to Storage, whose listener was tcp/40293 in the replay (log n=132).\n\nFrom reading the guide and these logs; the run did not execute Step 8 on a node with Storage stopped.",
+      "fix_hint": "Add to Step 8: 'logosctl call storage_module isRunning' and expect '\"result\":true'; if false, repeat Step 6.2. Test: after 'logosctl daemon stop' and 'logosctl daemon start --detach', Step 8 must report Storage as not running.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            622,
+            669
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/11/repro.sh",
+        "cmd": "bash bork-proof/11/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "3183,\n    \"status\": \"running\",\n    \"version\": \"1.0.0\"\n  },\n  \"modules\": [\n    {\n      \"name\": \"rln_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 10,\n      \"version\": \"0.20.3\"\n    },\n    {\n      \"name\": \"storage_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"3.1.1\"\n    },\n    {\n      \"name\": \"package_downloader\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"modules_state\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"0.1.0\"\n    },\n    {\n      \"name\": \"membership_allocation_client_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"0.3.5\"\n    },\n    {\n      \"name\": \"libp2p_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"1.1.2\"\n    },\n    {\n      \"name\": \"rln_lez_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"6.3.2\"\n    },\n    {\n      \"name\": \"package_manager\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"delivery_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 10,\n      \"version\": \"0.4.2\"\n    },\n    {\n      \"name\": \"capability_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"blockchain_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 191,\n      \"version\": \"0.4.3\"\n    }\n  ],\n  \"modules_summary\": {\n    \"crashed\": 0,\n    \"loaded\": 11,\n    \"not_loaded\": 0\n  }\n}\n[{\"name\":\"rln_module\",\"status\":\"loaded\",\"uptime_seconds\":10,\"version\":\"0.20.3\"},{\"name\":\"storage_module\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"3.1.1\"},{\"name\":\"package_downloader\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"modules_state\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"0.1.0\"},{\"name\":\"membership_allocation_client_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"0.3.5\"},{\"name\":\"libp2p_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"1.1.2\"},{\"name\":\"rln_lez_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"6.3.2\"},{\"name\":\"package_manager\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"delivery_module\",\"status\":\"loaded\",\"uptime_seconds\":10,\"version\":\"0.4.2\"},{\"name\":\"capability_module\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"blockchain_module\",\"status\":\"loaded\",\"uptime_seconds\":191,\"version\":\"0.4.3\"}]"
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read lines 622-669: no isRunning call in Step 8. Read ledger 4-status (storage_module loaded) next to 6-isrunning (result false), and log 61's out (storage_module loaded, isRunning result false after restart). Step 8's commands would pass that state."
+        }
+      ],
+      "step": "8-modules",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/11.patch",
+        "sha256": "3b213567ee310ccf17846001a8d3b759b13385310b4d8c089a4de336a2641733",
+        "paths": [
+          "bork-proof/11/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/12",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Guide promises all three modules reachable but never names or checks Storage's port",
+      "claim": "What to expect promises all three modules active and publicly reachable. The firewall prerequisite and Step 8's port check cover Blockchain and Delivery only. Storage picked a random TCP port (40293 in the replay), the guide names no way to find or open it, and the node reported itself NotReachable and fell back to a relay. Whether relay access meets the guide's promise is not stated.",
+      "fingerprint": "sha256:3ab5c57e6920d96296be2a39a31e64d87e461f52550062b0bcc0b24a1e6906ac",
+      "handle": "F-3ab5c57e",
+      "fp_version": 1,
+      "evidence": "Storage listens on a port chosen at start and announces it, but nothing in the Prerequisites (line 48), Step 2's firewall list or Step 8.2's ss filter names it.\n\nReplay, rebuilt machine, storage.log (log n=132): 'Libp2p node started ... listenAddresses=[/ip4/0.0.0.0/tcp/40293] announcedAddresses=[/ip4/<public-ip>/tcp/40293]'; n=133: 'Network reachability changed ... previous=Unknown current=NotReachable', then 'Relay connectivity established'. Step 8.2's command (n=55, replay 8-ports, exit 0) filters ss on 3000, 9000, 30303 and 8080 only. The replay host's firewall was open (n=15), so the NotReachable reading may come from the network rather than the port; the run does not establish a cause or that Storage needs inbound access.",
+      "fix_hint": "State whether Storage needs inbound access. If it does, show how to fix its listen port in the Storage config, add it to the firewall list and to Step 8.2's ss filter. If relay access is enough, say so and qualify 'publicly reachable'. Test: on a node with only the listed ports open, check Storage's reachability log line matches what the guide says.",
+      "found_by": "codex",
+      "status": "unconfirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            75,
+            79
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/12/repro.sh",
+        "cmd": "bash bork-proof/12/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "udp   UNCONN 0      0              0.0.0.0:30303      0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=21))                              \nudp   UNCONN 0      0              0.0.0.0:9000       0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=22))                              \nudp   UNCONN 0      0              0.0.0.0:3000       0.0.0.0:*    users:((\"logos_host\",pid=3411,fd=24),(\"logos_host\",pid=3411,fd=22))\ntcp   LISTEN 0      128          127.0.0.1:8080       0.0.0.0:*    users:((\"logos_host\",pid=3411,fd=23))                              \ntcp   LISTEN 0      4096           0.0.0.0:30303      0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=20))                              "
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "unclear",
+          "note": "Read lines 45-79 and 635-649 and log/132.out, 133.out: Storage listened on tcp/40293, announced it, went NotReachable and used a relay; that port is in no firewall list or check. But the host firewall was open (n=15), and neither pass shows whether Storage needs inbound access, so the defect's effect is not established."
+        }
+      ],
+      "step": "8-ports",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/12.patch",
+        "sha256": "b7725dde17597e3be58945c84080950d6bab5f0c53e987f711d452949ac9f531",
+        "paths": [
+          "bork-proof/12/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/13",
+      "domain": "guide",
+      "class": "output-differs",
+      "severity": "info",
+      "confidence": "medium",
+      "summary": "leader_claim's no-voucher error has a longer prefix than the text the guide says it reads",
+      "claim": "The guide says that with nothing to claim, result.error reads 'No claimable voucher found'. At blockchain_module 0.4.3 the field reads 'Failed to claim leader rewards: Chain leader service error: Wallet API error: No claimable voucher found'. A reader comparing the field to the guide's text sees a different message; one matching it exactly misses the case.",
+      "fingerprint": "sha256:52434d6b5933ba4183003f72d019768926afeebe69071e923fe2c2cd08485016",
+      "handle": "F-52434d6b",
+      "fp_version": 1,
+      "evidence": "Explore log n=97 (guide's wallet_get_claimable_vouchers, rc 0) showed '\"vouchers\": []' on an Online node. n=98 ran the guide's 'logosctl call blockchain_module leader_claim', rc 0; log/98.out: '{\"method\":\"leader_claim\",\"module\":\"blockchain_module\",\"result\":{\"error\":\"Failed to claim leader rewards: Chain leader service error: Wallet API error: No claimable voucher found\",\"success\":false,\"value\":null},\"status\":\"ok\"}'. The replay has no leader_claim step; 12-vouchers showed an empty list. Wording only.",
+      "fix_hint": "At line 438, say result.success is false and result.error ends with 'No claimable voucher found', or quote the full message. Test: run leader_claim on an Online node with no voucher and compare.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            438,
+            438
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "manual"
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read line 438 and log/98.out: the error carries the prefix 'Failed to claim leader rewards: Chain leader service error: Wallet API error:'."
+        }
+      ]
+    },
+    {
+      "id": "20261216T053321-dff1f6/14",
+      "domain": "guide",
+      "class": "output-differs",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Restart note names 'RPC call failed' but blockchain start can return a 20 s timeout error",
+      "claim": "Step 5's restart note says the start call can return 'RPC call failed' while the node replays stored blocks, and that the node still starts. In the run the same call returned METHOD_FAILED with 'call to blockchain_module.start timed out after 20000ms'. A reader who sees that error is not told it is the same harmless case and may start the module again.",
+      "fingerprint": "sha256:be7cb15f5b75675262e1d4d0bc0c400f89b5522faf81d5cd2a69d6f589a0f9fc",
+      "handle": "F-be7cb15f",
+      "fp_version": 1,
+      "evidence": "With thousands of stored blocks to replay, blockchain_module.start outlasts logosctl's 20 s call timeout, which logosctl reports as a timeout error rather than the 'RPC call failed' text the guide names.\n\nExplore log n=65: the bootstrap script, under systemd after a daemon restart, ran the guide's 'logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml \"\"'. log/66.out shows the journal line '{\"code\":\"METHOD_FAILED\",\"error\":{\"code\":\"timeout\",\"message\":\"call to 'blockchain_module.start' timed out after 20000ms\",\"origin\":\"blockchain_module\"}...'. log/67.out shows 'found 10859 stored blocks to replay during chain recovery', and the node went on Bootstrapping from height 10859, so the node did start. The script masked the exit with '|| true', and the replay's 9-bootstrap step checked only Result=success, so the timeout is seen in exploration only.",
+      "fix_hint": "In the note at line 365, name both forms: the call can return 'RPC call failed' or a METHOD_FAILED error 'timed out after 20000ms'; in both cases do not call start again, but repeat get_cryptarchia_info until it answers. Test: restart a node with several thousand stored blocks and compare the error it prints with the note.",
+      "found_by": "codex",
+      "status": "confirmed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            365,
+            365
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/14/repro.sh",
+        "cmd": "bash bork-proof/14/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the deviation held; the log has no failing guide command for it",
+          "output": "Result=success\n\nCreated symlink '/etc/systemd/system/logos-node.service.wants/logos-node-bootstrap.service' → '/etc/systemd/system/logos-node-bootstrap.service'."
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "confirmed",
+          "note": "Read line 365 and log/66.out (METHOD_FAILED timeout on blockchain_module.start) and log/67.out (10859 stored blocks to replay, node continued). The guide names only 'RPC call failed'."
+        }
+      ],
+      "step": "9-bootstrap",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/14.patch",
+        "sha256": "0e0798ce6aef2083d4616dab77dff6e4efdace30f61cb49ea0cfec05df752774",
+        "paths": [
+          "bork-proof/14/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/15",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Replay's port check accepts either 30303 listener where Step 8 expects both TCP and UDP",
+      "claim": "The replay's 8-ports step and check.port-30303 match the string '0.0.0.0:30303', which either the TCP or the UDP listener satisfies, while Step 8.2 expects both. A node missing one of them would pass the replay. The node in the run had both.",
+      "fingerprint": "sha256:cc32be729bd7dc225be506b1c4c72cfece398517fa494a49b8be7c5331b845b4",
+      "handle": "F-cc32be72",
+      "fp_version": 1,
+      "evidence": "Replay 8-ports output (exit 0) has both 'udp UNCONN ... 0.0.0.0:30303' and 'tcp LISTEN ... 0.0.0.0:30303'. steps.json 8-ports expects only '0.0.0.0:30303'; checks.json port-30303 expects '0.0.0.0:30303 '. The guide's text at lines 641-649 lists 30303/tcp and 30303/udp separately and is correct. The gap is in the replay's own checks.",
+      "fix_hint": "In the replay, check the TCP and UDP 30303 listeners separately. No change to the guide.",
+      "found_by": "codex",
+      "status": "disputed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            635,
+            649
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/15/repro.sh",
+        "cmd": "bash bork-proof/15/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "udp   UNCONN 0      0              0.0.0.0:30303      0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=21))                              \nudp   UNCONN 0      0              0.0.0.0:9000       0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=22))                              \nudp   UNCONN 0      0              0.0.0.0:3000       0.0.0.0:*    users:((\"logos_host\",pid=3411,fd=24),(\"logos_host\",pid=3411,fd=22))\ntcp   LISTEN 0      128          127.0.0.1:8080       0.0.0.0:*    users:((\"logos_host\",pid=3411,fd=23))                              \ntcp   LISTEN 0      4096           0.0.0.0:30303      0.0.0.0:*    users:((\"logos_host\",pid=4899,fd=20))                              "
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "rejected",
+          "note": "Read steps.json 8-ports, checks.json port-30303 and guide lines 635-649. The guide lists both protocols correctly; the weakness is in the replay's expect strings, which are harness artefacts, not the guide under audit. Not a guide defect."
+        }
+      ],
+      "step": "8-ports",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/15.patch",
+        "sha256": "328148ce3f0b1e1c72ff0c24c2a27420fd037ec01a9715fda97dc731d79fcf87",
+        "paths": [
+          "bork-proof/15/repro.sh"
+        ]
+      }
+    },
+    {
+      "id": "20261216T053321-dff1f6/16",
+      "domain": "guide",
+      "class": "step-unspecified",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Replay's module check counts eleven loaded modules instead of matching the eleven names",
+      "claim": "The replay's 8-modules step and check.modules-loaded match '\"loaded\": 11', and check.delivery-loaded matches delivery_module by name, so a different module set of the same size would pass. Step 8.1 names the eleven modules. The run's output did contain every required name.",
+      "fingerprint": "sha256:25a465a69a5d2044a4478e8aaae669a85c52eb754a9cad68fc81b222d0a1a220",
+      "handle": "F-25a465a6",
+      "fp_version": 1,
+      "evidence": "steps.json 8-modules expects '\"loaded\": 11'; checks.json modules-loaded the same; delivery-loaded matches '\"name\":\"delivery_module\",\"status\":\"loaded\"'. Replay 8-modules output lists all eleven names the guide gives at line 633, libp2p_module 1.1.2 among them. The guide's text is correct; the gap is in the replay's own checks.",
+      "fix_hint": "In the replay, compare the set of loaded module names with the guide's list. No change to the guide.",
+      "found_by": "codex",
+      "status": "disputed",
+      "location": [
+        {
+          "file": "docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md",
+          "lines": [
+            626,
+            633
+          ]
+        }
+      ],
+      "repro": {
+        "kind": "test",
+        "artifact": "bork-proof/16/repro.sh",
+        "cmd": "bash bork-proof/16/repro.sh",
+        "expect": "nonzero",
+        "gate": {
+          "ran": true,
+          "exit": 0,
+          "expect": "nonzero",
+          "demonstrated": null,
+          "reason": "the step held its expectation; the claim rests on the transcript",
+          "output": "3183,\n    \"status\": \"running\",\n    \"version\": \"1.0.0\"\n  },\n  \"modules\": [\n    {\n      \"name\": \"rln_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 10,\n      \"version\": \"0.20.3\"\n    },\n    {\n      \"name\": \"storage_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"3.1.1\"\n    },\n    {\n      \"name\": \"package_downloader\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"modules_state\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"0.1.0\"\n    },\n    {\n      \"name\": \"membership_allocation_client_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"0.3.5\"\n    },\n    {\n      \"name\": \"libp2p_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"1.1.2\"\n    },\n    {\n      \"name\": \"rln_lez_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 11,\n      \"version\": \"6.3.2\"\n    },\n    {\n      \"name\": \"package_manager\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"delivery_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 10,\n      \"version\": \"0.4.2\"\n    },\n    {\n      \"name\": \"capability_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 204,\n      \"version\": \"1.0.0\"\n    },\n    {\n      \"name\": \"blockchain_module\",\n      \"status\": \"loaded\",\n      \"uptime_seconds\": 191,\n      \"version\": \"0.4.3\"\n    }\n  ],\n  \"modules_summary\": {\n    \"crashed\": 0,\n    \"loaded\": 11,\n    \"not_loaded\": 0\n  }\n}\n[{\"name\":\"rln_module\",\"status\":\"loaded\",\"uptime_seconds\":10,\"version\":\"0.20.3\"},{\"name\":\"storage_module\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"3.1.1\"},{\"name\":\"package_downloader\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"modules_state\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"0.1.0\"},{\"name\":\"membership_allocation_client_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"0.3.5\"},{\"name\":\"libp2p_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"1.1.2\"},{\"name\":\"rln_lez_module\",\"status\":\"loaded\",\"uptime_seconds\":11,\"version\":\"6.3.2\"},{\"name\":\"package_manager\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"delivery_module\",\"status\":\"loaded\",\"uptime_seconds\":10,\"version\":\"0.4.2\"},{\"name\":\"capability_module\",\"status\":\"loaded\",\"uptime_seconds\":204,\"version\":\"1.0.0\"},{\"name\":\"blockchain_module\",\"status\":\"loaded\",\"uptime_seconds\":191,\"version\":\"0.4.3\"}]"
+        }
+      },
+      "reviews": [
+        {
+          "model": "claude",
+          "verdict": "rejected",
+          "note": "Read guide lines 626-633, steps.json 8-modules and checks.json. The guide names all eleven modules; the count-only match is a property of the replay's checks, not of the guide under audit. Not a guide defect."
+        }
+      ],
+      "step": "8-modules",
+      "proof": {
+        "patch": "findings/20261216T053321-dff1f6/16.patch",
+        "sha256": "39abf3cbb10bb5ce983cdda2c9f2645a6933cc04db9143e2e94a280e8e21ac67",
+        "paths": [
+          "bork-proof/16/repro.sh"
+        ]
+      }
+    }
+  ],
+  "proof_sha": "92b41c57015cd87c63fcf9887c342b0cf2e78989",
+  "gate_on_proof": true
+}

@@ -335,6 +335,15 @@ const config: Config = {
             from: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
             to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
           },
+          // The fee procedures became the About LEZ transaction fees concept page.
+          {
+            from: '/lez/programs/calculate-fees-for-public-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
+          },
+          {
+            from: '/lez/programs/calculate-fees-for-privacy-preserving-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
+          },
         ],
       } satisfies PluginClientRedirects.Options,
     ],

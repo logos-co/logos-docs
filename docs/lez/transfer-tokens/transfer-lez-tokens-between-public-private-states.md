@@ -62,7 +62,7 @@ The recipient creates a private account and shares its keypair (NPK and VPK) wit
 
 The sender credits the recipient's account by its keys. The transaction doesn't touch the recipient's account: it publishes a pending message, encrypted to the recipient's VPK, that only the recipient can receive.
 
-1. Send funds to the recipient's private account using their published keys. Shielded transfers tend to be expensive, so verify the fee before sending with [`--dry-run`](../programs/calculate-fees-for-public-lez-transactions.md):
+1. Send funds to the recipient's private account using their published keys. Shielded transfers tend to be expensive, so verify the fee before sending with [`--dry-run`](../concepts/about-lez-transaction-fees.md#fees-for-privacy-preserving-transactions):
 
    ```sh
    wallet auth-transfer send \
@@ -132,7 +132,7 @@ The wallet you ran the command in doesn't hold the sender's signing key, so it s
 Either the sender holds less than the amount, or the fee payer holds less than the fee reserve. With a public sender, the sender is the fee payer. Run the command with `wallet --dry-run`: if it reports the fee, compare its `reserve at head` with the sender's balance, and fund the sender until it holds the reserve plus the amount. If the dry run stops with the same error, the sender holds less than the amount. To pay the fee from a funded private account in the same wallet instead, add `--fee-payer Private/<account-id>` before `auth-transfer`.
 
 :::tip
-For more information on transaction fees, see [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md).
+For more information on transaction fees, see [About LEZ transaction fees](../concepts/about-lez-transaction-fees.md).
 :::
 
 ### Why does `wallet pending list` show nothing after the sender's transfer?
@@ -152,7 +152,3 @@ The rescan keeps the wallet's other records and its sync position. If it fails w
 ### Why does the balance not change after `sync-private`?
 
 A transfer by keys doesn't credit the account until the recipient receives it. Run `wallet pending receive --position <position>` for each message that `wallet pending list` shows.
-
-## Next steps
-
-- [Calculate the fees for public LEZ transactions](../programs/calculate-fees-for-public-lez-transactions.md)

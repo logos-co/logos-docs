@@ -38,7 +38,7 @@ An LEZ transaction fee includes payment for two different types of *gas* the tra
 
 ### Base fees
 
-Each kind of gas has its own *base fee* set by the sequencer in every block. To calculate the fee required to execute a program, for example, multiply the execution base fee by the execution gas used in the transaction. Similarly, multiplying the storage base fee by the storage gas yields the storage fee. Adding these fees together, as well as any [tip](#tips) the sender may have included, produces the final transaction fee.
+Each kind of gas has its own *base fee*, which changes from block to block. To calculate the fee required to execute a program, for example, multiply the execution base fee by the execution gas used in the transaction. Similarly, multiplying the storage base fee by the storage gas yields the storage fee. Adding these fees together, as well as any [tip](#tips) the sender may have included, produces the final transaction fee.
 
 A block can hold `10000000` cycles of execution gas and `1000000` bytes of storage gas, and targets half of each. A block above its target raises the base fee for the next block, and a block below it lowers the base fee, rounded down, so a block just below its target leaves it unchanged. A base fee moves by at most 12.5% per block, and by at least `1` when the previous block was above its target, so near the minimum the climb is a flat `+1` per block. Neither base fee drops below `8`. On a quiet chain, both stay at `8`.
 
@@ -55,7 +55,7 @@ A public transaction carries a fee declaration, signed with the rest of the tran
 - **Payer**: one of the transaction's signers, which pays the fee.
 - **Gas limit**: the most execution gas the transaction can use. It can't exceed the `10000000` cycles one block can hold.
 - **Tip**: the amount paid to the block producer.
-- **Maximum fee**: the most the payer agrees to pay for the transaction. Also known as the *reserve*.
+- **Maximum fee**: the most the payer agrees to pay for the transaction. The sequencer refuses the transaction if its calculated [reserve](#reserve-charge-and-refund) would be higher.
 
 The sequencer rejects a public transaction without a declaration with `MissingFeeDeclaration`.
 
@@ -63,11 +63,11 @@ The sequencer rejects a public transaction without a declaration with `MissingFe
 
 The sequencer settles a public transaction's fee in three stages:
 
-1. At admission, the sequencer checks that the reserve is below the maximum fee and that the payer holds that amount of native tokens. Otherwise, it refuses the transaction with `Incorrect fee`, and the payer's [nonce](./about-the-lee-program-model.md#accounts-model) doesn't advance.
-1. The sequencer takes the reserve from the payer, which covers the whole gas limit at the block's base fees.
+1. At admission, the sequencer calculates the *reserve*: the whole gas limit and the storage gas at the current base fees, plus the tip. It checks that the reserve doesn't exceed the maximum fee and that the payer holds that amount of native tokens. Otherwise, it refuses the transaction with `Incorrect fee`, and the payer's [nonce](./about-the-lee-program-model.md#accounts-model) doesn't advance.
+1. The sequencer takes the reserve from the payer, priced at the base fees of the block that includes the transaction.
 1. The sequencer runs the transaction, metered under the gas limit, and refunds the part of the reserve that the transaction didn't use.
 
-The payer never pays more than the reserve they agreed to, and is charged only for the execution gas the transaction used.
+The payer never pays more than the reserve, which can't exceed the maximum fee, and a transaction that succeeds is charged only for the execution gas it used.
 
 The sequencer's [`getTransactionReceipt`](../reference/lez-sequencer-rpc-reference.md#gettransactionreceipt) method reports the outcome: whether the transaction succeeded, the execution and storage gas charged, the fee without the tip, the tip, and the refund. The payer is charged the fee plus the tip.
 
@@ -75,9 +75,9 @@ The sequencer's [`getTransactionReceipt`](../reference/lez-sequencer-rpc-referen
 
 By default, the LEZ wallet simulates every public transaction it sends, and fills in the declaration from the result:
 
-- **Gas limit**: the cycles the simulation measured plus a 25% margin, up to the wallet's limit of `10000000`.
+- **Gas limit**: the cycles the simulation measured plus a 25% margin, up to the wallet's configured gas limit, `10000000` by default.
 - **Maximum fee**: the reserve priced at "worst case" base fees after five blocks of the steepest climb, about 80% above the current quote at the 12.5% cap. From a base fee of `8`, the flat `+1` per block prices it at `13`. This headroom covers base fees that rise between the quote and the block that includes the transaction.
-- **Tip**: `0`.
+- **Tip**: `0`, unless set with `--tip`.
 
 Because the gas limit includes the margin, a transaction that succeeds is usually refunded about a fifth of its execution reserve. The wallet [reports this cost before sending](../transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id) when asked for a dry run, and refuses to send a transaction whose simulation reverts.
 
@@ -88,7 +88,7 @@ A transaction that fails during execution stays in its block. The payer is charg
 How much a reverted transaction pays depends on how it failed:
 
 - A panic, running out of gas, and most other failures are charged the whole gas limit, so nothing is refunded.
-- A program that exits with a non-zero exit code, and an asynchronous message to a public account that the transaction doesn't declare (`UnboundAsyncDestination`), are charged only the cycles that ran.
+- A program that exits with a non-zero exit code, and an asynchronous message stored for an address that has no recovery binding (`UnboundAsyncDestination`), are charged only the cycles that ran.
 - A transaction refused before execution, for example for a bad signature, pays nothing.
 
 The wallet's simulation catches most reverts before sending. A revert the simulation can't foresee, such as a validity window that closes before the transaction is included, pays the simulated cycles plus the margin.
@@ -106,7 +106,7 @@ Either way, the execution gas includes an additional `409764` for verifying the 
 
 When paying a private transaction's fee via the proof, it is impossible to know the base fees of the block that will include it. Therefore, the payer must reserve enough to cover base fees that rise while the proof is generated. With real proofs on a laptop CPU, that takes one to two minutes. The sequencer checks the reserve at admission and settles the fee.
 
-The wallet sets the reserve to the fee based on "worst-case" base fees after five blocks of the steepest climb, capped at what the payer holds but never below the fee at the current base fees. If base fees rise past the reserve while the proof is generated, the sequencer refuses the transaction with `Incorrect fee`, and the wallet prices and proves it again, up to two times.
+The wallet sets the reserve to the fee based on "worst-case" base fees after five blocks of the steepest climb, capped at what the payer holds but never below the fee at the current base fees. If base fees rise past the reserve while the proof is generated, the sequencer refuses the transaction because its reserve is below the fee required at the current base fees, and the wallet prices and proves it again, up to two times.
 
 The reserve leaves the private account in full. The surplus, which is the reserve minus the fee and the tip, is refunded only if it is greater than `1,000,000` and has somewhere to go: the proof names a public account for the refund, or the blinded address the fee was paid from has a *recovery binding*. A recovery binding is an encrypted note on chain that tells the account's owner that the address belongs to them, so the owner can claim what is sent to it. Otherwise, the surplus is added to the tip and goes to the block producer.
 
@@ -125,13 +125,13 @@ The third option applies only where nothing in the transaction's public part can
 
 ### Fee fallback
 
-A private transaction can modify private accounts or change public state, or both. This public part of the transaction can fail at settlement, for example because a public balance has dropped since the proof was made, or because the reserve doesn't pay for enough cycles. The private work and the public part are applied together or not at all, so without a fallback the failure makes the whole transaction invalid. The sequencer then drops it, and nobody pays the fee.
+A private transaction can modify private accounts or change public state, or both. This public part of the transaction can fail at settlement, for example because a public balance has dropped since the proof was made, or because the reserve doesn't pay for enough cycles. The private work and the public part are applied together or not at all. So if the fee is paid in the proof, a failure without a fallback would make the whole transaction invalid: it would be dropped, and nobody would pay the fee.
 
 A fee fallback prevents this. It is a second, smaller outcome that the proof includes: the fee payment on its own. If the public part fails, the sequencer applies the fallback instead of the failed transaction: the payer pays the fee, no other account changes, and the surplus is refunded as usual. The transaction stays in its block as a failed transaction, in the same way as a reverted public transaction.
 
 When a fallback is needed:
 
-- If the fee is paid in the proof and the public part can fail, the transaction must carry a fallback, or the sequencer refuses it. The proof can include a fallback only if the payer already held the fee before the transaction.
+- If the fee is paid in the proof and the public part can fail, the transaction must carry a fallback, or the sequencer refuses it. The proof can include a fallback only if the payer already held the reserve before the transaction.
 - If the only public work is delivering the fee to the fee inbox, nothing can fail, so no fallback is needed.
 - If a public signer declares the fee, no fallback is needed. When the public part fails, the signer pays, as for a reverted public transaction.
 

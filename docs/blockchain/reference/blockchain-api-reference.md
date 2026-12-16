@@ -403,11 +403,13 @@ Builds a channel deposit transaction, funds and signs it with the node's wallet,
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `deposit` | object | Yes | The deposit operation. It contains the `channel_id` to deposit into, the `inputs` (an array of note IDs to deposit), and `metadata`. |
+| `deposit` | object | Yes | The deposit operation. It contains the `channel_id` to deposit into, as a hex string; the `inputs`, an array of the hex IDs of the notes to deposit, as [`GET /wallet/{public_key}/balance`](#get-walletpublic_keybalance) lists them, at most 255; and the `metadata`, as a JSON array of byte values, such as `[1, 0, 0, 107, …]`, not as a hex string. The full value of each input note is deposited. |
 | `change_public_key` | string | Yes | The ZK public key that receives any change. |
 | `funding_public_keys` | array of strings | Yes | The ZK public keys whose notes the wallet can spend to pay the fee. |
 | `max_tx_fee` | integer | Yes | The maximum fee the transaction can pay. The request fails if the fee is higher. |
 | `tip` | string | No | Accepted, but ignored. The node always funds the deposit against the current tip. |
+
+The node pays the fee from notes of the `funding_public_keys` other than the deposited ones. If the fee is higher than `max_tx_fee`, the request fails with `500` and the message `tx_fee(<fee>) exceeds max_tx_fee(<max_tx_fee>)`, without submitting anything.
 
 #### Response fields
 

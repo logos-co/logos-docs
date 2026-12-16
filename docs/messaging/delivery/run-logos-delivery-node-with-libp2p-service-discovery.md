@@ -13,17 +13,17 @@ sidebar_position: 3
 
 # Run a Logos delivery node with libp2p service discovery
 
-#### Start a Logos Delivery node on the logos.dev network that advertises itself and finds other delivery nodes through the shared libp2p module.
+#### Start a Logos Delivery node on the Logos testnet that advertises itself and finds other delivery nodes through the shared libp2p module.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure shows how to run a [Logos Delivery](../../get-started/glossary.md#logos-delivery) node that hands [peer discovery](../../get-started/glossary.md#peer-discovery) to `libp2p_module`, the libp2p host that Logos [modules](../../get-started/glossary.md#module) share. Instead of running its own discovery, the node advertises the `/logos/delivery` service on one Kademlia DHT and looks up other delivery nodes through it. It is intended for node operators and module developers who want to try plugin-hosted discovery on the `logos.dev` network.
+This procedure shows how to run a [Logos Delivery](../../get-started/glossary.md#logos-delivery) node that hands [peer discovery](../../get-started/glossary.md#peer-discovery) to `libp2p_module`, the libp2p host that Logos [modules](../../get-started/glossary.md#module) share. Instead of running its own discovery, the node advertises the `/logos/delivery` service on one Kademlia DHT and looks up other delivery nodes through it. It is intended for node operators and module developers who want to try plugin-hosted discovery on the `logos.test` network.
 
-You use `logosctl` to run the daemon that hosts the modules, then install and load `delivery_module` 0.3.2 with `libp2p_module` 1.1.0, create a node with the `pluginKadDiscovery` setting turned on, and confirm that it finds other delivery nodes.
+You use `logosctl` to run the daemon that hosts the modules, then install and load `delivery_module` 0.4.1 with `libp2p_module` 1.1.2, create a node with the `pluginKadDiscovery` setting turned on, and confirm that it finds other delivery nodes.
 
-The node does not survive a daemon restart, and without a `nodekey` in its config it gets a new identity on every start.
+The node does not survive a daemon restart, and without a `nodekey` in its config it gets a new identity on every start. `logos.test` rate-limits sends with RLN: the node discovers peers and joins Relay without an RLN membership, but cannot send until it holds one.
 
 :::info[Prerequisites]
 
@@ -31,33 +31,35 @@ The node does not survive a daemon restart, and without a `nodekey` in its confi
    - macOS (Apple Silicon)
    - Linux (x86-64 or aarch64)
    - Windows is not supported: `libp2p_module` has no Windows build.
-- `curl`, `tar`, and `jq`
-- Network access to `github.com` for the release and catalogue downloads, and outbound TCP to the `logos.dev` entry nodes on port `30303`
+- `curl` and `jq`
+- Network access to `github.com` for the catalogue downloads, and outbound TCP to the `logos.test` entry nodes on port `30303`
 - About 1 GB of free disk space
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) 0.4.0 installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 :::
 
 ## What to expect
 
-- You can run a `delivery_module` node on `logos.dev` that uses `libp2p_module` for service discovery.
+- You can run a `delivery_module` node on `logos.test` that uses `libp2p_module` for service discovery.
 - You can confirm from a trace file that discovery runs on `libp2p_module` and repeats every 60 seconds.
-- You can list the other delivery nodes your node discovered through the DHT.
+- You can list the other `logos.test` delivery nodes your node discovered through the DHT.
 
 ## Step 1: Start the daemon
 
 The daemon passes its environment to the modules it hosts, so set any module variables on the `daemon start` command.
 
-1. Start the daemon with a discovery trace file:
+1. Start the daemon with a discovery trace file and raised `libp2p_module` connection limits:
 
    ```bash
+   LIBP2P_MODULE_CONFIG='{"maxConnections":100,"maxInConnections":50,"maxOutConnections":50}' \
    LD_DISCO_TRACE=$PWD/disco.trace \
      logosctl daemon start --detach
    ```
 
-   - `LD_DISCO_TRACE` is optional. When set, `delivery_module` writes every call it makes to `libp2p_module` to that file, which you read in [Step 5](#step-5-check-that-discovery-runs-on-libp2p_module).
+   - `LIBP2P_MODULE_CONFIG` is optional. It raises the `libp2p_module` connection limits from their defaults (50 in total, 25 outgoing), so that lookups return a fuller list of nodes. See [Troubleshooting](#lookups-time-out-or-return-few-nodes).
+   - `LD_DISCO_TRACE` is optional. When set, `delivery_module` writes every call it makes to `libp2p_module` to that file, which you read in [Step 4](#step-4-check-that-discovery-runs-on-libp2p_module).
 
-   **Expected result:** `Daemon started (pid N)` and the path of its log, `session/logs/daemon.log`. The command returns once the daemon is ready.
+   **Expected result:** `Daemon started (pid N)` and the path of its log, `~/.logosctl/logs/daemon.log` (or `$LOGOSCTL_CONFIG_DIR/logs/daemon.log`). The command returns once the daemon is ready.
 
 ## Step 2: Install and load the modules
 
@@ -72,10 +74,10 @@ The daemon passes its environment to the modules it hosts, so set any module var
 1. Install the [delivery module](../../get-started/glossary.md#delivery-module) from the official catalogue, together with its optional dependencies:
 
    ```bash
-   logosctl package install delivery_module --yes
+   logosctl package install delivery_module --version 0.4.1 --yes
    ```
 
-   **Expected result:** `"status":"ok"`, with `"installed":["delivery_module","libp2p_module","liblogos_lez_rln_module","liblogos_rln_module"]`. The RLN modules are installed but stay unused, because `logos.dev` runs without RLN.
+   **Expected result:** `"status":"ok"`, with `"installed":["rln_lez_module","membership_allocation_client_module","rln_module","delivery_module","libp2p_module"]`, in any order. `libp2p_module` is listed under `optional_packages` with version `1.1.2` or later.
 
 1. Load the delivery module:
 
@@ -83,7 +85,7 @@ The daemon passes its environment to the modules it hosts, so set any module var
    logosctl module load delivery_module
    ```
 
-   **Expected result:** `"status":"ok"`, with `libp2p_module`, `liblogos_rln_module`, and `liblogos_lez_rln_module` listed in `"dependencies_loaded"`, in any order.
+   **Expected result:** `"status":"ok"`, `"version":"0.4.1"`, with `libp2p_module`, `rln_module`, `rln_lez_module`, and `membership_allocation_client_module` listed in `"dependencies_loaded"`, in any order.
 
 ## Step 3: Create and start the delivery node
 
@@ -97,15 +99,15 @@ The daemon passes its environment to the modules it hosts, so set any module var
 
    ```bash
    cat > node.json <<'EOF'
-   {"preset": "logos.dev", "messagingOverrides": {"pluginKadDiscovery": true}}
+   {"preset": "logos.test", "messagingOverrides": {"pluginKadDiscovery": true}}
    EOF
    ```
 
    | Field | Purpose |
    |:------|:--------|
-   | `preset` | `logos.dev` brings the network settings (cluster, sharding, entry nodes) and the DHT bootstrap peers. |
+   | `preset` | `logos.test` brings the network settings (cluster 2, sharding, entry nodes, RLN) and the DHT bootstrap peers. |
    | `messagingOverrides` | Per-layer settings. Keep extra keys inside it: a bare top-level key switches parsing to the legacy flat shape and the preset is ignored. |
-   | `messagingOverrides.pluginKadDiscovery` | `true` hands service discovery to `libp2p_module`. Leave it out to run the node's internal discovery, with no `libp2p_module` needed. |
+   | `messagingOverrides.pluginKadDiscovery` | `true` hands service discovery to `libp2p_module`. Leave it out to run the node's internal discovery, with no `libp2p_module` needed. Also accepted as `plugin-kad-discovery`. |
    | `messagingOverrides.kad-bootstrap-node` | Optional. Extra DHT bootstrap peers, added to those the preset brings, as full multiaddrs ending in `/p2p/<peerId>`. |
    | `messagingOverrides.kad-service-lookup-interval` | Optional. Seconds between `/logos/delivery` lookups. Default `60`. |
    | `messagingOverrides.kad-random-lookup-interval` | Optional. Seconds between random DHT walks. Default `0` (off). |
@@ -134,21 +136,22 @@ The daemon passes its environment to the modules it hosts, so set any module var
    grep -E 'nodeStarted|connectionStateChanged' events.jsonl
    ```
 
-   **Expected result:**
+   **Expected result:** a `nodeStarted` event with `"arg0":true`, and `connectionStateChanged` events, for example:
 
    ```text
-   {"event":"connectionStateChanged","data":{"arg0":"PartiallyConnected",...}}
-   {"event":"nodeStarted","data":{"arg0":true,"arg1":"",...}}
-   {"event":"connectionStateChanged","data":{"arg0":"Connected",...}}
+   {"data":{"arg0":"PartiallyConnected",...},"event":"connectionStateChanged",...}
+   {"data":{"arg0":true,"arg1":"",...},"event":"nodeStarted",...}
    ```
 
+   - The connection state can move between `PartiallyConnected`, `Connected`, and `Disconnected` while the node runs, and may not reach `Connected` within the first 15 seconds. The Relay check in [Step 5](#step-5-list-the-discovered-delivery-nodes) is the reliable signal.
    - A `nodeStarted` event with `"arg0":false` carries the reason in `arg1` and is followed by `nodeStopped`: the node has stopped itself. See [Troubleshooting](#troubleshooting-libp2p-service-discovery).
 
 ## Step 4: Check that discovery runs on libp2p_module
 
-1. Read the trace file:
+1. Wait until the node has advertised itself, up to 2 minutes after `start`, then read the trace file:
 
    ```bash
+   sleep 120
    cat disco.trace
    ```
 
@@ -157,25 +160,33 @@ The daemon passes its environment to the modules it hosts, so set any module var
    ```text
    libp2p createNode        OK  bootstrapNodes=N
    libp2p backend ready
-   discoStartAdvertising  OK             key=/logos/delivery ...
    discoRegisterInterest  OK             key=/logos/delivery
+   discoLookup            OK             key=/logos/delivery records=N peers=[...]
+   discoStartAdvertising  OK             key=/logos/delivery data=...
    discoLookup            OK             key=/logos/delivery records=N peers=[...]
    ```
 
    - The first lookup runs a few seconds after `start`, then every 60 seconds.
-   - `peers=[...]` shows the last 8 characters of each [peer ID](../../get-started/glossary.md#peer-id), and includes your node's own record.
+   - The node holds its first advert for up to 2 minutes, until it knows whether it can act as a [Mix](../../get-started/glossary.md#mix) node. Without a Mix RLN membership it then advertises without Mix. A later `discoStopAdvertising` followed by `discoStartAdvertising` is the node refreshing its record.
+   - `peers=[...]` shows the last 8 characters of each [peer ID](../../get-started/glossary.md#peer-id). After the first advert it can include your node's own record.
 
 ## Step 5: List the discovered delivery nodes
 
-1. Look up the `/logos/delivery` service and filter out your own node:
+1. Look up the `/logos/delivery` service, filter out your own node, and keep only `logos.test` (cluster 2) records:
 
    ```bash
    ME=$(logosctl --json call delivery_module getNodeInfo MyPeerId | jq -r '.result.value')
    logosctl --json call libp2p_module discoLookup /logos/delivery "" \
-     | jq --arg me "$ME" '[.result.value[] | select(.peerId != $me) | .peerId]'
+     | jq --arg me "$ME" '[.result.value[]
+         | select(.peerId != $me)
+         | select(.services[] | select(.id == "/logos/delivery")
+                  | .data | @base64d | @base64d | explode | (.[1] * 256 + .[2]) == 2)
+         | .peerId]'
    ```
 
-   **Expected result:** a non-empty array of peer IDs: the `logos.dev` fleet's delivery nodes, and any other node running this procedure. Each record in `.result.value` carries `peerId`, `addrs`, `seqNo`, and `services`.
+   **Expected result:** a non-empty array of peer IDs: the `logos.test` fleet's delivery nodes, and any other node running this procedure. Each record in `.result.value` carries `peerId`, `addrs`, `seqNo`, and `services`.
+
+   - `logos.test` and `logos.dev` nodes share one DHT, so the raw lookup can also return `logos.dev` (cluster 3) nodes. Bytes 1 and 2 of the `/logos/delivery` service data hold the cluster ID. `delivery_module` drops records of other clusters on its own; the `jq` filter does the same for this listing.
 
 1. Confirm the node also joined [Relay](../../get-started/glossary.md#relay) through the discovery built into the preset:
 
@@ -192,9 +203,13 @@ The daemon passes its environment to the modules it hosts, so set any module var
    logosctl daemon stop
    ```
 
-   - This unloads the modules. The installed packages stay in `session/`. To run the node again, start the daemon, then repeat `module load`, the event watcher, `createNode`, and `start`.
+   - This unloads the modules. The installed packages stay in `~/.logosctl` (or `$LOGOSCTL_CONFIG_DIR`). To run the node again, start the daemon as in [Step 1](#step-1-start-the-daemon), then repeat `module load`, the event watcher, `createNode`, and `start`.
 
 ## Troubleshooting libp2p service discovery
+
+### Lookups time out or return few nodes
+
+An occasional `Failed to lookup: timeout`, in `disco.trace` or from the Step 5 command, is normal: the node retries every 60 seconds, and you can run the command again. If lookups keep returning few nodes, or only your own, and the daemon log shows many `Total outgoing connections limit reached` lines from `libp2p_module`, check that the daemon was started with the raised limits in `LIBP2P_MODULE_CONFIG`, as in [Step 1](#step-1-start-the-daemon). To change them, stop the daemon, start it again, and repeat from `module load`.
 
 ### `nodeStarted` reports `createNode: expected a result object, got null`
 
@@ -206,7 +221,7 @@ The installed `libp2p_module` is older than this `delivery_module` needs; versio
 
 ### `jq` prints `Cannot iterate over null` or `disco.trace` does not exist yet
 
-The checks ran before the node came up. Wait a few seconds after `start` and run them again.
+The checks ran before the node came up, or the lookup timed out. Wait a few seconds and run them again.
 
 ### `disco.trace` stays empty
 
@@ -214,10 +229,10 @@ The checks ran before the node came up. Wait a few seconds after `start` and run
 
 ### Other nodes find this node's record but cannot dial it
 
-`libp2p_module` listens only on `/ip4/127.0.0.1/tcp/0` by default, so your node can look others up but they cannot reach its discovery host. Set a reachable interface and a fixed port in `LIBP2P_MODULE_CONFIG` on the `daemon start` command, as inline JSON or a path to a JSON file:
+`libp2p_module` listens only on `/ip4/127.0.0.1/tcp/0` by default, so your node can look others up but they cannot reach its discovery host. Add a reachable interface and a fixed port to `LIBP2P_MODULE_CONFIG` on the `daemon start` command, as inline JSON or a path to a JSON file:
 
 ```bash
-LIBP2P_MODULE_CONFIG='{"addrs":["/ip4/0.0.0.0/tcp/45000"],"transport":"tcp","maxConnections":100}' \
+LIBP2P_MODULE_CONFIG='{"addrs":["/ip4/0.0.0.0/tcp/45000"],"transport":"tcp","maxConnections":100,"maxInConnections":50,"maxOutConnections":50}' \
 LD_DISCO_TRACE=$PWD/disco.trace \
   logosctl daemon start --detach
 ```
@@ -234,4 +249,9 @@ The command isn't using the daemon's session. Check that `LOGOSCTL_CONFIG_DIR` a
 
 ### Logs and trace files contain identifying data
 
-`session/logs/daemon.log` and the `LD_DISCO_TRACE` file contain peer IDs and IP addresses. Redact them before attaching either to a public issue.
+`~/.logosctl/logs/daemon.log` and the `LD_DISCO_TRACE` file contain peer IDs and IP addresses. Redact them before attaching either to a public issue.
+
+## Next steps
+
+- [Run a Delivery node from the CLI](./run-delivery-node-from-cli.md)
+- [Use the Delivery module API in an app](./use-delivery-module-api-in-app.md)

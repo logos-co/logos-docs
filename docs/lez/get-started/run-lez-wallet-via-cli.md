@@ -149,11 +149,20 @@ In this task, wallet account and transfer commands interact with the `authentica
 
 ### Bridge tokens from the Logos Blockchain to fund the sender account
 
-1. Bridging tokens from the Logos Blockchain to the LEZ requires metadata with the LEZ recipient's `initial_key` to be provided. The metadata is the prefix `0100` followed directly by the sender's `initial key`, in hex:
+1. A deposit to the LEZ carries metadata that names the LEZ account it credits: here, the sender account you created in the previous section. The metadata is the prefix `0100` followed directly by that account's initial key, in hex:
 
    ```text
    0100<SENDER_INITIAL_KEY>
    ```
+
+   - The initial key is the `initial_key` value that `wallet account new` printed: `00` followed by 64 hex characters. If you didn't record it, print it for an account in your wallet:
+
+     ```bash
+     wallet account get --keys --account-id Public/<sender_public_account_id>
+     ```
+
+     The line that starts with `initial key` holds it.
+   - In the metadata, `01` says that the account is identified, and `00` that a key identifies it. The 33 bytes of the initial key follow.
 
    :::warning
    Do not use the account ID as the metadata, and do not use the initial key without the `0100` prefix. Bridging notes with faulty metadata will result in a loss of funds.
@@ -174,12 +183,15 @@ In this task, wallet account and transfer commands interact with the `authentica
    ```
 
    - Make sure you have enough value to pay for transaction fees in addition to the amount being sent.
+   - To bridge notes that the key already holds, at their full value, skip this step and the next, and list the notes' IDs with `wallet_get_notes`.
 
 1. Get the new note's ID with the following script:
 
    ```bash
    logosctl call blockchain_module wallet_get_notes str:<FUNDING_KEY> "" | jq -r .result.value | jq '.notes[] | select(.value == "<AMOUNT>")'
    ```
+
+   - The command lists every note of that value. Mined notes all have one of a few values, so if `<AMOUNT>` is one of them, it lists those notes too. Choose an amount that no other note of the key has, or run the command before the transfer as well and take the ID that's new.
 
 1. With the note ID from the previous step, initiate a channel deposit to the LEZ. For `<LEZ_CHANNEL_ID>`, use the **Blockchain channel** value in [Testnet endpoints](../../get-started/testnet-endpoints.md):
 
@@ -204,8 +216,8 @@ In this task, wallet account and transfer commands interact with the `authentica
       str:
    ```
    
-   - The fee is paid from the funding key's other notes, not from the note you deposit. If the call returns `tx_fee(...) exceeds max_tx_fee(...)`, set `<MAX_TX_FEE>` above the `tx_fee` value it shows.
-     ```
+   - The fee is paid from the funding key's other notes, not from the note you deposit, so the key must hold another note that covers it. If the call returns `tx_fee(...) exceeds max_tx_fee(...)`, set `<MAX_TX_FEE>` above the `tx_fee` value it shows.
+   - To deposit several notes in one transaction, list all their IDs in the second argument. The node accepts up to 255 notes in one deposit. The fee grows with the number of notes: in December 2026, the node quoted about 8,200 for one note, 21,700 for 30 and 55,300 for 100.
 
 1. After the transaction is finalised (about 7 hours on testnet), check the sender account balance:
 

@@ -176,7 +176,7 @@ Creating the node starts the RLN module on the two registries that the `logos.te
    provision logos:testnet:…: allocator 12D3KooW… (discovered) registered a registry-wide membership at rate 100
    ```
 
-   - If no allocator grants a membership, the node falls back to registering it from its own LEZ wallet, and the log says `waiting for <account> to hold N native` instead. Fund that account as in [Fund the node's payer account](../../lez/rln/register-rln-membership-on-lez-with-delivery-node.md#step-5-fund-the-nodes-payer-account), and the node registers by itself once the funds land.
+   - If no allocator grants a membership, the node falls back to registering it from its own LEZ wallet, and the log says `waiting for <account> to hold N native` instead. Fund that account as in [Fund the node's payer account](../../messaging/rln/register-rln-membership-on-lez-with-delivery-node.md#step-5-fund-the-nodes-payer-account), and the node registers by itself once the funds land.
 
 ## Step 5: Start the node
 

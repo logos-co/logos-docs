@@ -189,6 +189,12 @@ The password doesn't decrypt the wallet's storage file. Enter the password again
 
 The dialogue enables **Send** only for the fee it last simulated. After you change a fee field, click **Update estimate**. If the dialogue says that the maximum fee is below the lowest the sequencer accepts, raise **Maximum fee** or clear the field. If it says that the transaction would revert, **Send** stays disabled unless you tick **Send anyway (the fee is still charged)**. Don't: the transaction would fail and still pay its fee. Click **Cancel** and check the transfer details instead.
 
+### Why does syncing stop before the latest block?
+
+The sequencer refused the batch of blocks the wallet asked for next. The wallet reads blocks in batches of `seq_block_poll_max_amount` blocks, 100 by default, and the testnet sequencer refuses a response larger than 10 MiB. Some stretches of the testnet hold blocks that each take over 1 MB in a response. In Basecamp, the log at `~/.local/share/Logos/LogosBasecamp/logs/basecamp.log` on Linux shows a line like `[lez_core] [ffi] Sync failed: ... message: "Response is too big"`.
+
+To lower the batch size, quit the wallet app, or Basecamp if the wallet runs in it. In the `config.json` file next to your wallet's storage file, set `seq_block_poll_max_amount` to a smaller value, such as `5`. In Basecamp on Linux, the default wallet folder is `~/.local/share/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet/`. If that folder also holds a `wallet_config.json` file, set the same value there. Start the app again: syncing carries on from the last block it reached.
+
 ## Next steps
 
 - [Bridge assets from Logos Blockchain to a Zone on Basecamp](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md)

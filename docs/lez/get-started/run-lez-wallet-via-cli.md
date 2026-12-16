@@ -264,6 +264,24 @@ The sender's `Balance` should be `37` plus the transfer's fee lower than before 
 
 This should show `Balance 37`.
 
+## Troubleshooting
+
+### `sync-private` fails with `Response is too big`
+
+`wallet account sync-private` stops with an error like this:
+
+```text
+Error: ErrorObject { code: ServerError(-32008), message: "Response is too big", data: Some(RawValue("Exceeded max limit of 10485760")) }
+```
+
+The wallet reads blocks from the sequencer in batches of `seq_block_poll_max_amount` blocks, 100 by default, and the testnet sequencer refuses a response larger than 10 MiB. Some stretches of the testnet hold blocks that each take over 1 MB in a response, so a batch of 100 of them is too large. Lower the batch size in `wallet_config.json` in your wallet directory, for example to `5`, then run `sync-private` again:
+
+```json
+"seq_block_poll_max_amount": 5,
+```
+
+The sync carries on from the last block it reached. Smaller batches make each request smaller, at the cost of more requests on stretches of small blocks.
+
 ## Wallet commands reference
 
 The following are all the commands available for the `wallet` CLI, what they are used for, and the parameters they require. Run `wallet help` for more information.

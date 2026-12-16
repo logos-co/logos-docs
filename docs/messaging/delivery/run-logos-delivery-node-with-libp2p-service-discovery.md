@@ -1,6 +1,7 @@
 ---
 title: Run a Logos delivery node with libp2p service discovery
 doc_type: procedure
+user_type: node_operator
 product: messaging
 topics: [messaging, peer-discovery]
 steps_layout: sectioned
@@ -32,7 +33,7 @@ The node does not survive a daemon restart, and without a `nodekey` in its confi
    - Linux (x86-64 or aarch64)
    - Windows is not supported: `libp2p_module` has no Windows build.
 - `curl` and `jq`
-- Network access to `github.com` for the catalogue downloads, and outbound TCP to the `logos.test` entry nodes on port `30303`
+- Network access to `github.com` for the catalogue downloads, and outbound TCP to the `logos.test` hosts on ports `30303` (entry nodes and Relay) and `30304` (DHT bootstrap)
 - About 1 GB of free disk space
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) 0.4.0 installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`

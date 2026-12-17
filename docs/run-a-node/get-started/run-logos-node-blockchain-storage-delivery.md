@@ -45,7 +45,7 @@ The default paths used throughout this procedure are:
 :::info[Prerequisites]
 
 - Linux host with a public IPv4 address.
-- Ports `3000/udp`, `9000/udp`, `30303/tcp`, and `30303/udp` open on the host firewall.
+- Ports `3000/udp`, `9000/udp`, `30303/tcp`, `30303/udp`, and `8500/tcp` open on the host firewall.
 - glibc version 2.39 or later.
 - FUSE, required by the `logosctl` AppImage (Linux only). On Debian/Ubuntu: `sudo apt install fuse libfuse2t64`. Without it, `logosctl` fails with `No suitable fusermount binary found on the $PATH`.
 - Root or `sudo` access to install tools and create system users.
@@ -150,6 +150,7 @@ Create a new user that will run the Logos node, as well as the `logosctl` sessio
    9000/udp
    30303/tcp
    30303/udp
+   8500/tcp
    ```
 
    If the node is behind NAT, forward these ports to the node using the listed protocols.
@@ -516,15 +517,18 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
    logosctl call storage_module isRunning
    ```
 
-1. If `result` is `false`, start the node with its saved configuration, or the defaults on first use:
+1. If `result` is `false`, start the node with its saved configuration, or the defaults on first use, listening on TCP port `8500`:
 
    ```bash
-   logosctl call storage_module loadConfigOrDefault | jq ".result.value | fromjson" > storage-config.json
+   logosctl call storage_module loadConfigOrDefault \
+     | jq '.result.value | fromjson | ."listen-port" = 8500' > storage-config.json
    logosctl call storage_module init @storage-config.json
    logosctl call storage_module start
    ```
 
    - `start` returns as soon as the command is accepted. Run `isRunning` again, and repeat it until `result` is `true` before downloading. Startup can take a few minutes.
+   - Storage takes inbound connections on a single TCP port, set by `listen-port`. Its default, `0`, picks a random free port each time Storage starts, which you cannot open on a firewall or forward through NAT. An unreachable Storage node falls back to a relay, which is slower. See [Connectivity](../../storage/concepts/connectivity.md). Any free TCP port works: if you pick another, use it in place of `8500` in [Step 2](#step-2-prepare-the-host) and [Step 8](#step-8-verify-the-full-node-is-healthy) too.
+   - If `isRunning` already returned `true`, Storage listens on the port in its saved configuration, which is random by default. It switches to `8500` the next time you start it with these commands, for example after the daemon restarts.
 
 1. Try downloading the book [Farewell to Westphalia](https://logos.co/book):
 
@@ -532,8 +536,15 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
    logosctl call storage_module downloadToUrl zDvZRwzkzrrYB6sS1rRpRLt4gBhc1pWoyTSjkfszfmj1seaYYLCZ\
       "$(pwd)/farewell-to-westphalia.pdf" false 65536 false false
    ```
-   
-   After a while - a few seconds, depending on your internet connection - the file should appear on your disk.
+
+   - The call returns `"success":true` as soon as the download starts, while the file on disk can still be empty. Wait until it holds all 2,276,462 bytes, which usually takes a few seconds:
+
+   ```sh
+   timeout 10m bash -c 'until [ "$(stat -c %s farewell-to-westphalia.pdf 2>/dev/null)" = 2276462 ]; do sleep 5; done' \
+     && echo complete || echo "not complete after 10 minutes"
+   ```
+
+   - If the file is still short after 10 minutes, the download has stalled. Check that `isRunning` still returns `true`, then delete the file and run `downloadToUrl` again.
 
 1. Logos Storage supports private downloads over the [Logos mix network](../../storage/concepts/mix.md). They are slow, but prevent others from learning that you are downloading a file. Try it out:
 
@@ -547,7 +558,12 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
       "$(pwd)/farewell-to-westphalia.pdf" false 65536 true false
    ```
 
-   In contrast to direct downloads, downloads over mix can take a few minutes. You should see the file streaming to your disk, though, and eventually the download should complete. 
+   - In contrast to direct downloads, downloads over mix can take a few minutes. Wait for the file to complete with the same check as above:
+
+   ```sh
+   timeout 10m bash -c 'until [ "$(stat -c %s farewell-to-westphalia.pdf 2>/dev/null)" = 2276462 ]; do sleep 5; done' \
+     && echo complete || echo "not complete after 10 minutes"
+   ```
 
    :::tip
    - Use **absolute paths** when feeding file paths to Logos Storage via the module API. Relative paths resolve relative to the daemon's working directory, which might be different from what you expect.
@@ -635,7 +651,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
 1. Verify all ports are bound correctly:
 
    ```sh
-   ss -lntup | egrep '(:3000|:9000|:30303|:8080)'
+   ss -lntup | egrep '(:3000|:9000|:30303|:8080|:8500)'
    ```
 
    Expected bindings:
@@ -646,6 +662,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
    0.0.0.0:30303/tcp
    0.0.0.0:30303/udp
    127.0.0.1:8080/tcp
+   0.0.0.0:8500/tcp
    ```
 
 1. Check the Blockchain module sync state:
@@ -667,6 +684,14 @@ Run health checks against the Logos node and all three loaded modules to confirm
    ```sh
    logosctl call delivery_module getNodeInfo BoundPorts
    ```
+
+1. Check that the Storage module is running, not just loaded:
+
+   ```sh
+   logosctl call storage_module isRunning
+   ```
+
+   - `result` must be `true`. The daemon loads `storage_module` without starting the Storage node, so `module ls --loaded` lists it even when Storage is stopped. If `result` is `false`, start Storage as in [Step 6](#step-6-configure-and-start-the-storage-module).
 
 1. (Optional) To monitor the node continuously, [expose its metrics to Prometheus](./expose-logos-node-metrics-to-prometheus.md).
 

@@ -352,14 +352,15 @@ Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install t
 1. Verify the module is running:
 
    ```sh
-   logosctl call blockchain_module get_cryptarchia_info
+   logosctl call blockchain_module get_cryptarchia_info | jq -r .result.value | jq .
    ```
 
-   - `mode` reads `Bootstrapping` until your node finishes [bootstrapping](../../get-started/glossary.md#bootstrapping), then `Online`. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so **expect B2 hours or more in total**.
+   - If the command prints only `null`, the call failed: run it without the `jq` filters to see the error.
    - If the node stops itself soon after it starts, see [The node stops with `AllPeersFailed`](#the-node-stops-with-allpeersfailed).
-
    - After a restart, the node first replays the blocks it already stored. The node still starts, but until the replay ends, the `start` call and every `logosctl call blockchain_module` command can fail in either of two ways: with `RPC call failed`, or with a `METHOD_FAILED` reply whose message reads `call to 'blockchain_module.<method>' timed out after 20000ms`. Meanwhile, `get_cryptarchia_info` prints `null`. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
 
+1. Wait until the Blockchain node reaches `Online` mode. `mode` reads `Bootstrapping` until your node finishes [bootstrapping](../../get-started/glossary.md#bootstrapping), then `Online`. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so **expect 2 hours or more in total**.
+   
    :::warning
    Do not call `pow_status` or `pow_claimable_rewards` before the node is `Online`. While the node is bootstrapping these calls never return, and every later `logosctl call blockchain_module` command fails with `RPC call failed` until you restart the daemon with `logosctl daemon stop`.
    :::
@@ -522,8 +523,7 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
    ```
 
    - `start` returns as soon as the command is accepted. Run `isRunning` again, and repeat it until `result` is `true` before downloading. Startup can take a few minutes.
-   - Storage takes inbound connections on a single TCP port, set by `listen-port`. Its default, `0`, picks a random free port each time Storage starts, which you cannot open on a firewall or forward through NAT. An unreachable Storage node falls back to a relay, which is slower. See [Connectivity](../../storage/concepts/connectivity.md). Any free TCP port works: if you pick another, use it in place of `8500` in [Step 2](#step-2-prepare-the-host) and [Step 8](#step-8-verify-the-full-node-is-healthy) too.
-   - If `isRunning` already returned `true`, Storage listens on the port in its saved configuration, which is random by default. It switches to `8500` the next time you start it with these commands, for example after the daemon restarts.
+   - Storage takes inbound connections on a single TCP port, set by `listen-port`. Its default, `0`, picks a random free port each time Storage starts, which you cannot open on a firewall or forward through NAT. Any free TCP port works: if you pick another, use it in place of `8500` in [Step 2](#step-2-prepare-the-host) and [Step 8](#step-8-verify-the-full-node-is-healthy) too.
 
 1. Try downloading the book [Farewell to Westphalia](https://logos.co/book):
 
@@ -858,7 +858,7 @@ Use the `INFO` log level for unattended operation; use `DEBUG` only for short tr
 
 If no bootstrap peer answers when the node starts, the node stops itself, and `result.error` reads `The node is no longer running, most likely because one of its services panicked`. The node log shows `Initial Block Download failed: AllPeersFailed`.
 
-Check that outbound UDP traffic is allowed and that the bootstrap peers are current. The node reads its peers from `user_config.yaml`, which copied them from `peers.json` when you generated it, so editing `peers.json` changes nothing. Instead, update both peer lists in `/var/lib/logos-node/user_config.yaml`:
+Check that outbound UDP traffic is allowed and that the bootstrap peers are current. Update the peer lists in `/var/lib/logos-node/user_config.yaml`:
 
 - `network.backend.initial_peers` holds the full multiaddrs.
 - `cryptarchia.network.bootstrap.ibd.peers` holds their peer IDs, the part of each multiaddr after `/p2p/`.

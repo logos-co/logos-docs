@@ -177,7 +177,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
    echo $PROGRAM
    ```
 
-   **Expected result:** `spel` reports the binary's size and number of segments, then each transaction as a block includes it, and ends with `✅ Program deployed at <program_address>.` Only the address goes to standard output, so `PROGRAM` holds it. `hello_world.bin` takes three segments, so the deployment sends four transactions:
+   **Expected result:** `spel` reports the binary's size and number of segments, then each transaction as a block includes it, and ends with `✅ Program deployed at <program_address>.` Only the address goes to standard output, so `PROGRAM` holds it. `hello_world.bin` takes three segments, so the deployment sends four transactions. After each `Transaction is included in block` line, the wallet also prints `Transaction data is ...` with the whole transaction, about 200 KB for a segment. The listing below leaves those lines out:
 
    ```text
    📦 Deploying .../hello_world.bin (255456 bytes, 3 segments), fee payer <funded_account_id>

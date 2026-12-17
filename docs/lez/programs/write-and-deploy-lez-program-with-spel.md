@@ -276,7 +276,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    **Expected result:** `Hola mundo!`
 
-1. Optionally, run the `wallet program call` command from [Step 6](#step-6-send-a-message-to-the-program) again, and decode the state once more. Each message appends to the existing state, so it decodes to `Hola mundo!Hola mundo!`.
+1. Optionally, run the `wallet program call` command from [Step 6](#step-6-send-a-message-to-the-program) again, and decode the state once more. Each message appends to the existing state, so it decodes to `Hola mundo!Hola mundo!`, and the listing in the next step shows the hex twice.
 
 1. List every program that holds state on the account:
 

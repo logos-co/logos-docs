@@ -73,7 +73,7 @@ All three modules come from the official [catalogue](../../get-started/glossary.
    logosctl package install libp2p_module rln_lez_module membership_allocation_module -y
    ```
 
-   **Expected result:** `libp2p_module` 1.1.2, `rln_lez_module` 6.3.1, and `membership_allocation_module` 0.1.2, or later.
+   **Expected result:** `libp2p_module` 1.1.2, `rln_lez_module` 6.3.2, and `membership_allocation_module` 0.1.3, or later.
 
 1. Check the daemon:
 

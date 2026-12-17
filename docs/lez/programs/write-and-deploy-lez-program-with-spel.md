@@ -307,7 +307,7 @@ Set `RISC0_DOCKER_CONTAINER_TAG=r0.1.91.1`, as in [Step 4](#step-4-build-the-pro
 
 ### `spel deploy` fails with `transaction did not finalize`
 
-`spel` sent a transaction, but no block included it within the number of blocks the wallet waits. Check that the chain is producing blocks by running `wallet chain-info current-block-id` twice, about 30 seconds apart. If the block ID doesn't change, the sequencer isn't producing blocks: wait until it does, then deploy again. A transaction that no block included isn't charged. The new deployment creates new header and segment accounts, so the accounts from the failed attempt stay unused in your wallet.
+`spel` sent a transaction, but no block included it within the number of blocks the wallet waits. Check that the chain is producing blocks by running `wallet chain-info current-block-id` twice, at least two minutes apart: the testnet's block interval is around a minute, so two readings 30 seconds apart often give the same block ID on a healthy chain. If the block ID doesn't change over two minutes, the sequencer isn't producing blocks: wait until it does, then deploy again. A transaction that no block included isn't charged. The new deployment creates new header and segment accounts, so the accounts from the failed attempt stay unused in your wallet.
 
 ## Next steps
 

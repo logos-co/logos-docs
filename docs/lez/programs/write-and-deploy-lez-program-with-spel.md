@@ -32,6 +32,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 - An LEZ wallet connected to the testnet, with a funded public account to pay fees. To set one up, see [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md).
 - [Git](https://git-scm.com/) and the [Rust toolchain](https://www.rust-lang.org/tools/install), installed with `rustup`.
 - The [RISC Zero toolchain](https://dev.risczero.com/api/zkvm/install) (`rzup`) with `cargo-risczero`, and [Docker](https://docs.docker.com/get-docker/), to build the guest program.
+- `r0vm` 3.1, which the wallet uses to run your program locally before it sends a message to it. Install it with `rzup install r0vm 3.1.0`.
 - Familiarity with Rust and the [`borsh`](https://borsh.io/) serialisation format.
 - `xxd` installed. Install it with `sudo apt install xxd` on Ubuntu or Debian.
 :::

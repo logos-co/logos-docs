@@ -5,3 +5,4 @@
 {"kind":"decision","at":"2026-12-16T05:49:11Z","by":"Roman","verdict":"accepted","note":"advisor confidence 0.5, the console agreed","via":"agreed","advised":"accepted"}
 {"kind":"link","run":"triage","at":"2026-12-16T05:50:26Z","to":"sha256:705d585377c467daeb4791c4e4f91aa6b7d22c4f464b7ab26a5c435f81d12305","to_handle":"F-705d5853","relation":"related","state":"applied","by":"Roman","canonical":"","evidence":"advisor confidence 0.6, the console agreed","via":"agreed","advised":"related"}
 {"kind":"decision","at":"2026-12-17T00:00:19Z","by":"Roman","verdict":"wont-fix","note":"operator: findings prior to run 162 are wont-fix","via":"console","advised":null}
+{"kind":"decision","at":"2026-12-17T00:37:19Z","by":"Roman","verdict":"ignored","note":"operator: ignore the findings prior to run 162, except F-0683078d","via":"console","advised":null}

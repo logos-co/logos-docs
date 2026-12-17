@@ -1,5 +1,5 @@
 ---
-title: Write and deploy an LEZ program with `logos-scaffold`
+title: Develop an LEZ program with `logos-scaffold`
 doc_type: procedure
 user_type: developer
 product: blockchain
@@ -10,11 +10,11 @@ steps_layout: sectioned
 authors: ygd58, kashepavadan, weboko
 owner: logos
 doc_version: 1
-slug: write-and-deploy-lez-program-with-scaffold
+slug: develop-lez-program-with-scaffold
 sidebar_position: 3
 ---
 
-# Write and deploy an LEZ program with `logos-scaffold`
+# Develop an LEZ program with `logos-scaffold`
 
 #### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer, for development only.
 

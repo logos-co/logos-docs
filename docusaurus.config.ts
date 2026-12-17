@@ -344,6 +344,11 @@ const config: Config = {
             from: '/lez/programs/calculate-fees-for-privacy-preserving-lez-transactions',
             to: '/lez/concepts/about-lez-transaction-fees',
           },
+          // Write and deploy an LEZ program with logos-scaffold was renamed.
+          {
+            from: '/lez/programs/write-and-deploy-lez-program-with-scaffold',
+            to: '/lez/programs/develop-lez-program-with-scaffold',
+          },
         ],
       } satisfies PluginClientRedirects.Options,
     ],

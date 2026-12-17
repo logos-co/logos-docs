@@ -517,8 +517,8 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
 
    ```bash
    logosctl call storage_module loadConfigOrDefault \
-     | jq '.result.value | fromjson | ."listen-port" = 8500' > storage-config.json
-   logosctl call storage_module init @storage-config.json
+     | jq '.result.value | fromjson | ."listen-port" = 8500' > /var/lib/logos-node/storage-config.json
+   logosctl call storage_module init @/var/lib/logos-node/storage-config.json
    logosctl call storage_module start
    ```
 

@@ -45,7 +45,7 @@ The default paths used throughout this procedure are:
 :::info[Prerequisites]
 
 - Linux host with a public IPv4 address.
-- Ports `3000/udp`, `9000/udp`, `30303/tcp`, and `30303/udp` open on the host firewall.
+- Ports `3000/udp`, `9000/udp`, `30303/tcp`, `30303/udp`, and `8500/tcp` open on the host firewall.
 - glibc version 2.39 or later.
 - FUSE, required by the `logosctl` AppImage (Linux only). On Debian/Ubuntu: `sudo apt install fuse libfuse2t64`. Without it, `logosctl` fails with `No suitable fusermount binary found on the $PATH`.
 - Root or `sudo` access to install tools and create system users.
@@ -150,6 +150,7 @@ Create a new user that will run the Logos node, as well as the `logosctl` sessio
    9000/udp
    30303/tcp
    30303/udp
+   8500/tcp
    ```
 
    If the node is behind NAT, forward these ports to the node using the listed protocols.
@@ -354,16 +355,12 @@ Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install t
    logosctl call blockchain_module get_cryptarchia_info | jq -r .result.value | jq .
    ```
 
-   - Your node will take about an hour to finish [bootstrapping](../../get-started/glossary.md#bootstrapping) and enter the `Online` state.
-   - If no bootstrap peer answers when the node starts, the node stops itself, and `result.error` reads `The node is no longer running, most likely because one of its services panicked`. The node log shows `Initial Block Download failed: AllPeersFailed`. Check that outbound UDP traffic is allowed and that `peers.json` lists the current bootstrap peers, then restart the module:
+   - If the command prints only `null`, the call failed: run it without the `jq` filters to see the error.
+   - If the node stops itself soon after it starts, see [The node stops with `AllPeersFailed`](#the-node-stops-with-allpeersfailed).
+   - After a restart, the node first replays the blocks it already stored. The node still starts, but until the replay ends, the `start` call and every `logosctl call blockchain_module` command can fail in either of two ways: with `RPC call failed`, or with a `METHOD_FAILED` reply whose message reads `call to 'blockchain_module.<method>' timed out after 20000ms`. Meanwhile, `get_cryptarchia_info` prints `null`. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
 
-   ```sh
-   logosctl call blockchain_module stop
-   logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
-   ```
-
-   - After a restart, the node first replays the blocks it already stored. The `start` call, and every `logosctl call blockchain_module` command until the replay ends, can return `RPC call failed`. The node still starts. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
-
+1. Wait until the Blockchain node reaches `Online` mode. `mode` reads `Bootstrapping` until your node finishes [bootstrapping](../../get-started/glossary.md#bootstrapping), then `Online`. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so **expect 2 hours or more in total**.
+   
    :::warning
    Do not call `pow_status` or `pow_claimable_rewards` before the node is `Online`. While the node is bootstrapping these calls never return, and every later `logosctl call blockchain_module` command fails with `RPC call failed` until you restart the daemon with `logosctl daemon stop`.
    :::
@@ -516,15 +513,17 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
    logosctl call storage_module isRunning
    ```
 
-1. If `result` is `false`, start the node with its saved configuration, or the defaults on first use:
+1. If `result` is `false`, start the node with its saved configuration, or the defaults on first use, listening on TCP port `8500`:
 
    ```bash
-   logosctl call storage_module loadConfigOrDefault | jq ".result.value | fromjson" > storage-config.json
-   logosctl call storage_module init @storage-config.json
+   logosctl call storage_module loadConfigOrDefault \
+     | jq '.result.value | fromjson | ."listen-port" = 8500' > /var/lib/logos-node/storage-config.json
+   logosctl call storage_module init @/var/lib/logos-node/storage-config.json
    logosctl call storage_module start
    ```
 
    - `start` returns as soon as the command is accepted. Run `isRunning` again, and repeat it until `result` is `true` before downloading. Startup can take a few minutes.
+   - Storage takes inbound connections on a single TCP port, set by `listen-port`. Its default, `0`, picks a random free port each time Storage starts, which you cannot open on a firewall or forward through NAT. Any free TCP port works: if you pick another, use it in place of `8500` in [Step 2](#step-2-prepare-the-host) and [Step 8](#step-8-verify-the-full-node-is-healthy) too.
 
 1. Try downloading the book [Farewell to Westphalia](https://logos.co/book):
 
@@ -532,8 +531,15 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
    logosctl call storage_module downloadToUrl zDvZRwzkzrrYB6sS1rRpRLt4gBhc1pWoyTSjkfszfmj1seaYYLCZ\
       "$(pwd)/farewell-to-westphalia.pdf" false 65536 false false
    ```
-   
-   After a while - a few seconds, depending on your internet connection - the file should appear on your disk.
+
+   - The call returns `"success":true` as soon as the download starts, while the file on disk can still be empty. Wait until it holds all 2,276,462 bytes, which usually takes a few seconds:
+
+   ```sh
+   timeout 10m bash -c 'until [ "$(stat -c %s farewell-to-westphalia.pdf 2>/dev/null)" = 2276462 ]; do sleep 5; done' \
+     && echo complete || echo "not complete after 10 minutes"
+   ```
+
+   - If the file is still short after 10 minutes, the download has stalled. Check that `isRunning` still returns `true`, then delete the file and run `downloadToUrl` again.
 
 1. Logos Storage supports private downloads over the [Logos mix network](../../storage/concepts/mix.md). They are slow, but prevent others from learning that you are downloading a file. Try it out:
 
@@ -547,7 +553,12 @@ In `logosctl` 0.4.0, the package downloader starts Storage only when it download
       "$(pwd)/farewell-to-westphalia.pdf" false 65536 true false
    ```
 
-   In contrast to direct downloads, downloads over mix can take a few minutes. You should see the file streaming to your disk, though, and eventually the download should complete. 
+   - In contrast to direct downloads, downloads over mix can take a few minutes. Wait for the file to complete with the same check as above:
+
+   ```sh
+   timeout 10m bash -c 'until [ "$(stat -c %s farewell-to-westphalia.pdf 2>/dev/null)" = 2276462 ]; do sleep 5; done' \
+     && echo complete || echo "not complete after 10 minutes"
+   ```
 
    :::tip
    - Use **absolute paths** when feeding file paths to Logos Storage via the module API. Relative paths resolve relative to the daemon's working directory, which might be different from what you expect.
@@ -635,7 +646,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
 1. Verify all ports are bound correctly:
 
    ```sh
-   ss -lntup | egrep '(:3000|:9000|:30303|:8080)'
+   ss -lntup | egrep '(:3000|:9000|:30303|:8080|:8500)'
    ```
 
    Expected bindings:
@@ -646,6 +657,7 @@ Run health checks against the Logos node and all three loaded modules to confirm
    0.0.0.0:30303/tcp
    0.0.0.0:30303/udp
    127.0.0.1:8080/tcp
+   0.0.0.0:8500/tcp
    ```
 
 1. Check the Blockchain module sync state:
@@ -653,6 +665,8 @@ Run health checks against the Logos node and all three loaded modules to confirm
    ```sh
    logosctl call blockchain_module get_cryptarchia_info | jq -r .result.value | jq .
    ```
+
+   - `mode` reads `Online` once the node has finished bootstrapping. If the command prints only `null`, the call failed: run it without the `jq` filters to see the error.
 
 1. (Optional) Check the configured Blend UDP listener:
 
@@ -668,49 +682,196 @@ Run health checks against the Logos node and all three loaded modules to confirm
    logosctl call delivery_module getNodeInfo BoundPorts
    ```
 
+1. Check that the Storage module is running, not just loaded:
+
+   ```sh
+   logosctl call storage_module isRunning
+   ```
+
+   - `result` must be `true`. The daemon loads `storage_module` without starting the Storage node, so `module ls --loaded` lists it even when Storage is stopped. If `result` is `false`, start Storage as in [Step 6](#step-6-configure-and-start-the-storage-module).
+
 1. (Optional) To monitor the node continuously, [expose its metrics to Prometheus](./expose-logos-node-metrics-to-prometheus.md).
 
 ### Optional: Run the node unattended with systemd
 
-Use a dedicated service for the Logos node process (started and controlled by `logosctl`) and a separate bootstrap script for module startup. Do not start modules from `ExecStartPost` in `logos-node.service`—slow or failing module starts may cause systemd to kill the daemon.
+Run the node under two systemd units. `logos-node.service` runs the Logos node process, started and controlled by `logosctl`. `logos-node-bootstrap.service` runs a script that loads and starts the Blockchain, Storage, and Delivery modules once the node answers, because the daemon does not start them on its own. Do not start modules from `ExecStartPost` in `logos-node.service`: slow or failing module starts may cause systemd to kill the daemon.
 
-Create `/etc/systemd/system/logos-node.service`:
+Complete Steps 4 to 7 first: the bootstrap script reuses the `user_config.yaml`, Storage configuration, and Delivery `config.json` they create. Run the commands below as root, not in the `logos` user shell.
 
-```ini
-[Unit]
-Description=Logos node managed by logosctl
-After=network-online.target
-Wants=network-online.target
+1. Create the unit for the Logos node:
 
-[Service]
-User=logos
-Group=logos
-WorkingDirectory=/var/lib/logos-node
-Environment=HOME=/var/lib/logos-node
-Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
-ExecStart=/usr/local/bin/logosctl daemon start
-ExecStop=/usr/local/bin/logosctl daemon stop
-Restart=always
-RestartSec=10
-StandardOutput=journal
-StandardError=journal
-[Install]
-WantedBy=multi-user.target
-```
+   ```sh
+   cat > /etc/systemd/system/logos-node.service <<'EOF'
+   [Unit]
+   Description=Logos node managed by logosctl
+   After=network-online.target
+   Wants=network-online.target
 
-The separate bootstrap script should wait for `logosctl daemon status`, load and start the Blockchain module, load and start the Storage module, and load and start the Delivery module. It should tolerate already-loaded modules and slow module starts.
+   [Service]
+   User=logos
+   Group=logos
+   WorkingDirectory=/var/lib/logos-node
+   Environment=HOME=/var/lib/logos-node
+   Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
+   ExecStart=/usr/local/bin/logosctl daemon start
+   ExecStop=/usr/local/bin/logosctl daemon stop
+   Restart=always
+   RestartSec=10
+   StandardOutput=journal
+   StandardError=journal
 
-Recommended journald retention to cap disk usage:
+   [Install]
+   WantedBy=multi-user.target
+   EOF
+   ```
 
-```ini
-[Journal]
-SystemMaxUse=200M
-SystemKeepFree=1G
-MaxRetentionSec=7day
-MaxFileSec=1day
-```
+1. Create the bootstrap script:
+
+   ```sh
+   cat > /usr/local/bin/logos-node-bootstrap <<'EOF'
+   #!/bin/bash
+   # Load and start the Blockchain, Storage and Delivery modules once the
+   # Logos node daemon answers. Safe to run again: skips what already runs.
+   set -u
+   export HOME=/var/lib/logos-node
+   cd /var/lib/logos-node
+   L=/usr/local/bin/logosctl
+   log() { echo "logos-node-bootstrap: $*"; }
+   loaded() { $L module ls --loaded 2>/dev/null | grep -q "\"name\":\"$1\",\"status\":\"loaded\""; }
+
+   for i in $(seq 1 120); do $L daemon status >/dev/null 2>&1 && break; sleep 5; done
+   $L daemon status >/dev/null 2>&1 || { log "daemon not answering"; exit 1; }
+   log "daemon up"
+
+   # Blockchain
+   loaded blockchain_module || $L module load blockchain_module
+   if $L call blockchain_module get_cryptarchia_info 2>/dev/null | grep -q '"success":true'; then
+     log "blockchain already running"
+   else
+     # After a restart the call can time out or say 'RPC call failed' while
+     # stored blocks replay; the node still starts.
+     # A panicked node answers get_cryptarchia_info with success:false but refuses
+     # start with 'The node is already running.', so release it first.
+     $L call blockchain_module stop >/dev/null 2>&1
+     $L call blockchain_module start /var/lib/logos-node/user_config.yaml "" || log "blockchain start returned non-zero; node still starting"
+   fi
+
+   # Storage
+   loaded storage_module || $L module load storage_module
+   if ! $L call storage_module isRunning 2>/dev/null | grep -q '"result":true'; then
+     $L call storage_module loadConfigOrDefault | jq ".result.value | fromjson" > /var/lib/logos-node/storage-config.json
+     $L call storage_module init @/var/lib/logos-node/storage-config.json
+     $L call storage_module start
+   fi
+   for i in $(seq 1 60); do
+     $L call storage_module isRunning 2>/dev/null | grep -q '"result":true' && { log "storage running"; break; }
+     sleep 5
+   done
+
+   # Delivery
+   loaded delivery_module || $L module load delivery_module
+   if $L call delivery_module getNodeInfo IsRunning 2>/dev/null | grep -q '"value":"true"'; then
+     log "delivery already running"
+   else
+     $L call delivery_module createNode @/var/lib/logos-node/delivery-module/config.json
+     $L call delivery_module start
+   fi
+   log "done"
+   EOF
+   chmod 755 /usr/local/bin/logos-node-bootstrap
+   ```
+
+   - The script waits up to 10 minutes for the daemon, then loads and starts each module, skipping any that is already running.
+   - Storage starts with the configuration it saved when you started it in Step 6.
+   - The script does not start mining, because mining needs the node to be `Online`. After every restart, run `pow_start_mining` again once the node is `Online`, as in [Fund the node by mining](#fund-the-node-by-mining).
+
+1. Create the unit that runs the bootstrap script:
+
+   ```sh
+   cat > /etc/systemd/system/logos-node-bootstrap.service <<'EOF'
+   [Unit]
+   Description=Load and start the Logos node modules
+   After=logos-node.service
+   Requires=logos-node.service
+   PartOf=logos-node.service
+
+   [Service]
+   Type=oneshot
+   RemainAfterExit=yes
+   User=logos
+   Group=logos
+   WorkingDirectory=/var/lib/logos-node
+   Environment=HOME=/var/lib/logos-node
+   Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
+   ExecStart=/usr/local/bin/logos-node-bootstrap
+   TimeoutStartSec=30min
+
+   [Install]
+   WantedBy=logos-node.service
+   EOF
+   ```
+
+   - `WantedBy=logos-node.service` runs the bootstrap whenever the Logos node starts, and `PartOf=` stops and restarts it with the node.
+
+1. Cap the disk space the journal uses:
+
+   ```sh
+   mkdir -p /etc/systemd/journald.conf.d
+   cat > /etc/systemd/journald.conf.d/logos-node.conf <<'EOF'
+   [Journal]
+   SystemMaxUse=200M
+   SystemKeepFree=1G
+   MaxRetentionSec=7day
+   MaxFileSec=1day
+   EOF
+   systemctl restart systemd-journald
+   ```
+
+1. Stop the Logos node you started in Step 4, so that only one daemon uses the session, and wait for its module processes to exit:
+
+   ```sh
+   runuser -u logos -- env HOME=/var/lib/logos-node logosctl daemon stop
+   for i in $(seq 1 60); do pgrep -u logos -x logos_host >/dev/null || break; sleep 2; done
+   ```
+
+1. Enable and start both units:
+
+   ```sh
+   systemctl daemon-reload
+   systemctl enable --now logos-node.service logos-node-bootstrap.service
+   ```
+
+   - The command returns once the bootstrap script has finished, which can take a few minutes.
+
+1. Check that both units are active:
+
+   ```sh
+   systemctl is-active logos-node.service logos-node-bootstrap.service
+   journalctl -u logos-node-bootstrap.service -n 20
+   ```
+
+   - `systemctl is-active` prints `active` twice, and the bootstrap log ends with `logos-node-bootstrap: done`.
+   - Run the checks in [Step 8](#step-8-verify-the-full-node-is-healthy) to confirm every module is up. The units start the node again after every reboot.
 
 Use the `INFO` log level for unattended operation; use `DEBUG` only for short troubleshooting windows.
+
+## Troubleshooting
+
+### The node stops with `AllPeersFailed`
+
+If no bootstrap peer answers when the node starts, the node stops itself, and `result.error` reads `The node is no longer running, most likely because one of its services panicked`. The node log shows `Initial Block Download failed: AllPeersFailed`.
+
+Check that outbound UDP traffic is allowed and that the bootstrap peers are current. Update the peer lists in `/var/lib/logos-node/user_config.yaml`:
+
+- `network.backend.initial_peers` holds the full multiaddrs.
+- `cryptarchia.network.bootstrap.ibd.peers` holds their peer IDs, the part of each multiaddr after `/p2p/`.
+
+Do not run `generate_user_config` again to do this. Then restart the module:
+
+```sh
+logosctl call blockchain_module stop
+logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
+```
 
 ## Appendix: Full Blockchain node configuration
 

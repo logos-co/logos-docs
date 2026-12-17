@@ -9,14 +9,14 @@ topics:
 steps_layout: sectioned
 authors: kashepavadan
 owner: logos
-doc_version: 2
+doc_version: 3
 slug: write-lez-program-that-handles-messages
 sidebar_position: 2
 ---
 
 # Write an LEZ program that handles messages
 
-#### Walk through the example guest programs to learn how an LEZ program handles a message, updates its own actor state, and sends messages to other programs.
+#### Walk through the example guest programs to learn how an LEZ program requires authorisation, sends messages to other programs, and authorises program derived accounts, then run them on a local network.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.4.0**.
@@ -25,56 +25,30 @@ This document is accurate for **Testnet v0.4.0**.
 When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Instead, LEE [actors](../../get-started/glossary.md#actor) execute changes for their own portions of the state, communicating with other actors via the use of messages.
 
 :::note
-For more information about the [LEE](../../get-started/glossary.md#lee) actor model, see [About the LEE program model](../../lez/introduction-to-the-logos-execution-zone.md).
+For more information about the [LEE](../../get-started/glossary.md#lee) actor model, see [About the LEE program model](../concepts/about-the-lee-program-model.md).
 :::
 
-This procedure walks through the example programs in the [`examples/program_deployment`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment) directory of the LEZ repository, from a short program to ones that send messages and authorise program derived accounts. It follows the tutorial in that directory's README. It is intended for developers writing or reviewing LEZ programs who want to understand the interface before writing their own.
+This procedure continues from [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md), which walks through `hello_world`. It reads the other example programs in the [`examples/program_deployment`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment) directory of the LEZ repository, which require authorisation, send messages and authorise program derived accounts, then runs each with the runner that ships beside it. It follows the tutorial in that directory's README. It is intended for developers writing or reviewing LEZ programs who want to understand the interface before writing their own.
 
 :::info[Prerequisites]
 
-- [Git](https://git-scm.com/) and the [Rust toolchain](https://www.rust-lang.org/tools/install).
-- Familiarity with Rust and the [`borsh`](https://borsh.io/) serialisation format.
-- The [RISC Zero toolchain](https://dev.risczero.com/api/zkvm/install) (`rzup`) and [Docker](https://docs.docker.com/get-docker/), to build the guest programs and run a local network.
-- [`just`](https://github.com/casey/just), for the local network.
+- The LEZ repository at `v0.4.1`, with the example programs built, as in [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
+- [Docker](https://docs.docker.com/get-docker/) and [`just`](https://github.com/casey/just), for the local network.
 - `xxd` installed. Install it with `sudo apt install xxd` on Ubuntu or Debian.
 :::
 
 ## What to expect
 
-- You can write a program's message handler that reads its actor state and returns a new one.
 - You can require authorisation over the receiving account, and pass authorisation on to another program with a [PDA](../../get-started/glossary.md#pda) seed.
 - You can compose programs by sending messages from one actor to another.
 - You can deploy the example programs to a local network and run them against public and [private accounts](../../get-started/glossary.md#private-account).
 - You can pass authorisation on, limit when a transaction is valid, read another actor's state, and test a handler without a chain.
 
-## Step 1: Get the example programs
+## Step 1: Understand how messages address actors
 
-1. Clone the LEZ repository at the `v0.4.1` release, which the testnet runs, and list the example programs:
+Before a program sends messages, it needs to know how to name their receivers.
 
-   ```bash
-   git clone https://github.com/logos-blockchain/logos-execution-zone.git
-   cd logos-execution-zone
-   git checkout v0.4.1
-   ls examples/program_deployment/methods/guest/src/bin
-   ```
-
-   **Expected result:**
-
-   ```text
-   hello_world.rs
-   hello_world_with_authorization.rs
-   hello_world_with_move_function.rs
-   simple_tail_call.rs
-   tail_call_with_pda.rs
-   ```
-
-   Each file is a standalone program. The rest of this procedure reads them in order of complexity.
-
-## Step 2: Understand accounts and actors
-
-Before writing a program, you need to know what it is allowed to change.
-
-1. Note how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account. There is no claiming of accounts: any program can write its own actor state on any account where it receives a message.
+1. Recall how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account.
 
 1. Note the types that address an actor state:
 
@@ -85,52 +59,11 @@ Before writing a program, you need to know what it is allowed to change.
 
 1. Note where the native balance lives. An account's balance is the actor state of the native token program, whose account ID is 32 zero bytes, which base58 displays as 11111111111111111111111111111111. The balance can be obtained by calling `Actor::native_balance(account_id)`. A program moves native tokens by sending a transfer message to the native token program.
 
-## Step 3: Wire the entry point with `actor_entrypoint!`
-
-Every example program starts the same way. `actor_entrypoint!` generates `main`: it reads the delivery from the zkVM, decodes the message with `borsh` into the handler's message type, calls the handler, and writes the returned `Response` to the journal.
-
-1. Open `hello_world.rs`. It appends the bytes in `greeting` to the existing Actor state:
-
-   ```rust
-   use lee_core::program::{ReceiveInput, Response};
-
-   lee_core::actor_entrypoint!(handle_message);
-
-   fn handle_message(input: &ReceiveInput, greeting: Vec<u8>) -> Response {
-       let mut bytes = input.pre_state.to_vec();
-       bytes.extend(greeting);
-       Response::set_state(bytes)
-   }
-   ```
-
-   The handler's second parameter is the message type, here a `Vec<u8>` greeting. Use your own `borsh` enum when a program handles several kinds of message.
-
-1. Note what the handler receives in `ReceiveInput`:
-
-   | Field | Description |
-   | :--- | :--- |
-   | `receiver` | The `Actor` processing the message: the receiving account and this program. |
-   | `from` | The `Actor` that sent the message, or `None` when the transaction itself sent it. |
-   | `grants` | The actors this delivery authorises. `input.is_authorized()` reports whether they include the receiver. |
-   | `pre_state` | The program's actor state on the receiving account before this message. |
-   | `message` | The raw message bytes, which `actor_entrypoint!` has already decoded for the handler. |
-
-## Step 4: Update the actor state
-
-`hello_world` appends the greeting to its own actor state and leaves the balance unchanged. A `Response` builds the result:
-
-- `Response::set_state(data)` replaces the program's actor state on the receiving account with `data`.
-- `Response::keep_state()` leaves it unchanged.
-- `.send(..)`, `.send_sync(..)` and `.send_async(..)` add messages to other actors, as [Step 6](#step-6-send-messages-to-other-programs) shows.
-- `.event(..)` emits an event. See [Emit and query LEZ program events](../follow-chain/emit-and-query-lez-program-events.md).
-
-The program logic doesn't know whether the receiving account is public or private. The same binary runs on the sequencer for a public account, and on your machine, with a proof, for a private one.
-
-## Step 5: Require authorisation
+## Step 2: Require authorisation
 
 `hello_world` writes its actor state on any account where it receives a message, without checking authorisation. `hello_world_with_authorization` refuses unless the delivery authorises the receiving account.
 
-1. Open `hello_world_with_authorization.rs`. It differs from `hello_world` by one line, before the write:
+1. Open `hello_world_with_authorization.rs`, in the same directory as `hello_world.rs`: [`examples/program_deployment/methods/guest/src/bin`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment/methods/guest/src/bin). It differs from `hello_world` by one line, before the write:
 
    ```rust
    assert!(input.is_authorized(), "Missing required authorization");
@@ -144,9 +77,9 @@ The program logic doesn't know whether the receiving account is public or privat
 
    A signature or `ask` authorises only the transaction's own message. A program passes a grant on only by attaching it to a message it sends.
 
-## Step 6: Send messages to other programs
+## Step 3: Send messages to other programs
 
-A program can send messages to other actors. A **synchronous** message is handled in the same transaction, after the sender's handler returns. An **asynchronous** message is handled in a separate transaction later.
+A program can send messages to other actors by adding them to its `Response`, with `.send_sync(..)`, `.send_async(..)` or `.send(..)`. It can also emit events with `.event(..)`; see [Emit and query LEZ program events](../follow-chain/emit-and-query-lez-program-events.md). A **synchronous** message is handled in the same transaction, after the sender's handler returns. An **asynchronous** message is handled in a separate transaction later.
 
 1. Open `simple_tail_call.rs`. It keeps its own actor state unchanged and sends a fixed greeting to the actor named in its message:
 
@@ -222,7 +155,7 @@ A program can send messages to other actors. A **synchronous** message is handle
 
    Nobody signs for the PDA. `tail_call_with_pda` stays its authority.
 
-## Step 7: See the example programs in action
+## Step 4: See the example programs in action
 
 Each example ships with a runner in `examples/program_deployment/src/bin` that deploys its program and submits a transaction to it. Deploying and running them is quickest on a local network.
 
@@ -240,15 +173,17 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    just run-sequencer
    ```
 
-1. In a third terminal, from the repository root, install the wallet and point it at the local sequencer:
+1. In a third terminal, from the repository root, give the local network its own wallet directory, so that your testnet wallet from the prerequisite procedure keeps pointing at the testnet. Create the directory from the repository's local wallet configuration, then install the wallet:
 
    ```bash
+   export LEE_WALLET_HOME_DIR=~/lez-wallets/local
+   mkdir -p $LEE_WALLET_HOME_DIR
+   cp lez/wallet/configs/debug/wallet_config.json $LEE_WALLET_HOME_DIR/
    cargo install --path lez/wallet --force
-   wallet change-network local
    ```
 
-   - If this is your first wallet, it asks for a password twice, then prints a recovery phrase. An empty password leaves the wallet storage unencrypted. The runners load the same wallet, so they ask for a non-empty password too, or read it from `LEE_WALLET_PASSWORD`.
-   - To keep a wallet you already use for the testnet, set `LEE_WALLET_HOME_DIR` to a new directory for this procedure first.
+   - Don't use `wallet change-network local` on a new wallet: it records the testnet's block height as the wallet's sync point, so the wallet never sees the private state the runners create on the local chain.
+   - The first wallet command, `wallet check-health` in the next step, asks for a password twice, then prints a recovery phrase. An empty password leaves the wallet storage unencrypted. The runners load the same wallet, so they ask for a non-empty password too, or read it from `LEE_WALLET_PASSWORD`.
 
 1. Check the connection:
 
@@ -270,25 +205,17 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    - Deploying a program and sending a transaction both cost fees, and a new account has no balance to pay them.
    - The runners take account IDs as bare base58 strings, so drop the `Public/` or `Private/` prefix that the wallet prints.
 
-### Build the example programs
+### Point the runners at the example programs
 
-1. From the repository root, build the example guest programs and export the directory they are written to:
+1. In the same terminal, export the directory you built the example programs into in the prerequisite procedure, then change to the example directory:
 
    ```bash
-   cargo risczero build --manifest-path examples/program_deployment/methods/guest/Cargo.toml
-   export EXAMPLE_PROGRAMS_BUILD_DIR=$(pwd)/target/riscv32im-risc0-zkvm-elf/docker
+   export EXAMPLE_PROGRAMS_BUILD_DIR=$(pwd)/target/examples/program_deployment/methods/riscv32im-risc0-zkvm-elf/docker
    ls $EXAMPLE_PROGRAMS_BUILD_DIR/*.bin
-   ```
-
-   **Expected result:** one `.bin` file per program from [Step 1](#step-1-get-the-example-programs), such as `hello_world.bin`.
-
-   - `cargo risczero build` needs Docker. Without it, build with the local Risc0 toolchain instead: run `cargo build --release -p example_program_deployment_methods`, and set `EXAMPLE_PROGRAMS_BUILD_DIR` to `$(pwd)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release`.
-
-1. Change to the example directory. Run all remaining commands from here, in a terminal that has `PAYER` and `EXAMPLE_PROGRAMS_BUILD_DIR` exported:
-
-   ```bash
    cd examples/program_deployment
    ```
+
+   **Expected result:** one `.bin` file per example program, such as `hello_world.bin`. If you built the example programs without Docker, the list is empty: run `export EXAMPLE_PROGRAMS_BUILD_DIR=$(git rev-parse --show-toplevel)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release` instead. Run all remaining commands from `examples/program_deployment`, in a terminal that has `PAYER` and `EXAMPLE_PROGRAMS_BUILD_DIR` exported.
 
 :::note
 Each runner deploys its program first, sending one transaction per bytecode segment plus one for the header, and waits for each. Expect each deployment to take a couple of minutes. By default, every run deploys a new instance of the program at a new program account ID, and an actor state belongs to one instance. To carry on from an earlier run, pass its program account ID to a runner that accepts one, as the steps below do.
@@ -384,7 +311,7 @@ Each runner deploys its program first, sending one transaction per bytecode segm
        $PAYER
    ```
 
-   Unlike `run_hello_world`, this runner includes the account's current nonce in the message and signs the transaction with the account's key, next to the fee payer's signature. The account's signature authorises it, so the assertion from [Step 5](#step-5-require-authorisation) passes.
+   Unlike `run_hello_world`, this runner includes the account's current nonce in the message and signs the transaction with the account's key, next to the fee payer's signature. The account's signature authorises it, so the assertion from [Step 2](#step-2-require-authorisation) passes.
 
 1. Inspect the account as in the previous step.
 
@@ -613,13 +540,13 @@ fn run_on(account_id: AccountId, from: Option<Actor>, pre: ClockAccountData, mes
 }
 ```
 
-For each message the program handles, test that an authorised message from the right sender gives the right state and messages, and that a message from the wrong sender or without authorisation is refused. These tests cover each handler on its own. To test the messages between programs, run them on a local sequencer, as in [Step 7](#step-7-see-the-example-programs-in-action).
+For each message the program handles, test that an authorised message from the right sender gives the right state and messages, and that a message from the wrong sender or without authorisation is refused. These tests cover each handler on its own. To test the messages between programs, run them on a local sequencer, as in [Step 4](#step-4-see-the-example-programs-in-action).
 
 ## Troubleshooting
 
 ### A program written for LEZ v0.3 no longer compiles
 
-LEZ v0.4 replaced the `plan` and `apply` entry points, `run_program`, shards and `ProgramShardSelector` with actors. Rewrite the program as a handler that takes a `ReceiveInput` and a message and returns a `Response`, wired with `actor_entrypoint!`, as in [Step 3](#step-3-wire-the-entry-point-with-actor_entrypoint).
+LEZ v0.4 replaced the `plan` and `apply` entry points, `run_program`, shards and `ProgramShardSelector` with actors. Rewrite the program as a handler that takes a `ReceiveInput` and a message and returns a `Response`, wired with `actor_entrypoint!`, as in [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md#step-3-understand-the-program).
 
 ### A public call on a new account reverts with `UnadmittedPublicActor`
 

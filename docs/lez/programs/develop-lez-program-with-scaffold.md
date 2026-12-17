@@ -1,5 +1,5 @@
 ---
-title: Write and deploy an LEZ program with `logos-scaffold`
+title: Develop an LEZ program with `logos-scaffold`
 doc_type: procedure
 user_type: developer
 product: blockchain
@@ -10,16 +10,20 @@ steps_layout: sectioned
 authors: ygd58, kashepavadan, weboko
 owner: logos
 doc_version: 1
-slug: write-and-deploy-lez-program-with-scaffold
-sidebar_position: 1
+slug: develop-lez-program-with-scaffold
+sidebar_position: 3
 ---
 
-# Write and deploy an LEZ program with `logos-scaffold`
+# Develop an LEZ program with `logos-scaffold`
 
-#### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer.
+#### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer, for development only.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.5.0**, which pins LEZ **v0.2.4**. It deploys to a local sequencer only; see [Deploy to the testnet](#deploy-to-the-testnet).
+This document is accurate for `logos-scaffold` **0.5.0**, which pins LEZ **v0.2.4**.
+:::
+
+:::warning[For local development only]
+`logos-scaffold` is a development tool. It runs your program on a project-local sequencer, and can't deploy to the LEZ testnet. To deploy a program to the testnet, follow [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
 :::
 
 [`logos-scaffold`](https://github.com/logos-co/scaffold) is a project scaffold and CLI tool that manages the full lifecycle of a [LEZ](../../get-started/glossary.md#lez) guest [program](../../get-started/glossary.md#program)—from project creation to deployment. It pins LEZ and SPEL dependencies, builds a project-local sequencer, and handles wallet interactions, so you can focus on writing your program logic.
@@ -324,16 +328,16 @@ Hooks run through `sh -c` from the project root with these variables set:
 
 ## Deploy to the testnet
 
-:::warning
-`logos-scaffold` cannot deploy to the current LEZ public testnet. Use the local sequencer from this guide.
-:::
+Don't use `logos-scaffold` to deploy to the testnet. It is meant for developing a program against its project-local sequencer only:
 
-The public testnet runs LEZ v0.4.1, and scaffold 0.5.0 pins `v0.2.4`, so the project wallet and the guest programs it builds are from an older LEZ release than the testnet's. `deploy` has no testnet option: it submits to the sequencer address in the project wallet's `.scaffold/wallet/wallet_config.json`.
+- The public testnet runs LEZ v0.4.1, and scaffold 0.5.0 pins `v0.2.4`, so the project wallet and the guest programs it builds are from an older LEZ release than the testnet's.
+- `deploy` has no testnet option: it submits to the sequencer address in the project wallet's `.scaffold/wallet/wallet_config.json`.
 
-To deploy to the testnet today, set up a standalone wallet as described in [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md), built from LEZ v0.4.1, and use its `deploy-program` command with a guest program built against that same release. Check the wallet with `wallet check-health` first.
+To deploy to the testnet, build your program against LEZ v0.4.1 and deploy it with `spel`, as described in [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
 
 ## Next steps
 
+- [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md)
 - [Write an LEZ program that handles messages](./write-lez-program-that-handles-messages.md)
 
 ## Related documentation

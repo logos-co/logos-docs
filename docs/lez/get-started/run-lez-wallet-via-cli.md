@@ -341,7 +341,7 @@ For how the wallet uses these values, see [About LEZ transaction fees](../concep
 - [Transfer native tokens on the LEZ](../transfer-tokens/transfer-native-tokens-on-lez.md)
 - [Transfer LEZ tokens between public and private states](../transfer-tokens/transfer-lez-tokens-between-public-private-states.md)
 - [Set up a shared private account](../accounts/set-up-shared-private-lez-account.md)
-- [Write an LEZ program that handles messages](../programs/write-lez-program-that-handles-messages.md)
+- [Write and deploy an LEZ program with `spel`](../programs/write-and-deploy-lez-program-with-spel.md)
 - [Run an LEZ Indexer](../follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)
 - [Register an RLN membership from Basecamp](../../messaging/rln/register-rln-membership-from-basecamp.md)

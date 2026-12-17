@@ -40,7 +40,7 @@ Each workflow has a one-command inner loop:
 - **Basecamp modules:** `lgs basecamp launch <profile>` rebuilds, reinstalls, and starts a clean instance.
 
 :::info
-Pick the guide that matches what you are building: [Write and deploy an LEZ program with `logos-scaffold`](../../lez/programs/write-and-deploy-lez-program-with-scaffold.md) for guest programs, or [Develop a Logos module with Logos Scaffold](./get-started/develop-a-logos-module-with-logos-scaffold.md) for `.lgx` modules that run in Basecamp.
+Pick the guide that matches what you are building: [Develop an LEZ program with `logos-scaffold`](../../lez/programs/develop-lez-program-with-scaffold.md) for guest programs, or [Develop a Logos module with Logos Scaffold](./get-started/develop-a-logos-module-with-logos-scaffold.md) for `.lgx` modules that run in Basecamp.
 :::
 
 ## Project layout
@@ -110,7 +110,7 @@ Build modules with `logos-module-builder` **0.3.0**, the release that links exac
 - [Develop a Logos module with Logos Scaffold](./get-started/develop-a-logos-module-with-logos-scaffold.md)
 - [Troubleshoot Logos module development with Basecamp](./troubleshooting/troubleshoot-logos-module-development-with-basecamp.md)
 - [Logos Scaffold Basecamp configuration reference](./reference/logos-scaffold-basecamp-configuration-reference.md)
-- [Write and deploy an LEZ program with `logos-scaffold`](../../lez/programs/write-and-deploy-lez-program-with-scaffold.md)
+- [Develop an LEZ program with `logos-scaffold`](../../lez/programs/develop-lez-program-with-scaffold.md)
 - [Build and run a Logos core module](../../core/build-modules/build-and-run-a-logos-core-module.md)
 - [Install Logos Basecamp](../../basecamp/install-logos-basecamp.md)
 - [Scaffold command reference](https://github.com/logos-co/scaffold/blob/master/docs/commands.md) and [`scaffold.toml` run configuration](https://github.com/logos-co/scaffold/blob/master/docs/configuration.md) in the scaffold repository

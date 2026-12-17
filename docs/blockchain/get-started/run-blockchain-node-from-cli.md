@@ -139,7 +139,7 @@ Make sure to use the current bootstrap peer addresses in the [Logos Blockchain N
     
     | Field | Purpose | Default and guidance |
     |-------|---------|----------|
-    | `network.backend.initial_peers` | Bootstrap peers | Generated from `peers.json`. Use the current network document |
+    | `network.backend.initial_peers` | Bootstrap peers | Generated from the `initial_peers` you passed to `generate_user_config`. Use the current network document |
     | `network.backend.swarm.port` | Public UDP P2P port | `3000`. Keep aligned with firewall/NAT |
     | `api.backend.listen_address` | Local API bind | `127.0.0.1:8080`. Keep private |
     | `state.base_folder` | State directory | `./state`, relative to the Logos node's working directory (`/var/lib/logos-node/state` with this guide's layout). Use a persistent local path |
@@ -211,6 +211,7 @@ Wait for your node to finish syncing and reach `Online` mode before mining. Pipe
     }
     ```
 
+    - If the `logosctl` command prints only `null`, the call failed: run it without the `jq` filters to see the error.
     - The status field (`mode` from the `logosctl` call, `state` from the HTTP endpoint) starts as `Bootstrapping` while syncing and transitions to `Online` once caught up.
     - Confirm `slot` and `height` are increasing. `height` counts confirmed blocks; `slot` counts elapsed time intervals, with a new block expected roughly every 10 seconds.
 
@@ -239,7 +240,7 @@ Wait for your node to finish syncing and reach `Online` mode before mining. Pipe
 
 1. After 30–60 seconds, run the `get_cryptarchia_info` command again and confirm `slot` and `height` have increased.
 
-1. Wait until `mode` transitions to `Online` before continuing. Bootstrapping should take approximately 1 hour.
+1. Wait until `mode` transitions to `Online` before continuing. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so **expect 2 hours or more in total**.
 
 ## Step 4: Mine tokens to fund your node
 
@@ -376,7 +377,7 @@ logosctl module load blockchain_module
 logosctl call blockchain_module start user_config.yaml ""
 ```
 
-The `start` call can return `RPC call failed` while the node replays its stored blocks. Wait a few minutes, then check `get_cryptarchia_info` again: `height` should be increasing towards the network tip.
+While the node replays its stored blocks, the `start` call can fail with `RPC call failed`, or with a `METHOD_FAILED` reply whose message reads `call to 'blockchain_module.start' timed out after 20000ms`, and `get_cryptarchia_info` prints `null`. Wait a few minutes, then check `get_cryptarchia_info` again: `height` should be increasing towards the network tip.
 
 ### How do I look up a transaction on the testnet explorer?
 
@@ -388,14 +389,21 @@ If the balance endpoint returns `404` with `The requested address could not be f
 
 ### The node stops with "`The node is no longer running, most likely because one of its services panicked`"
 
-This occurs if no bootstrap peer answers when the node starts. The node log will show `Initial Block Download failed: AllPeersFailed`. Check that outbound UDP traffic is allowed and that `peers.json` lists the current bootstrap peers, then restart the module:
+This occurs if no bootstrap peer answers when the node starts. The node log will show `Initial Block Download failed: AllPeersFailed`.
 
-    ```sh
-    logosctl call blockchain_module stop
-    logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
-    ```
+Check that outbound UDP traffic is allowed and that the bootstrap peers are current. Update the peer lists in `user_config.yaml`:
 
-After a restart, the node first replays the blocks it already stored. The `start` call, and every `logosctl call blockchain_module` command until the replay ends, can return `RPC call failed`. The node still starts. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
+- `network.backend.initial_peers` holds the full multiaddrs.
+- `cryptarchia.network.bootstrap.ibd.peers` holds their peer IDs, the part of each multiaddr after `/p2p/`.
+
+Do not run `generate_user_config` again to do this. Then restart the module:
+
+```sh
+logosctl call blockchain_module stop
+logosctl call blockchain_module start "$HOME/user_config.yaml" ""
+```
+
+After a restart, the node first replays the blocks it already stored. The node still starts, but until the replay ends, the `start` call and every `logosctl call blockchain_module` command can fail in either of two ways: with `RPC call failed`, or with a `METHOD_FAILED` reply whose message reads `call to 'blockchain_module.<method>' timed out after 20000ms`. Meanwhile, `get_cryptarchia_info` prints `null`. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
 
 ## Next steps
 

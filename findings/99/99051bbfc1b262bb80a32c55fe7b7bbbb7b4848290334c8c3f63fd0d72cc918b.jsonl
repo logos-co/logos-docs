@@ -4,3 +4,4 @@
 {"kind":"decision","at":"2026-12-16T05:49:19Z","by":"Roman","verdict":"accepted","note":"advisor confidence 0.85, the console agreed","via":"agreed","advised":"accepted"}
 {"kind":"link","run":"20261216T234312-8cebd3","at":"2026-12-16T23:54:02Z","to":"sha256:f0660981e723687aeec6e29e9e64ce1745e447c832c5feb37eb8771ecc8675f5","to_handle":"F-f0660981","relation":"overlapping","state":"proposed","by":"host","canonical":"","evidence":"same lines, classes command-fails and missing-prerequisite, docs/run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md:50-50 against 50-50"}
 {"kind":"decision","at":"2026-12-16T23:59:48Z","by":"Roman","verdict":"wont-fix","note":"operator: findings prior to run 162 are wont-fix","via":"console","advised":null}
+{"kind":"decision","at":"2026-12-17T00:37:19Z","by":"Roman","verdict":"ignored","note":"operator: ignore the findings prior to run 162, except F-0683078d","via":"console","advised":null}

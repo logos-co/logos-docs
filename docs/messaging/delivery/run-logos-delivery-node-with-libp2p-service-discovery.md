@@ -33,10 +33,11 @@ The node does not survive a daemon restart, and without a `nodekey` in its confi
    - Linux (x86-64 or aarch64)
    - Windows is not supported: `libp2p_module` has no Windows build.
 - `curl` and `jq`
-- Network access to `github.com` for the catalogue downloads, and outbound TCP to the `logos.test` hosts on ports `30303` (entry nodes and Relay) and `30304` (DHT bootstrap)
+- Network access to `github.com` for the catalogue and to Logos Storage for the package downloads, and outbound TCP to the `logos.test` hosts on ports `30303` (entry nodes and Relay) and `30304` (DHT bootstrap)
 - About 1 GB of free disk space
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) 0.4.0 installed.
-   - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
+   - On macOS, run `mkdir -p ~/.local && curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sh`, then open a new shell. Don't use `sudo`: the script installs into your home directory.
+   - On Linux, run `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`. The installed `logosctl` is an AppImage and needs FUSE. On Ubuntu 24.04, run `sudo apt install fuse3 libfuse2t64`. Without FUSE, every command fails with `No suitable fusermount binary found on the $PATH`.
 :::
 
 ## What to expect

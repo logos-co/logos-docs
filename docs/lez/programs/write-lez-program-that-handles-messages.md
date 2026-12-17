@@ -173,15 +173,17 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    just run-sequencer
    ```
 
-1. In a third terminal, from the repository root, give the local network its own wallet directory, so that your testnet wallet from the prerequisite procedure keeps pointing at the testnet. Then install the wallet and point it at the local sequencer:
+1. In a third terminal, from the repository root, give the local network its own wallet directory, so that your testnet wallet from the prerequisite procedure keeps pointing at the testnet. Create the directory from the repository's local wallet configuration, then install the wallet:
 
    ```bash
    export LEE_WALLET_HOME_DIR=~/lez-wallets/local
+   mkdir -p $LEE_WALLET_HOME_DIR
+   cp lez/wallet/configs/debug/wallet_config.json $LEE_WALLET_HOME_DIR/
    cargo install --path lez/wallet --force
-   wallet change-network local
    ```
 
-   - If this is your first wallet, it asks for a password twice, then prints a recovery phrase. An empty password leaves the wallet storage unencrypted. The runners load the same wallet, so they ask for a non-empty password too, or read it from `LEE_WALLET_PASSWORD`.
+   - Don't use `wallet change-network local` on a new wallet: it records the testnet's block height as the wallet's sync point, so the wallet never sees the private state the runners create on the local chain.
+   - The first wallet command, `wallet check-health` in the next step, asks for a password twice, then prints a recovery phrase. An empty password leaves the wallet storage unencrypted. The runners load the same wallet, so they ask for a non-empty password too, or read it from `LEE_WALLET_PASSWORD`.
 
 1. Check the connection:
 

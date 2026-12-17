@@ -160,6 +160,7 @@ Mix
 Mixnet
 mixnets
 multiaddrs
+multiaddr
 multisig
 mutex
 namespace

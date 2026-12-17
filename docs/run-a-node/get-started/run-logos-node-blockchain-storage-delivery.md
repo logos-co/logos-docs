@@ -194,8 +194,8 @@ Download and install the three module packages from the configured module [catal
    --root-hash c7f2db8f8ba3e06d4ebb8b48ed0e311663ba94459a4f409c023a89ccc4874241 \
    --yes
    logosctl package install storage_module \
-   --version 3.1.1 \
-   --root-hash 7157e52b218752714a6e42565620da6f2bd96f8efeecf53be70fa9f33ccfd9f9 \
+   --version 3.2.0 \
+   --root-hash 0d84acdf2195967cec8af2892a4f9a5ccf60f5fb39fb9862cc02ce94e50c6bf0 \
    --yes
    logosctl package install delivery_module \
    --version 0.4.2 \
@@ -223,7 +223,7 @@ Download and install the three module packages from the configured module [catal
    blockchain_module 0.4.4
    delivery_module 0.4.2
    libp2p_module 1.1.2
-   storage_module 3.1.1
+   storage_module 3.2.0
    ```
 
 1. Stop the Logos node after installation:

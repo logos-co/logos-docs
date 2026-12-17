@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Wrap the Storage module API in a simple synchronous CLI interface.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4.0**. This tutorial builds against **Storage module v3.1.1** and runs the matching `storage_module` 3.1.1 package from the catalogue. It also uses **Logos module builder 0.4.0** and `logosctl 0.4.0`.
+This document is accurate for **Testnet v0.4.0**. This tutorial builds against **Storage module v3.2.0** and runs the matching `storage_module` 3.2.0 package from the catalogue. It also uses **Logos module builder 0.4.0** and `logosctl 0.4.0`.
 :::
 
 The [Storage Module API](../reference/storage-module-api-reference.md) offers a comprehensive way to access the Storage module, but can be inconveniently complex for CLI access. This tutorial builds a wrapper [module](../../get-started/glossary.md#module)—a separate module that depends on [Logos Storage](../../get-started/glossary.md#logos-storage) and exposes a simpler, synchronous interface over it. It is intended for developers building custom Logos modules who want a straightforward CLI-style interface instead of working with the Storage module's asynchronous API directly.
@@ -102,7 +102,7 @@ nix flake init -t github:logos-co/logos-module-builder/0.4.0
     {
       inputs = {
         logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
-        storage_module.url = "github:logos-co/logos-storage-module/v3.1.1";
+        storage_module.url = "github:logos-co/logos-storage-module/v3.2.0";
       };
 
       # ...
@@ -433,7 +433,7 @@ The Storage module is a dependency of your module, so install it first.
 
     ```bash
     logosctl --config-dir ./config-dir catalog refresh
-    logosctl --config-dir ./config-dir package install storage_module --version 3.1.1 --yes
+    logosctl --config-dir ./config-dir package install storage_module --version 3.2.0 --yes
     ```
 
 1.  Install your own module package from the local `.lgx` file:
@@ -466,7 +466,7 @@ The Storage module is a dependency of your module, so install it first.
       Modules: 5 loaded, 0 crashed, 1 not loaded
         storage_cli         v1.0.0  not_loaded  -
         package_manager     v1.0.0  loaded      13s
-        storage_module      v3.1.1  loaded      1s
+        storage_module      v3.2.0  loaded      1s
         package_downloader  v1.0.0  loaded      13s
         modules_state       v0.1.0  loaded      13s
         capability_module   v1.0.0  loaded      13s

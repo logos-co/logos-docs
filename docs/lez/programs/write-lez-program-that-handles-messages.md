@@ -215,7 +215,7 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    cd examples/program_deployment
    ```
 
-   **Expected result:** one `.bin` file per example program, such as `hello_world.bin`. Run all remaining commands from `examples/program_deployment`, in a terminal that has `PAYER` and `EXAMPLE_PROGRAMS_BUILD_DIR` exported.
+   **Expected result:** one `.bin` file per example program, such as `hello_world.bin`. If you built the example programs without Docker, the list is empty: run `export EXAMPLE_PROGRAMS_BUILD_DIR=$(git rev-parse --show-toplevel)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release` instead. Run all remaining commands from `examples/program_deployment`, in a terminal that has `PAYER` and `EXAMPLE_PROGRAMS_BUILD_DIR` exported.
 
 :::note
 Each runner deploys its program first, sending one transaction per bytecode segment plus one for the header, and waits for each. Expect each deployment to take a couple of minutes. By default, every run deploys a new instance of the program at a new program account ID, and an actor state belongs to one instance. To carry on from an earlier run, pass its program account ID to a runner that accepts one, as the steps below do.

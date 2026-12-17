@@ -133,6 +133,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    - `cargo risczero build` compiles the guests inside Docker, so every build of the same source gives the same binary and the same ImageID. Expect the first build to take several minutes.
    - `RISC0_DOCKER_CONTAINER_TAG` pins the builder image to the one the LEZ repository's `Justfile` uses. Without it, the default image's Rust compiler is too old for some dependencies, and the build fails with `rustc 1.88.0-dev is not supported by the following packages`.
+   - Without Docker, build with the local RISC Zero toolchain instead: run `cargo build --release -p example_program_deployment_methods`, and in the next step set `EXAMPLES` to `$(pwd)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release`. This build isn't reproducible, so the ImageID differs from the one in Step 5.
 
 1. Export the directory the binaries are written to, and list them:
 

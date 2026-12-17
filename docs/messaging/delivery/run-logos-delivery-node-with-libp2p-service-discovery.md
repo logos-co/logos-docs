@@ -50,6 +50,12 @@ The node does not survive a daemon restart, and without a `nodekey` in its confi
 
 The daemon passes its environment to the modules it hosts, so set any module variables on the `daemon start` command.
 
+1. Create a working directory, and run every command in this procedure from it:
+
+   ```bash
+   mkdir -p ~/logos-disco && cd ~/logos-disco
+   ```
+
 1. Start the daemon with a discovery trace file and raised `libp2p_module` connection limits:
 
    ```bash
@@ -79,6 +85,8 @@ The daemon passes its environment to the modules it hosts, so set any module var
    logosctl package install delivery_module --version 0.4.1 --yes
    ```
 
+   - The download can take 10 minutes or more, and prints no progress.
+
    **Expected result:** `"status":"ok"`, with `"installed":["rln_lez_module","membership_allocation_client_module","rln_module","delivery_module","libp2p_module"]`, in any order. `libp2p_module` is listed under `optional_packages` with version `1.1.2` or later.
 
 1. Load the delivery module:
@@ -94,8 +102,10 @@ The daemon passes its environment to the modules it hosts, so set any module var
 1. Capture the node's events in the background. The watcher only sees events emitted after it attaches, so start it first:
 
    ```bash
-   logosctl --json watch delivery_module >> events.jsonl 2>&1 &
+   logosctl --json watch delivery_module > events.jsonl 2>&1 &
    ```
+
+   - Each run overwrites `events.jsonl`, so old events can't be mistaken for new ones. The watcher exits when you stop the daemon.
 
 1. Write the node config:
 
@@ -160,12 +170,17 @@ The daemon passes its environment to the modules it hosts, so set any module var
    **Expected result:**
 
    ```text
-   libp2p createNode        OK  bootstrapNodes=N
-   libp2p backend ready
-   discoRegisterInterest  OK             key=/logos/delivery
-   discoLookup            OK             key=/logos/delivery records=N peers=[...]
-   discoStartAdvertising  OK             key=/logos/delivery data=...
-   discoLookup            OK             key=/logos/delivery records=N peers=[...]
+   [HH:MM:SS] ---- bringing up the libp2p backend ----
+   [HH:MM:SS] libp2p createNode        OK  bootstrapNodes=N
+   [HH:MM:SS] libp2p PeerId             12D3Koo...
+   [HH:MM:SS] libp2p Multiaddrs         ["/ip4/127.0.0.1/tcp/PORT"]
+   [HH:MM:SS] libp2p backend ready
+   [HH:MM:SS] start                  OK (backend already running)
+   [HH:MM:SS] discoRegisterInterest  OK             key=/logos/delivery
+   [HH:MM:SS] discoLookup            OK             key=/logos/delivery records=N peers=[...]
+   [HH:MM:SS] discoStartAdvertising  ->  key=/logos/delivery dataLen=N recordLen=N advertLen=N
+   [HH:MM:SS] discoStartAdvertising  OK             key=/logos/delivery data=...
+   [HH:MM:SS] discoLookup            OK             key=/logos/delivery records=N peers=[...]
    ```
 
    - The first lookup runs a few seconds after `start`, then every 60 seconds.
@@ -205,7 +220,7 @@ The daemon passes its environment to the modules it hosts, so set any module var
    logosctl daemon stop
    ```
 
-   - This unloads the modules. The installed packages stay in `~/.logosctl` (or `$LOGOSCTL_CONFIG_DIR`). To run the node again, start the daemon as in [Step 1](#step-1-start-the-daemon), then repeat `module load`, the event watcher, `createNode`, and `start`.
+   - This unloads the modules. The installed packages and the downloaded data stay in `~/.logosctl` (or `$LOGOSCTL_CONFIG_DIR`) and take up about 600 MB. To run the node again, start the daemon as in [Step 1](#step-1-start-the-daemon), then repeat `module load`, the event watcher, `createNode`, and `start`.
 
 ## Troubleshooting libp2p service discovery
 

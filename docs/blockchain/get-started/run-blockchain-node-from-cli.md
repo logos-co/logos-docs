@@ -58,7 +58,7 @@ With this tutorial, you will install the [Logos Blockchain](../../get-started/gl
 ## Step 1: Load the Logos Blockchain module
 
 :::warning[Nodes on `0.3.x` no longer follow the chain]
-The testnet moved to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running blockchain module `0.3.x` stopped following the chain at that slot. Upgrade them to `0.4.3`.
+The testnet moved to new rules at epoch 17, slot 5,100,000, on 7 December 2026 at 15:10 UTC. Nodes running blockchain module `0.3.x` stopped following the chain at that slot. Upgrade them to `0.4.4`.
 :::
 
 Download the Logos Blockchain [module](../../get-started/glossary.md#module) from the [catalogue](../../get-started/glossary.md#catalogue), then load it in `logosctl`.
@@ -78,15 +78,15 @@ Download the Logos Blockchain [module](../../get-started/glossary.md#module) fro
     logosctl catalog refresh
     ```
 
-1.  Install the Logos Blockchain module [package](../../get-started/glossary.md#package) version 0.4.3:
+1.  Install the Logos Blockchain module [package](../../get-started/glossary.md#package) version 0.4.4:
 
     ```sh
     logosctl package install blockchain_module \
-    --version 0.4.3 \
+    --version 0.4.4 \
     --yes
     ```
 
-    - If you are upgrading a node from 0.3.x, keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, 0.4.3 upgrades the config file to the new format if it needs to, and saves the original next to it as `user_config.yaml.0.3.2.bak`. Configs written before 0.4.0 carry no version number, so the node reads any 0.3.x config as `0.3.2` and names the backup after that.
+    - If you are upgrading a node from 0.3.x, keep your existing `user_config.yaml` and `keystore.yaml`. On its first start, 0.4.4 upgrades the config file to the new format if it needs to, and saves the original next to it as `user_config.yaml.0.3.2.bak`. Configs written before 0.4.0 carry no version number, so the node reads any 0.3.x config as `0.3.2` and names the backup after that.
     - A node upgraded from 0.3.x syncs the chain again from the start. Since 0.4.0, the node stores its database in a new folder, `state/db-v2`, and does not read the old one, `state/db`, which you can delete once the node is `Online`. Your keys and balances are not affected.
 
     :::note
@@ -109,7 +109,7 @@ The `generate_user_config` subcommand generates a user configuration that includ
 Make sure to use the current bootstrap peer addresses in the [Logos Blockchain Node release notes](https://github.com/logos-blockchain/logos-blockchain/releases/latest) for your selected release.
 :::
 
-1.  Generate your `user_config.yaml` and `keystore.yaml` files by running `generate_user_config` with the bootstrap peer addresses. The daemon writes both files to the directory you ran `logosctl daemon start` from, so run the commands in this step from that directory. The examples assume it is `$HOME`. For example, for node release 0.4.2, which `blockchain_module` 0.4.3 runs:
+1.  Generate your `user_config.yaml` and `keystore.yaml` files by running `generate_user_config` with the bootstrap peer addresses. The daemon writes both files to the directory you ran `logosctl daemon start` from, so run the commands in this step from that directory. The examples assume it is `$HOME`. For example, for node release 0.4.4, which `blockchain_module` 0.4.4 runs:
 
     ```sh
     logosctl call blockchain_module generate_user_config '{

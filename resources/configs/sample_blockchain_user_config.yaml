@@ -1,5 +1,5 @@
 # The release whose format this file is in. A file without it is read as a 0.3.2 config and upgraded.
-version: 0.4.2
+version: 0.4.4
 # P2P networking (libp2p) used for blocks, transactions, and peer discovery.
 network:
   backend:

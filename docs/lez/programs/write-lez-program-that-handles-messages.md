@@ -48,7 +48,7 @@ This procedure continues from [Write and deploy an LEZ program with `spel`](./wr
 
 Before a program sends messages, it needs to know how to name their receivers.
 
-1. Recall how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account. There is no claiming of accounts: any program can write its own actor state on any account where it receives a message.
+1. Recall how an account stores data. An account is a nonce plus a map of **actor states**, each keyed by the account ID of the program it belongs to. A program can only change its own actor state on an account.
 
 1. Note the types that address an actor state:
 

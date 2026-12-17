@@ -23,13 +23,13 @@ sidebar_position: 1
 This document is accurate for **Testnet v0.4.0**. It uses LEZ [`v0.4.1`](https://github.com/logos-blockchain/logos-execution-zone/releases/tag/v0.4.1), which the testnet runs, and `spel` [`v0.8.1`](https://github.com/logos-co/spel/releases/tag/v0.8.1), which links LEZ `v0.4.1`.
 :::
 
-A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) is a Rust function that handles one message for one [actor](../../get-started/glossary.md#actor) and returns that actor's new state. It compiles to a RISC Zero guest binary, which you deploy to the chain and then send messages to.
+A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) is a smart contract written in Rust that handles one message for one [actor](../../get-started/glossary.md#actor) and returns that actor's new state. It compiles to a RISC Zero guest binary, which you deploy to the chain and then send messages to.
 
 [`spel`](https://github.com/logos-co/spel) is the client toolchain for LEZ programs: it deploys a program's guest binary, sends messages to its actors and reads their state. This procedure takes `hello_world`, the shortest of the example programs in the LEZ repository, through that whole cycle on the public testnet. It is intended for developers who want to write their own LEZ programs.
 
 :::info[Prerequisites]
 
-- An LEZ wallet connected to the testnet, with a funded public account to pay fees. To set one up, see [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md).
+- An [LEZ wallet connected to the testnet](../get-started/run-lez-wallet-via-cli.md), with a funded public account to pay fees.
 - [Git](https://git-scm.com/) and the [Rust toolchain](https://www.rust-lang.org/tools/install), installed with `rustup`.
 - The [RISC Zero toolchain](https://dev.risczero.com/api/zkvm/install) (`rzup`) with `cargo-risczero`, and [Docker](https://docs.docker.com/get-docker/), to build the guest program.
 - `r0vm` 3.1, which the wallet uses to run your program locally before it sends a message to it. Install it with `rzup install r0vm 3.1.0`.
@@ -101,7 +101,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
 1. Note what the program is allowed to change. An [account](../../get-started/glossary.md#account) holds a nonce and a map of **actor states**, each keyed by the account ID of the program it belongs to. An actor is one program's state on one account. A program can only change its own actor state, on the account where it receives a message. An account's native balance is itself an actor state, of the native token program, so `hello_world` can't touch it. For the full model, see [About the LEE program model](../concepts/about-the-lee-program-model.md).
 
-1. Note what `actor_entrypoint!` does. It generates the guest's `main`: it reads the delivery from the zkVM, decodes the message with `borsh` into the handler's message type, calls the handler, and writes the returned `Response` to the journal. The handler's second parameter is the message type, here `Vec<u8>`. A program that handles several kinds of message uses its own `borsh` enum instead.
+1. Note what `actor_entrypoint!` does. It decodes the greeting text with `borsh`, calls the handler and writes the returned `Response`.
 
 1. Note what the handler receives in `ReceiveInput`:
 
@@ -133,7 +133,6 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    - `cargo risczero build` compiles the guests inside Docker, so every build of the same source gives the same binary and the same ImageID. Expect the first build to take several minutes.
    - `RISC0_DOCKER_CONTAINER_TAG` pins the builder image to the one the LEZ repository's `Justfile` uses. Without it, the default image's Rust compiler is too old for some dependencies, and the build fails with `rustc 1.88.0-dev is not supported by the following packages`.
-   - Without Docker, build with the local RISC Zero toolchain instead: run `cargo build --release -p example_program_deployment_methods`, and in the next step set `EXAMPLES` to `$(pwd)/target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release`. This build isn't reproducible, so the ImageID differs from the one in Step 5.
 
 1. Export the directory the binaries are written to, and list them:
 
@@ -189,7 +188,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
    echo $PROGRAM
    ```
 
-   **Expected result:** `spel` reports the binary's size and number of segments, then each transaction as a block includes it, and ends with `✅ Program deployed at <program_address>.` Only the address goes to standard output, so `PROGRAM` holds it. `hello_world.bin` takes three segments, so the deployment sends four transactions. After each `Transaction is included in block` line, the wallet also prints `Transaction data is ...` with the whole transaction, about 200 KB for a segment. The listing below leaves those lines out:
+   **Expected result:** `spel` reports the binary's size and number of segments, then each transaction as a block includes it, and ends with `✅ Program deployed at <program_address>.` After each `Transaction is included in block` line, the wallet also prints `Transaction data is ...` with the whole transaction, about 200 KB for a segment. The listing below leaves those lines out:
 
    ```text
    📦 Deploying .../hello_world.bin (255456 bytes, 3 segments), fee payer <funded_account_id>
@@ -229,14 +228,13 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
 `spel send` builds a message from a program's [IDL](../reference/spel-idl-reference.md), which describes the message as an enum and encodes it with a leading tag byte. `hello_world` takes a bare `Vec<u8>` with no enum around it, so this step encodes the message by hand and sends it with the wallet's generic `program call` command.
 
-1. Create a public account for the program to write to, and export its account ID:
+1. Create a public account for the program to write to:
 
    ```bash
    wallet account new public --label hello-target
-   export TARGET=<new_account_id>
    ```
 
-   **Expected result:** `Generated new account with account_id Public/<new_account_id> at path ...`. Export the ID without the `Public/` prefix.
+   **Expected result:** `Generated new account with account_id Public/<new_account_id> at path ...`.
 
 1. Encode the greeting `Hola mundo!` as a `borsh` `Vec<u8>`: its length as a 4-byte little-endian integer, then the bytes:
 
@@ -254,13 +252,13 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
    wallet program call \
        --program Public/$PROGRAM \
        --message-hex $MESSAGE \
-       --to Public/$TARGET \
+       --to hello-target \
        --payer Public/$PAYER
    ```
 
    **Expected result:** the wallet prints the transaction hash, waits for a block to include it, and prints `Transaction is included in block <block_id>`, followed by the transaction's data.
 
-   - `--to` names the root actor that receives the message: the account, under `--program`. It also takes a wallet label, such as `hello-target`.
+   - `--to` names the root actor that receives the message: the account, under `--program`.
    - The payer signs the transaction and pays its fee. Its signature authorises only the fee, not the actor. The receiving account doesn't sign, which `hello_world` doesn't need, because it doesn't check authorisation.
 
 ## Step 7: Read the program's state

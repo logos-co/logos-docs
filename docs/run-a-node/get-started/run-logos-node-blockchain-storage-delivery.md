@@ -352,29 +352,11 @@ Keep your existing `user_config.yaml` and `keystore.yaml`. To upgrade, install t
 1. Verify the module is running:
 
    ```sh
-   logosctl call blockchain_module get_cryptarchia_info | jq -r .result.value | jq .
+   logosctl call blockchain_module get_cryptarchia_info
    ```
 
-   - If the command prints only `null`, the call failed and the reply holds an error instead of a `result` object. To see the error, run `logosctl call blockchain_module get_cryptarchia_info` without the `jq` filters.
-   - `mode` reads `Bootstrapping` until your node finishes [bootstrapping](../../get-started/glossary.md#bootstrapping), then `Online`. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so expect 2 hours or more in total. To wait for `Online`, checking every 5 minutes:
-
-   ```sh
-   until logosctl call blockchain_module get_cryptarchia_info \
-     | jq -e '.result.value | fromjson | .mode == "Online"' >/dev/null 2>&1; do
-     sleep 300
-   done
-   ```
-
-   - If no bootstrap peer answers when the node starts, the node stops itself, and `result.error` reads `The node is no longer running, most likely because one of its services panicked`. The node log shows `Initial Block Download failed: AllPeersFailed`. Check that outbound UDP traffic is allowed and that the bootstrap peers are current. The node reads its peers from `user_config.yaml`, which copied them from `peers.json` when you generated it, so editing `peers.json` changes nothing. Instead, update both peer lists in `/var/lib/logos-node/user_config.yaml`:
-     - `network.backend.initial_peers` holds the full multiaddrs.
-     - `cryptarchia.network.bootstrap.ibd.peers` holds their peer IDs, the part of each multiaddr after `/p2p/`.
-
-     Do not run `generate_user_config` again to do this. Then restart the module:
-
-   ```sh
-   logosctl call blockchain_module stop
-   logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
-   ```
+   - `mode` reads `Bootstrapping` until your node finishes [bootstrapping](../../get-started/glossary.md#bootstrapping), then `Online`. A new node first downloads the chain, which takes longer as the chain grows: about 1 to 1.5 hours on the testnet in December 2026. It then stays in `Bootstrapping` for a fixed 60 minutes more, so **expect B2 hours or more in total**.
+   - If the node stops itself soon after it starts, see [The node stops with `AllPeersFailed`](#the-node-stops-with-allpeersfailed).
 
    - After a restart, the node first replays the blocks it already stored. The node still starts, but until the replay ends, the `start` call and every `logosctl call blockchain_module` command can fail in either of two ways: with `RPC call failed`, or with a `METHOD_FAILED` reply whose message reads `call to 'blockchain_module.<method>' timed out after 20000ms`. Meanwhile, `get_cryptarchia_info` prints `null`. The replay takes longer the more blocks the node has stored, from seconds on a new node to 10 minutes or more on a node that has synced the testnet. The node log reports `found <N> stored blocks to replay during chain recovery` when it begins.
 
@@ -869,6 +851,24 @@ Complete Steps 4 to 7 first: the bootstrap script reuses the `user_config.yaml`,
    - Run the checks in [Step 8](#step-8-verify-the-full-node-is-healthy) to confirm every module is up. The units start the node again after every reboot.
 
 Use the `INFO` log level for unattended operation; use `DEBUG` only for short troubleshooting windows.
+
+## Troubleshooting
+
+### The node stops with `AllPeersFailed`
+
+If no bootstrap peer answers when the node starts, the node stops itself, and `result.error` reads `The node is no longer running, most likely because one of its services panicked`. The node log shows `Initial Block Download failed: AllPeersFailed`.
+
+Check that outbound UDP traffic is allowed and that the bootstrap peers are current. The node reads its peers from `user_config.yaml`, which copied them from `peers.json` when you generated it, so editing `peers.json` changes nothing. Instead, update both peer lists in `/var/lib/logos-node/user_config.yaml`:
+
+- `network.backend.initial_peers` holds the full multiaddrs.
+- `cryptarchia.network.bootstrap.ibd.peers` holds their peer IDs, the part of each multiaddr after `/p2p/`.
+
+Do not run `generate_user_config` again to do this. Then restart the module:
+
+```sh
+logosctl call blockchain_module stop
+logosctl call blockchain_module start /var/lib/logos-node/user_config.yaml ""
+```
 
 ## Appendix: Full Blockchain node configuration
 

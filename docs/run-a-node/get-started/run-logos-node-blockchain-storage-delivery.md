@@ -672,43 +672,161 @@ Run health checks against the Logos node and all three loaded modules to confirm
 
 ### Optional: Run the node unattended with systemd
 
-Use a dedicated service for the Logos node process (started and controlled by `logosctl`) and a separate bootstrap script for module startup. Do not start modules from `ExecStartPost` in `logos-node.service`—slow or failing module starts may cause systemd to kill the daemon.
+Run the node under two systemd units. `logos-node.service` runs the Logos node process, started and controlled by `logosctl`. `logos-node-bootstrap.service` runs a script that loads and starts the Blockchain, Storage, and Delivery modules once the node answers, because the daemon does not start them on its own. Do not start modules from `ExecStartPost` in `logos-node.service`: slow or failing module starts may cause systemd to kill the daemon.
 
-Create `/etc/systemd/system/logos-node.service`:
+Complete Steps 4 to 7 first: the bootstrap script reuses the `user_config.yaml`, Storage configuration, and Delivery `config.json` they create. Run the commands below as root, not in the `logos` user shell.
 
-```ini
-[Unit]
-Description=Logos node managed by logosctl
-After=network-online.target
-Wants=network-online.target
+1. Create the unit for the Logos node:
 
-[Service]
-User=logos
-Group=logos
-WorkingDirectory=/var/lib/logos-node
-Environment=HOME=/var/lib/logos-node
-Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
-ExecStart=/usr/local/bin/logosctl daemon start
-ExecStop=/usr/local/bin/logosctl daemon stop
-Restart=always
-RestartSec=10
-StandardOutput=journal
-StandardError=journal
-[Install]
-WantedBy=multi-user.target
-```
+   ```sh
+   cat > /etc/systemd/system/logos-node.service <<'EOF'
+   [Unit]
+   Description=Logos node managed by logosctl
+   After=network-online.target
+   Wants=network-online.target
 
-The separate bootstrap script should wait for `logosctl daemon status`, load and start the Blockchain module, load and start the Storage module, and load and start the Delivery module. It should tolerate already-loaded modules and slow module starts.
+   [Service]
+   User=logos
+   Group=logos
+   WorkingDirectory=/var/lib/logos-node
+   Environment=HOME=/var/lib/logos-node
+   Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
+   ExecStart=/usr/local/bin/logosctl daemon start
+   ExecStop=/usr/local/bin/logosctl daemon stop
+   Restart=always
+   RestartSec=10
+   StandardOutput=journal
+   StandardError=journal
 
-Recommended journald retention to cap disk usage:
+   [Install]
+   WantedBy=multi-user.target
+   EOF
+   ```
 
-```ini
-[Journal]
-SystemMaxUse=200M
-SystemKeepFree=1G
-MaxRetentionSec=7day
-MaxFileSec=1day
-```
+1. Create the bootstrap script:
+
+   ```sh
+   cat > /usr/local/bin/logos-node-bootstrap <<'EOF'
+   #!/bin/bash
+   # Load and start the Blockchain, Storage and Delivery modules once the
+   # Logos node daemon answers. Safe to run again: skips what already runs.
+   set -u
+   export HOME=/var/lib/logos-node
+   cd /var/lib/logos-node
+   L=/usr/local/bin/logosctl
+   log() { echo "logos-node-bootstrap: $*"; }
+   loaded() { $L module ls --loaded 2>/dev/null | grep -q "\"name\":\"$1\",\"status\":\"loaded\""; }
+
+   for i in $(seq 1 120); do $L daemon status >/dev/null 2>&1 && break; sleep 5; done
+   $L daemon status >/dev/null 2>&1 || { log "daemon not answering"; exit 1; }
+   log "daemon up"
+
+   # Blockchain
+   loaded blockchain_module || $L module load blockchain_module
+   if $L call blockchain_module get_cryptarchia_info 2>/dev/null | grep -q '"success":true'; then
+     log "blockchain already running"
+   else
+     # After a restart the call can time out or say 'RPC call failed' while
+     # stored blocks replay; the node still starts.
+     $L call blockchain_module start /var/lib/logos-node/user_config.yaml "" || log "blockchain start returned non-zero; node still starting"
+   fi
+
+   # Storage
+   loaded storage_module || $L module load storage_module
+   if ! $L call storage_module isRunning 2>/dev/null | grep -q '"result":true'; then
+     $L call storage_module loadConfigOrDefault | jq ".result.value | fromjson" > /var/lib/logos-node/storage-config.json
+     $L call storage_module init @/var/lib/logos-node/storage-config.json
+     $L call storage_module start
+   fi
+   for i in $(seq 1 60); do
+     $L call storage_module isRunning 2>/dev/null | grep -q '"result":true' && { log "storage running"; break; }
+     sleep 5
+   done
+
+   # Delivery
+   loaded delivery_module || $L module load delivery_module
+   if $L call delivery_module getNodeInfo IsRunning 2>/dev/null | grep -q '"value":"true"'; then
+     log "delivery already running"
+   else
+     $L call delivery_module createNode @/var/lib/logos-node/delivery-module/config.json
+     $L call delivery_module start
+   fi
+   log "done"
+   EOF
+   chmod 755 /usr/local/bin/logos-node-bootstrap
+   ```
+
+   - The script waits up to 10 minutes for the daemon, then loads and starts each module, skipping any that is already running.
+   - Storage starts with the configuration it saved when you started it in Step 6.
+   - The script does not start mining, because mining needs the node to be `Online`. After every restart, run `pow_start_mining` again once the node is `Online`, as in [Fund the node by mining](#fund-the-node-by-mining).
+
+1. Create the unit that runs the bootstrap script:
+
+   ```sh
+   cat > /etc/systemd/system/logos-node-bootstrap.service <<'EOF'
+   [Unit]
+   Description=Load and start the Logos node modules
+   After=logos-node.service
+   Requires=logos-node.service
+   PartOf=logos-node.service
+
+   [Service]
+   Type=oneshot
+   RemainAfterExit=yes
+   User=logos
+   Group=logos
+   WorkingDirectory=/var/lib/logos-node
+   Environment=HOME=/var/lib/logos-node
+   Environment=LOGOSCTL_CONFIG_DIR=/var/lib/logos-node/.logosctl
+   ExecStart=/usr/local/bin/logos-node-bootstrap
+   TimeoutStartSec=30min
+
+   [Install]
+   WantedBy=logos-node.service
+   EOF
+   ```
+
+   - `WantedBy=logos-node.service` runs the bootstrap whenever the Logos node starts, and `PartOf=` stops and restarts it with the node.
+
+1. Cap the disk space the journal uses:
+
+   ```sh
+   mkdir -p /etc/systemd/journald.conf.d
+   cat > /etc/systemd/journald.conf.d/logos-node.conf <<'EOF'
+   [Journal]
+   SystemMaxUse=200M
+   SystemKeepFree=1G
+   MaxRetentionSec=7day
+   MaxFileSec=1day
+   EOF
+   systemctl restart systemd-journald
+   ```
+
+1. Stop the Logos node you started in Step 4, so that only one daemon uses the session, and wait for its module processes to exit:
+
+   ```sh
+   runuser -u logos -- env HOME=/var/lib/logos-node logosctl daemon stop
+   for i in $(seq 1 60); do pgrep -u logos -x logos_host >/dev/null || break; sleep 2; done
+   ```
+
+1. Enable and start both units:
+
+   ```sh
+   systemctl daemon-reload
+   systemctl enable --now logos-node.service logos-node-bootstrap.service
+   ```
+
+   - The command returns once the bootstrap script has finished, which can take a few minutes.
+
+1. Check that both units are active:
+
+   ```sh
+   systemctl is-active logos-node.service logos-node-bootstrap.service
+   journalctl -u logos-node-bootstrap.service -n 20
+   ```
+
+   - `systemctl is-active` prints `active` twice, and the bootstrap log ends with `logos-node-bootstrap: done`.
+   - Run the checks in [Step 8](#step-8-verify-the-full-node-is-healthy) to confirm every module is up. The units start the node again after every reboot.
 
 Use the `INFO` log level for unattended operation; use `DEBUG` only for short troubleshooting windows.
 

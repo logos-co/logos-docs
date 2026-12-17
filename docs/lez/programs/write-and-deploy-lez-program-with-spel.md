@@ -172,6 +172,16 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    `spel deploy` takes the fee payer as an account ID, not a wallet label.
 
+1. Check that the payer can cover the deployment:
+
+   ```bash
+   wallet account get --account-id Public/$PAYER
+   \```
+
+   **Expected result:** `Balance <amount>, nonce <n>`.
+
+   `hello_world.bin` deploys in four transactions, each paying its own fee from this account. A balance that covers only part of the deployment leaves it half-finished, with the segments already paid for, so confirm the balance before you start. Testnet has no faucet: fund the account as described in [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md) first.
+
 1. Deploy `hello_world`:
 
    ```bash

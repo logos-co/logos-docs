@@ -176,7 +176,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    ```bash
    wallet account get --account-id Public/$PAYER
-   \```
+   ```
 
    **Expected result:** `Balance <amount>, nonce <n>`.
 
@@ -319,7 +319,13 @@ Set `RISC0_DOCKER_CONTAINER_TAG=r0.1.91.1`, as in [Step 4](#step-4-build-the-pro
 
 ### `spel deploy` fails with `transaction did not finalize`
 
-`spel` sent a transaction, but no block included it within the number of blocks the wallet waits. Check that the chain is producing blocks by running `wallet chain-info current-block-id` twice, at least two minutes apart: the testnet's block interval is around a minute, so two readings 30 seconds apart often give the same block ID on a healthy chain. If the block ID doesn't change over two minutes, the sequencer isn't producing blocks: wait until it does, then deploy again. A transaction that no block included isn't charged. The new deployment creates new header and segment accounts, so the accounts from the failed attempt stay unused in your wallet.
+`spel` sent a transaction, but the wallet stopped waiting for it before a block included it. The wallet waits a fixed time, not a number of blocks: `seq_tx_poll_max_blocks` − 1 polls, `seq_poll_timeout` apart, which is about 48 seconds with the testnet defaults of 5 and 12 seconds. A testnet block can take longer than that. Before you deploy again:
+
+1. Raise the wait with `wallet config set seq_tx_poll_max_blocks 60`.
+1. Check the transaction from the failed attempt, using the last `Transaction hash` that `spel` printed: `spel tx <hash> --wait`. While it is still pending, a new deployment is refused with `Refused by the mempool: Account <funded_account_id>'s nonce <n> is already pending`. A pending transaction can still be included hours later, and its fee is then charged.
+1. Check that the chain is producing blocks by running `wallet chain-info current-block-id` twice, at least two minutes apart. The testnet's block interval is around a minute, so two readings closer together often give the same block ID on a healthy chain. If the block ID doesn't change over two minutes, the sequencer isn't producing blocks: wait until it does.
+
+Then deploy again. The new deployment creates new header and segment accounts, so the accounts from the failed attempt stay unused in your wallet.
 
 ## Next steps
 

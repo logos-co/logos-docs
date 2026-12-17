@@ -129,8 +129,15 @@ To see every method the module exposes (the same methods you can `call`), run `l
 
     ```sh
     logosctl call storage_module start
-    # Wait few seconds to start
     ```
+
+1.  Check that the node is running, not just loaded:
+
+    ```sh
+    logosctl call storage_module isRunning
+    ```
+
+    - `result` must be `true`. If it is `false`, wait a few seconds and run `isRunning` again. Startup can take a few minutes.
 
 1.  Inspect the running node with `debug`. It returns a lot of information about the node, including its `id` ([peer ID](../../get-started/glossary.md#peer-id)) and its `spr`, the signed record other nodes use to connect to you (see [Connectivity](../concepts/connectivity.md)):
 
@@ -235,7 +242,19 @@ We will now download the Logos book, [Farewell to Westphalia](https://logos.co/b
     - The `local` flag reads only from locally cached data when set to `true`; `false` fetches from the network.
     :::
 
-1.  Wait for a while for the file to download. After a few seconds, check if the downloaded file is present at the destination path. You should try to open the pdf, and it should contain the whole book.
+1.  The call returns `"success":true` as soon as the download starts, while the file on disk can still be empty. Wait until it holds all 2,276,462 bytes, which usually takes a few seconds:
+
+    ```sh
+    for i in $(seq 1 120); do
+      [ "$(wc -c < farewell-to-westphalia.pdf 2>/dev/null | tr -d ' ')" = 2276462 ] && break
+      sleep 5
+    done
+    wc -c < farewell-to-westphalia.pdf
+    ```
+
+    - The last command prints `2276462` once the download is complete. If it prints less after 10 minutes, the download has stalled. Check that `isRunning` still returns `true`, then delete the file and run `downloadToUrl` again.
+
+1.  Check the downloaded file. You should try to open the pdf, and it should contain the whole book.
 
     ```sh
     shasum "$(pwd)/farewell-to-westphalia.pdf"

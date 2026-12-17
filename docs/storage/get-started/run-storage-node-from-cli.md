@@ -62,18 +62,20 @@ In this tutorial, you will:
     logosctl module ls
     ```
 
-    - If it isn't listed, install it from the [catalogue](../../get-started/glossary.md#catalogue), pinned to version 3.1.1, and load it:
+    - `logosctl` 0.4.0 bundles `storage_module` 3.1.0, so `module ls` lists it even on a new install. Install version 3.2.0 from the [catalogue](../../get-started/glossary.md#catalogue) in its place. The running daemon reloads the module, so there's no need to load it or restart the daemon:
 
     ```sh
     logosctl catalog refresh
-    logosctl package install storage_module --version 3.1.1 --yes
-    logosctl module load storage_module
+    logosctl package install storage_module --version 3.2.0 --yes
+    logosctl module ls
     ```
+
+    - `module ls` must now list `storage_module` with version `3.2.0`.
 
     - A `module load` sent before the daemon is ready fails with an RPC or missing client config error. If that happens, check `logosctl status` again and retry.
 
     :::note
-    Individual module package versions (for example, Storage module version 3.1.1) are pinned independently and do not necessarily match the testnet version number (0.4.0).
+    Individual module package versions (for example, Storage module version 3.2.0) are pinned independently and do not necessarily match the testnet version number (0.4.0).
     :::
 
 1.  Check whether the Storage node is already running:
@@ -200,7 +202,7 @@ We will now associate our file to a name. A _name_ is a stable identifier that p
     On the other, publish the name:
 
     ```sh
-    logosctl storage_module namePublish 'hello.txt' "$CID"
+    logosctl call storage_module namePublish 'hello.txt' "$CID"
     ```
 
     This should print, in the terminal watching the event, a string like:
@@ -209,8 +211,8 @@ We will now associate our file to a name. A _name_ is a stable identifier that p
     ```
 
     The string after `nameKey` is your file's stable name. It can be updated by
-    invoking `publishName` again with different `CIDs`, and it can be resolved with
-    `resolveName` (see [API reference](../reference/storage-module-api-reference.md)).
+    invoking `namePublish` again with different `CIDs`, and it can be resolved with
+    `nameResolve` (see [API reference](../reference/storage-module-api-reference.md)).
 
 
 ## Download Farewell to Westphalia

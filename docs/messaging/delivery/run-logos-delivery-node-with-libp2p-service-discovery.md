@@ -238,7 +238,7 @@ The installed `libp2p_module` is older than this `delivery_module` needs; versio
 
 ### `jq` prints `Cannot iterate over null` or `disco.trace` does not exist yet
 
-The checks ran before the node came up, or the lookup timed out. Wait a few seconds and run them again.
+The checks ran before the node came up, or the lookup failed: `.result.value` is `null` whenever `success` is `false`. Wait a few seconds and run them again. If the error persists, run the `logosctl` call without `jq` and read `.result.error`. For a timeout, see [Lookups time out or return few nodes](#lookups-time-out-or-return-few-nodes).
 
 ### `disco.trace` stays empty
 
@@ -262,7 +262,9 @@ The session's catalogue index is stale. Run `logosctl catalog refresh` and try a
 
 ### Every command fails with `no daemon`
 
-The command isn't using the daemon's session. Check that `LOGOSCTL_CONFIG_DIR` and `TMPDIR` match the ones the daemon was started with; the daemon's local socket lives in `TMPDIR`.
+The command isn't using the daemon's session. Check that `LOGOSCTL_CONFIG_DIR` and `TMPDIR` are set the same way as when you started the daemon; the daemon's local socket lives in `TMPDIR`. This procedure sets neither, so the daemon uses `~/.logosctl` and your system's default `TMPDIR`.
+
+On macOS, a long custom `TMPDIR` causes the same error, because socket paths are limited to 104 bytes: `daemon start` reports success, and every later command fails. Use a shorter path, such as `/tmp`.
 
 ### Logs and trace files contain identifying data
 

@@ -25,7 +25,7 @@ This document is accurate for **Testnet v0.4.0**.
 When a [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zone) [program](../../get-started/glossary.md#program) executes and consequently modifies an LEZ [account](../../get-started/glossary.md#account), it doesn't receive full [account](../../get-started/glossary.md#account) states or return full post-states. Instead, LEE [actors](../../get-started/glossary.md#actor) execute changes for their own portions of the state, communicating with other actors via the use of messages.
 
 :::note
-For more information about the [LEE](../../get-started/glossary.md#lee) actor model, see [About the LEE program model](../../lez/introduction-to-the-logos-execution-zone.md).
+For more information about the [LEE](../../get-started/glossary.md#lee) actor model, see [About the LEE program model](../concepts/about-the-lee-program-model.md).
 :::
 
 This procedure continues from [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md), which walks through `hello_world`. It reads the other example programs in the [`examples/program_deployment`](https://github.com/logos-blockchain/logos-execution-zone/tree/v0.4.1/examples/program_deployment) directory of the LEZ repository, which require authorisation, send messages and authorise program derived accounts, then runs each with the runner that ships beside it. It follows the tutorial in that directory's README. It is intended for developers writing or reviewing LEZ programs who want to understand the interface before writing their own.

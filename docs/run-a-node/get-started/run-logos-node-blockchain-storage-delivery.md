@@ -750,6 +750,9 @@ Complete Steps 4 to 7 first: the bootstrap script reuses the `user_config.yaml`,
    else
      # After a restart the call can time out or say 'RPC call failed' while
      # stored blocks replay; the node still starts.
+     # A panicked node answers get_cryptarchia_info with success:false but refuses
+     # start with 'The node is already running.', so release it first.
+     $L call blockchain_module stop >/dev/null 2>&1
      $L call blockchain_module start /var/lib/logos-node/user_config.yaml "" || log "blockchain start returned non-zero; node still starting"
    fi
 

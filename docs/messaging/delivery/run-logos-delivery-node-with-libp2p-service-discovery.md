@@ -203,6 +203,7 @@ The daemon passes its environment to the modules it hosts, so set any module var
 
    **Expected result:** a non-empty array of peer IDs: the `logos.test` fleet's delivery nodes, and any other node running this procedure. Each record in `.result.value` carries `peerId`, `addrs`, `seqNo`, and `services`.
 
+   - `MyPeerId` is the delivery node's peer ID, which its DHT record carries. It differs from the `libp2p PeerId` in `disco.trace`, which belongs to the `libp2p_module` host that publishes the record.
    - `logos.test` and `logos.dev` nodes share one DHT, so the raw lookup can also return `logos.dev` (cluster 3) nodes. Bytes 1 and 2 of the `/logos/delivery` service data hold the cluster ID. `delivery_module` drops records of other clusters on its own; the `jq` filter does the same for this listing.
 
 1. Confirm the node also joined [Relay](../../get-started/glossary.md#relay) through the discovery built into the preset:

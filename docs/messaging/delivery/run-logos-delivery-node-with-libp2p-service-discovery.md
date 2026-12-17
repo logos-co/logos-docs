@@ -229,6 +229,8 @@ The daemon passes its environment to the modules it hosts, so set any module var
 
 An occasional `Failed to lookup: timeout`, in `disco.trace` or from the Step 5 command, is normal: the node retries every 60 seconds, and you can run the command again. If lookups keep returning few nodes, or only your own, and the daemon log shows many `Total outgoing connections limit reached` lines from `libp2p_module`, check that the daemon was started with the raised limits in `LIBP2P_MODULE_CONFIG`, as in [Step 1](#step-1-start-the-daemon). To change them, stop the daemon, start it again, and repeat from `module load`.
 
+If every lookup times out, check that your firewall allows outbound TCP on port `30304`, which the DHT bootstrap peers use.
+
 ### `nodeStarted` reports `createNode: expected a result object, got null`
 
 The installed `libp2p_module` is older than this `delivery_module` needs; version 1.0.0 lacks the API the delivery module configures it through. `disco.trace` shows `libp2p createNode REFUSED`, and the node stops itself. Run `logosctl package install libp2p_module --yes`, restart the daemon, and repeat [Step 2](#step-2-install-and-load-the-modules) and [Step 3](#step-3-create-and-start-the-delivery-node).

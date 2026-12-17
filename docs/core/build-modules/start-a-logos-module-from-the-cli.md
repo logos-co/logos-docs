@@ -1,6 +1,7 @@
 ---
 title: Start a Logos module from the CLI
 doc_type: procedure
+user_type: developer
 product: core
 topics: core
 steps_layout: flat
@@ -27,7 +28,7 @@ This guide covers how to build and install a Logos [module](../../get-started/gl
    - Linux x86_64 or aarch64
    - macOS arm64 (Apple Silicon)
 - Git
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:
@@ -187,3 +188,7 @@ An LGX package holds one variant per platform, and the released `logosctl` insta
 ### The module is not loaded after a restart
 
 Restarting the daemon does not reload modules, so `logosctl call` reports `Module 'minimal' is not loaded`. Load it again with `logosctl module load minimal`.
+
+## Next steps
+
+- [Build and run a Logos core module](./build-and-run-a-logos-core-module.md)

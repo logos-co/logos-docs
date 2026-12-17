@@ -1,3 +1,4 @@
+[Aa]llocators?
 [Bb]ackend
 [Bb]asecamp
 [Bb]edrock
@@ -18,11 +19,14 @@ EmPoWering
 [Oo]nboarding
 [Pp]rebuilt
 [Pp]reimage
+[Pp]rovers?
 [Pp]seudonymity
+[Rr]einstall(s|ed|ing)?
 [Rr]escan
 [Rr]escans
 [Ss]andboxed
 [Ss]torage
+[Ss]ymlinks
 [Tt]imelock
 [Tt]imelocks
 [Ww]aku
@@ -53,6 +57,7 @@ Broadwell
 bundler
 bytecode
 camelCase
+cgroups
 ciphertext
 CMake
 Codex
@@ -74,7 +79,7 @@ deanonymise
 definition's
 deployable
 deployment's
-deshielded
+[Dd]eshield(ed|s)?
 devnet
 dir
 dirs
@@ -113,10 +118,12 @@ impl
 indexer
 initializer
 instruction's
+[Ii]ntegrator(s|'s)?
 IPs
 ISPs
 journald
 Kademlia
+Keycard
 keyholder
 keypair
 keypairs
@@ -137,6 +144,7 @@ lifecycle
 linkable
 lioness_blockcipher
 liveness
+localnet
 Logos Execution Zone
 logoscore
 lookups
@@ -155,6 +163,7 @@ multiaddrs
 multisig
 mutex
 namespace
+namespaces
 natively
 Nescience
 Nim
@@ -176,6 +185,7 @@ preinstall
 prepended
 prepends
 proc
+profile's
 programmability
 Proxmox
 Qt
@@ -228,6 +238,7 @@ TOKENA
 tokenomics
 toolchain
 toolchains
+topup
 Tribler
 Trilemma
 tutorial's
@@ -257,3 +268,7 @@ zk
 zkSNARK
 zkSNARKs
 zsh
+monorepo
+SDP
+SRDP
+[Uu]nstake

@@ -21,6 +21,15 @@
   min-width: 0;
 }
 
+/* Headlines in the display serif, as on logos.co (text-h2). */
+.heroText h2 {
+  font-family: var(--logos-font-display);
+  font-weight: 400;
+  font-size: 2.75rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
 /* Both the heading and the grid below it share this width, so the
    heading's left edge lines up with the grid's leftmost box instead of
    the (wider) page container's edge. */
@@ -34,6 +43,12 @@
 .sectionTitle {
   margin-top: 3rem;
   margin-bottom: 1.5rem;
+  /* logos.co text-h3-serif */
+  font-family: var(--logos-font-display);
+  font-weight: 400;
+  font-size: 1.875rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .cardGrid {
@@ -91,6 +106,11 @@
   height: 32px;
 }
 
+/* The icons are black SVGs; flip them to Off-white on the dark theme. */
+[data-theme='dark'] .cardIcon {
+  filter: invert(0.95);
+}
+
 .cardTitle {
   margin: 0;
   font-size: 1.05rem;
@@ -105,5 +125,28 @@
 @media (max-width: 768px) {
   .hero {
     flex-direction: column;
+  }
+}
+
+/* "Start here": three wider cards spanning the same width as the 4-up grid. */
+.cardGridThree {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.agentNote {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+@media (max-width: 768px) {
+  .cardGridThree {
+    grid-template-columns: repeat(2, 240px);
+  }
+}
+
+@media (max-width: 520px) {
+  .cardGridThree {
+    grid-template-columns: 1fr;
   }
 }

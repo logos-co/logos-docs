@@ -1,6 +1,7 @@
 ---
 title: Join the Blend network as a core node
 doc_type: procedure
+user_type: node_operator
 product: blockchain
 topics: blend
 steps_layout: flat
@@ -16,28 +17,28 @@ sidebar_position: 1
 #### Connect your blockchain node to Blend to contribute to proposer privacy.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Joining the [Blend Network](../../get-started/glossary.md#blend-network) lets your blockchain node contribute to the privacy of [Logos Blockchain](../../get-started/glossary.md#logos-blockchain) proposers and receive rewards for participating. This procedure applies to operators of a running Logos Blockchain node who want to register that node as a Blend [core node](../../get-started/glossary.md#core-node). Before you start, make sure your node's address is publicly reachable so other peers can connect to it.
 
 :::note
-Joining the Blend Network as a core node via a [Basecamp](../get-started/run-a-logos-blockchain-node-from-basecamp.md) is not currently supported.
+Joining the Blend Network as a core node via a [Basecamp](../get-started/run-blockchain-node-from-basecamp.md) is not currently supported.
 
 Instead, follow the CLI instructions below, but navigate to your Basecamp Logos Blockchain node's **Generate-Config** screen to find the **Blend port** field. Use this value in place of `<YOUR_BLEND_PORT>`.
 :::
 
 :::info[Prerequisites]
 
-- [A running blockchain node](../get-started/run-a-logos-blockchain-node-from-cli.md).
+- [A running blockchain node](../get-started/run-blockchain-node-from-cli.md).
 - A publicly reachable IP and port (or DNS) combination for the node.
-- Stable connection (10 Mbps+ recommended) to handle multiple concurrent connections. A stable, low-latency connection is beneficial for effective message blending and timing obfuscation.
+- Stable connection (10 Mbps+ recommended) to handle multiple concurrent connections. A stable, low-latency connection is beneficial for effective message blending and random delays.
 :::
 
 ## What to expect
 
 - Your blockchain node is registered as a Blend core node.
-- Your node contributes to proposer privacy and becomes eligible for rewards.
+- Your node contributes to [proposer privacy](../../get-started/glossary.md#proposer-privacy) and becomes eligible for rewards.
 - Your declaration is confirmed on-chain and becomes active after two [epochs](../../get-started/glossary.md#epoch).
 
 ## Register your node as a Blend core node
@@ -84,10 +85,10 @@ Complete these steps to fund the required keys, retrieve a locked [note](../../g
     - With the generated config, auto-claim pays the `PoWClaim` key up to 2,000,000,000 (2 billion), then stops itself and stops mining. You can continue as soon as the balance reaches 1.05 billion, or wait for mining to stop at 2 billion.
 
     :::info[How long mining takes]
-    Each claim pays about 2 million, so 1.05 billion takes about 525 claims and 2 billion about 1,000. How fast a node collects claims depends on its CPU and on how many other nodes are mining. On Testnet v0.3.1 in October 2026, a typical node collected about 8 claims an hour, so it reached 1.05 billion in about 3 days and 2 billion in about 5.5 days. The fastest nodes collected about 65 claims an hour and reached 2 billion in about 15 hours. To estimate your own time, check the `balance` an hour apart.
+    Until 7 December 2026 at 15:10 UTC, each claim pays about 2 million, so 1.05 billion takes about 525 claims and 2 billion about 1,000. From then on, when the testnet moves to the rules of release 0.4.0, each claim pays about 19 million, so 1.05 billion takes about 55 claims and 2 billion about 105. The new rules also raise the minimum mining difficulty. How fast a node collects claims depends on its CPU and on how many other nodes are mining. To estimate your own time, check the `balance` an hour apart.
     :::
 
-1.  Merge the mined rewards into larger notes. Auto-claim pays each claim as a separate note of about 2 million, but a transfer can spend at most 32 notes, so the 1 billion transfer can't be sent from these small notes directly. This script repeatedly transfers the 32 largest notes of the `PoWClaim` key back to itself as one note, waiting for each transfer to land, until the 32 largest notes together cover the 1 billion transfer plus a margin for its fee. Replace `<POW_CLAIM_KEY>` with the `public_key` from the previous step:
+1.  Merge the mined rewards into larger notes. Auto-claim pays each claim as a separate note, of about 2 million before 7 December 2026 and about 19 million after, but a transfer can spend at most 32 notes, so the 1 billion transfer can't be sent from these small notes directly. This script repeatedly transfers the 32 largest notes of the `PoWClaim` key back to itself as one note, waiting for each transfer to land, until the 32 largest notes together cover the 1 billion transfer plus a margin for its fee. Replace `<POW_CLAIM_KEY>` with the `public_key` from the previous step:
 
     ```bash
     K=<POW_CLAIM_KEY>; n() { logosctl call blockchain_module wallet_get_notes $K "" | jq -r .result.value | jq "[.notes[].value | tonumber] | sort | reverse | $1"; }
@@ -97,7 +98,7 @@ Complete these steps to fund the required keys, retrieve a locked [note](../../g
 
     - If the key holds less than 1,000,100,000 in total, the script prints the current balance and stops without sending anything. Keep mining and run it again later.
 
-    - Each round merges up to 32 notes and needs a block to land, so reaching 1 billion takes about 16 rounds. Expect this to take 15 to 30 minutes.
+    - Each round merges up to 32 notes and needs a block to land. With notes of about 2 million, reaching 1 billion takes about 16 rounds, which is 15 to 30 minutes. With notes of about 19 million, it takes one or two rounds.
     - Each round pays a fee of about 1,800 at current gas prices.
 
 1.  Transfer 1,000,000,000 (1 billion) from your `PoWClaim` key to the `BlendZk` key, replacing the placeholders with your keys. The `PoWClaim` key pays the fee and receives any change:
@@ -120,7 +121,7 @@ Complete these steps to fund the required keys, retrieve a locked [note](../../g
       <POW_CLAIM_KEY> 'json:["<POW_CLAIM_KEY>"]' <SDP_FUNDING_KEY> str:50000000 ""
     ```
 
-    - One transfer can move about 60 million at most, because it spends at most 32 notes. To move more of the remaining balance, repeat the transfer once the previous one has landed.
+    - One transfer spends at most 32 notes, so it can move about 60 million at most from notes of 2 million, and about 600 million from notes of 19 million. To move more of the remaining balance, repeat the transfer once the previous one has landed.
 
 1.  Wait until both keys have received funds. Check each balance with `wallet_get_notes`:
 
@@ -140,7 +141,7 @@ Complete these steps to fund the required keys, retrieve a locked [note](../../g
 1.  Join the Blend Network by locking the 1 billion note held by your `BlendZk` key.
 
     :::info
-    Make sure to open `<YOUR_BLEND_PORT>/udp` on the public host firewall before running the following command. `<YOUR_BLEND_PORT>` can be found in `user_config.yaml` under `blend.core.backend.listening_address`. Configure the firewall and NAT forwarding before joining and verify the local listener and public reachability after activation.
+    Make sure to open `<YOUR_BLEND_PORT>/udp` on the public host firewall before running the following command. `<YOUR_BLEND_PORT>` is `3400` unless you set `blend.core.backend.listening_address` in `user_config.yaml`. Configure the firewall and NAT forwarding before joining and verify the local listener and public reachability after activation.
     :::
 
     ```sh
@@ -153,7 +154,7 @@ Complete these steps to fund the required keys, retrieve a locked [note](../../g
     ```
 
     - `<YOUR_IP>`: Must be your external IP address
-    - `<YOUR_BLEND_PORT>`: Your configured Blend port from the `user_config.yaml` file (`blend.core.backend.listening_address`). Note that if you do port-mapping, the external mapped port must be used.
+    - `<YOUR_BLEND_PORT>`: Your Blend port, `3400` by default, or the port in `blend.core.backend.listening_address` if you set it in `user_config.yaml`. Note that if you do port-mapping, the external mapped port must be used.
     - `<BLEND_ZK_NOTE_ID>`: The ID of the 1 billion note held by your `BlendZk` key, as queried above.
     - The Blend core listener starts only after the node's declaration becomes active.
 
@@ -205,14 +206,14 @@ Find the entry whose `zk_id` is your BlendZk key, with `"service_type": "BN"`. I
 
 ### Is my node participating in the Blend Network right now?
 
-Check the node log for the Blend service lifecycle:
+Check the node log for the Blend [Service](../../get-started/glossary.md#service) lifecycle:
 
 ```bash
 grep -aE "blend::service" <node-log> | tail
 ```
 
 - `Waiting for chain to become Online mode`—not yet; the node is still [bootstrapping](../../get-started/glossary.md#bootstrapping).
-- `Chain is now Online`, followed by the Blend service starting and `Blend edge swarm started with local peer id …`—proposals will be routed through Blend, whether your node is a core node or not.
+- `Chain is now Online`, followed by the Blend Service starting and `Blend edge swarm started with local peer id …`—proposals will be routed through Blend, whether your node is a core node or not.
 - `current membership is ready members=N`—the node sees `N` active core nodes this epoch. If `N` is below the minimum needed, the node falls back to [broadcast mode](../concepts/about-the-blend-network.md#node-roles-core-edge-and-broadcast) for that epoch (no Blend privacy).
 
 There is also an API endpoint, `curl http://localhost:8080/blend/info`, which returns the Blend Network info once the node is Online. Note that it can hang or time out while the node is still bootstrapping (Blend is not up yet), so it is better to use the log check during sync.

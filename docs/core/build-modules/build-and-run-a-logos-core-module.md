@@ -1,6 +1,7 @@
 ---
 title: Build and run a Logos core module
 doc_type: procedure
+user_type: developer
 product: core
 topics: core
 steps_layout: sectioned
@@ -16,7 +17,7 @@ sidebar_position: 2
 #### Scaffold, build, package, and test a core module on Logos.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Logos is a modular application framework built on Qt 6. Applications are composed of dynamically loaded modules that provide features and functionality. Logos [core modules](../../get-started/glossary.md#core-module) are non-UI modules that provide backend functionality, loaded by a Logos runtime such as `logosctl` or Logos Basecamp.
@@ -31,8 +32,9 @@ You write a core module as one plain C++ class: its public methods are the modul
    - Windows 10 or 11 x86_64, building inside WSL2. Nix does not run on Windows itself, so Windows [packages](../../get-started/glossary.md#package) are cross-compiled from Linux. See [Build a Windows package](#build-a-windows-package).
 - At least 10 GB of disk space
 - Git
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
+   - The Linux build is an AppImage and needs FUSE. If `logosctl` reports `No suitable fusermount binary found on the $PATH`, install it with `sudo apt install fuse3`.
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:
 
@@ -57,7 +59,7 @@ The `logos-module-builder` provides a template for each kind of module. The defa
 
    ```bash
    mkdir <module-name> && cd <module-name>
-   nix flake init -t github:logos-co/logos-module-builder/0.3.2
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0
    ```
 
    - The other templates are `#with-external-lib` (see [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md)), `#ui-qml-backend` (see [Build a Logos C++ UI module](build-a-logos-cpp-ui-module.md)), `#ui-qml`, `#rust` and `#rust-with-external-lib`.
@@ -104,7 +106,7 @@ Rename the `minimal` placeholders in the generated files to your module's name, 
    - `logos_module()` reads `NAME` from `metadata.json`, so the two cannot drift apart.
 
 1. Edit `flake.nix` and update the `description` field.
-   - The generated `flake.nix` uses an unpinned `logos-module-builder` URL. For reproducible builds, pin it: `logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";`.
+   - The generated `flake.nix` uses an unpinned `logos-module-builder` URL. For reproducible builds, pin it: `logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";`.
 
 1. Replace the example methods and event in `src/<module-name>_impl.h` and `src/<module-name>_impl.cpp` with your own, or keep them for now to follow the examples in this procedure.
    - Every `public` method is part of the module's API. Use the parameter and return types in the table in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-3-configure-the-logos-module), for example `int64_t` and `std::string`, not `int` or `QString`.
@@ -300,7 +302,7 @@ Windows packages are cross-compiled: Nix runs on Linux and targets `x86_64-windo
    sudo tee -a /etc/nix/nix.conf <<'EOF'
    experimental-features = nix-command flakes
    extra-substituters = https://cache.nix.logos.co/public
-   extra-trusted-public-keys = public:l4HrXgL4nw246+LBh2SOJyhz64BoGegOYLheT/iIAPU=
+   extra-trusted-public-keys = public:zaDAOkd+E3cQyFm9J7qejQYd9HoLJc1SJvnk68hNWeI=
    EOF
    sudo systemctl restart nix-daemon
    ```
@@ -310,7 +312,7 @@ Windows packages are cross-compiled: Nix runs on Linux and targets `x86_64-windo
 1. Build the portable Windows package:
 
    ```bash
-   nix build .#packages.x86_64-windows.lgx-portable
+   nix build '.#packages.x86_64-windows.lgx-portable'
    ```
 
    - `result/logos-<module-name>-module-lib.lgx` holds a `windows-x86_64` variant whose plugin is a `.dll`.
@@ -433,15 +435,15 @@ Check out [Logos CLI Reference](../reference/logos-cli-reference.md) for more de
 
 ### Run with Logos Basecamp
 
-Logos [Basecamp](../../get-started/glossary.md#basecamp) is a desktop shell that provides a graphical interface for managing and running modules. Its **Module Inspector** lists every loaded core module and lets you call its methods, so you can try your module without writing a UI module for it.
+Logos [Basecamp](../../get-started/glossary.md#basecamp) is a local-first launcher for peer-to-peer apps built on Logos, with a graphical interface for managing and running modules. Its **Module Inspector** lists every loaded core module and lets you call its methods, so you can try your module without writing a UI module for it.
 
-These steps use a development build of Logos Basecamp, which installs the development package from Step 5, with a data directory of its own. To use the released Logos Basecamp instead, install the portable package as described in [Install and load a module in Logos Basecamp](../../basecamp/install-and-load-a-module-in-logos-basecamp.md).
+These steps use a development build of Logos Basecamp, which installs the development package from Step 5, with a data directory of its own. To use the released Logos Basecamp instead, install the portable package as described in [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md).
 
 1. Build the development version of Logos Basecamp and the `lgpm` package manager, which installs packages into a directory of your choice:
 
    ```bash
-   nix build 'github:logos-co/logos-basecamp/0.3.2' --out-link ./logos-basecamp
-   nix build 'github:logos-co/logos-package-manager/0.3.0#cli' --out-link ./pm
+   nix build 'github:logos-co/logos-basecamp/0.4.2' --out-link ./logos-basecamp
+   nix build 'github:logos-co/logos-package-manager/0.3.1#cli' --out-link ./pm
    ```
 
 1. Create a data directory for Logos Basecamp, and install the development package into its `modules/` directory:
@@ -467,16 +469,16 @@ These steps use a development build of Logos Basecamp, which installs the develo
 
 1. Click **Interface** in your module's row.
 
-   **Expected result:** each method is listed with its signature, its description and a **Call** button.
+   **Expected result:** each method is listed with its signature, its description, a field for each parameter, labelled with its name and type, and a **Call** button.
 
 1. Click **Call** next to a method that takes no arguments, such as the template's `getStatus`.
 
    **Expected result:** the **Result** area shows what the method returned, as JSON. For `getStatus`, that is `{"result":"Minimal module is running."}`.
 
-   - **Call** passes no arguments, so a method that takes parameters reports `invalid_args`. Call those methods with `logosctl call` instead.
+   - To call a method that takes parameters, fill in its fields first. A field for a value that isn't plain text shows an example of the format, such as `true or false` or `[1, 2]`.
 
 :::tip
-Try running the [Blockchain module](../../blockchain/get-started/run-a-logos-blockchain-node-from-cli.md), [Storage module](../../storage/get-started/run-logos-storage-node.md) or [Chat module](../../messaging/get-started/send-1-1-messages-logos-chat.md) or browse the [Logos module catalogue](https://github.com/logos-co/logos-modules-release#module-set). `logosctl package search` lists it from the command line.
+Try running the [Blockchain module](../../blockchain/get-started/run-blockchain-node-from-cli.md), [Storage module](../../storage/get-started/run-storage-node-from-cli.md) or [Chat module](../../messaging/get-started/send-1-1-messages-logos-chat.md) or browse the [Logos module catalogue](https://github.com/logos-co/logos-modules-release#module-set). `logosctl package search` lists it from the command line.
 :::
 
 ## Troubleshooting
@@ -516,6 +518,8 @@ A core module must keep `"interface": "universal"` in `metadata.json`. Without i
 
 Confirm that you launched Logos Basecamp with the `--user-dir` you installed into, and that the module is in a subdirectory of its `modules/` directory (for example, `basecamp-data/modules/my_module/`) containing the module binary and `manifest.json`. A development build of Logos Basecamp needs the `-dev` variant from `.#lgx`; a released build needs the portable variant from `.#lgx-portable`.
 
+Also confirm you installed the module into the base directory the running instance actually reads, and restarted it afterwards. A rebuilt package never reaches a running Basecamp on its own. See [Troubleshoot Logos module development with Basecamp](../../build-an-app/scaffold/troubleshooting/troubleshoot-logos-module-development-with-basecamp.md).
+
 ### Module not discovered by `logosctl`
 
 Confirm the module is in a subdirectory of the session's `modules/` directory (for example, `modules/my_module/`) and that the subdirectory contains a `manifest.json` with a `main` object matching your OS and architecture. Run `logosctl package ls` to see what the current session actually has installed.
@@ -546,3 +550,9 @@ nix build '.#lib'
 ### First build is slow
 
 The first `nix build` downloads Qt 6, the Logos C++ SDK, the code generator, and the rest of the build dependencies. This is a one-time cost; subsequent builds reuse the cache.
+
+## Next steps
+
+- [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md)
+- [Wrap a C library as a Logos module](./wrap-a-c-library-as-a-logos-core-module.md)
+- [Build a Logos Core module that uses the Service Discovery API](../../peer-discovery/get-started/build-logos-core-module-that-uses-service-discovery-api.md)

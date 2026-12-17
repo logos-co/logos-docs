@@ -1,6 +1,7 @@
 ---
 title: Build a Logos C++ UI module
 doc_type: procedure
+user_type: developer
 product: core
 topics: core
 steps_layout: sectioned
@@ -16,10 +17,10 @@ sidebar_position: 4
 #### Get started building a ui\_qml module with a C++ backend that runs in a separate process.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-This guide covers building a [UI module](../../get-started/glossary.md#ui-module) that pairs a QML view with a C++ backend. The backend runs in a separate `ui-host` process while the view loads inside the host app ([`logos-standalone-app`](../../get-started/glossary.md#logos-standalone-app) or Logos Basecamp), so a backend crash cannot bring down the host. The backend calls the `calc_module` from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md) through a typed, generated API.
+This guide covers building a [UI module](../../get-started/glossary.md#ui-module) that pairs a QML view with a C++ backend. The backend runs as a core module of its own, `calc_ui_cpp_backend`, in a separate process, while the view loads inside Logos Basecamp, so a backend crash cannot bring down the host. Basecamp loads the backend when the app opens and unloads it when the app closes, and only this app's own view can call it. The backend calls the `calc_module` from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md) through a typed, generated API.
 
 You write two things: a `.rep` file, the contract between the view and the backend, and a C++ backend class that implements it. The build generates the Qt plugin and interface classes around them. This guide is intended for developers who want typed, process-isolated calls from their UI to other modules.
 
@@ -37,11 +38,22 @@ You write two things: a `.rep` file, the contract between the view and the backe
    mkdir -p ~/.config/nix
    echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
    ```
+
+   - Add the Logos binary cache, so that `nix run` downloads Basecamp and its modules instead of compiling them from source. Nix ignores the cache settings in Basecamp's own flake, so the Nix daemon has to trust the cache through `/etc/nix/nix.conf`:
+
+   ```bash
+   sudo tee -a /etc/nix/nix.conf <<'EOF'
+   extra-substituters = https://cache.nix.logos.co/public
+   extra-trusted-public-keys = public:zaDAOkd+E3cQyFm9J7qejQYd9HoLJc1SJvnk68hNWeI=
+   EOF
+   ```
+
+   - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
 :::
 
 ## What to expect
 
-- You can build a `calc_ui_cpp` module whose C++ backend runs in its own process, and run it in `logos-standalone-app` with `nix run`.
+- You can build a `calc_ui_cpp` module whose C++ backend runs in its own process, and run it in Logos Basecamp's standalone mode with `nix run`.
 - You can connect a QML view to the backend's slots, properties and signals, and to an event that `calc_module` emits.
 - You can reload the view as you edit it, and check it with automated UI tests.
 
@@ -56,10 +68,10 @@ You write two things: a `.rep` file, the contract between the view and the backe
 1. Initialise the project from the C++ backend UI template:
 
    ```bash
-   nix flake init -t github:logos-co/logos-module-builder/0.3.2#ui-qml-backend
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0#ui-qml-backend
    ```
 
-   - The template follows the universal authoring model: `metadata.json` sets `"interface": "universal"`, and the only sources are an example `.rep` file and one backend class. The plugin and interface classes are generated.
+   - The template follows the universal authoring model: `metadata.json` sets `"interface": "universal"` and `"backend": "module"`, and the only sources are an example `.rep` file and one backend class. The plugin and interface classes are generated.
 
 1. Remove the template's example `.rep` file and backend, which the following steps replace:
 
@@ -86,6 +98,7 @@ You write two things: a `.rep` file, the contract between the view and the backe
      "category": "tools",
      "description": "Calculator C++ UI — QML view with process-isolated backend for calc_module",
      "main": "calc_ui_cpp_plugin",
+     "backend": "module",
      "view": "qml/Main.qml",
      "icon": "icons/calc.png",
      "dependencies": ["calc_module"],
@@ -113,6 +126,7 @@ You write two things: a `.rep` file, the contract between the view and the backe
    | `interface` | `"universal"` selects the universal authoring model: you write the `.rep` file and a backend class, and the build generates the plugin around them. Without it, the build expects a hand-written plugin. |
    | `codegen.rep` | Your `.rep` file. `backend_class` and `backend_header` can be set too; they default to `CalcUiCppBackend` and `calc_ui_cpp_backend.h`. |
    | `main` | The name of the generated backend plugin library, without its extension. |
+   | `backend` | `"module"` builds the backend as the core module `calc_ui_cpp_backend` and ships it in the same LGX package as the view. Without it, the backend runs in a `ui-host` process, which is deprecated: the build prints a warning, and the next breaking release of `logos-module-builder` removes it. |
    | `view` | The QML entry point. |
    | `dependencies` | The core modules that the backend calls. Each one is also a flake input of the same name, set up in [Step 8](#step-8-configure-the-nix-flake). |
 
@@ -206,10 +220,11 @@ The `.rep` file is the contract between the QML view and the C++ backend, and th
    ```
 
    - List only your two source files. `REP_FILE` tells `logos_module()` to run `repc`, generate the plugin and interface classes around your backend, and build a separate `calc_ui_cpp_replica_factory` library that the host uses to create typed replicas.
+   - Keep `NAME` read from `metadata.json`. The build compiles the backend from a copy of the project named `calc_ui_cpp_backend`, so a hard-coded name stops the backend build with `No plugin library file found`.
 
 ## Step 5: Write the C++ backend
 
-The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, generated from the `.rep` file, and `LogosUiPluginContext`, which provides `modules()`: typed calls and event subscriptions for each module in `dependencies`.
+The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, generated from the `.rep` file, and `LogosModuleContext`, the context every C++ core module derives, which provides `modules()`: typed calls and event subscriptions for each module in `dependencies`.
 
 1. Create `src/calc_ui_cpp_backend.h`:
 
@@ -217,18 +232,18 @@ The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, 
    #pragma once
 
    #include "rep_calc_ui_cpp_source.h"
-   #include "logos_ui_plugin_context.h"
+   #include "logos_module_context.h"
 
    // The whole hand-written backend. Derives:
    //   - CalcUiCppSimpleSource — generated from calc_ui_cpp.rep; override its
    //     slots (the QML replica gets each return value via Qt Remote Objects).
-   //   - LogosUiPluginContext — supplies modules() (Qt-typed callers + typed event
-   //     subscriptions for "dependencies") and onContextReady(). A UI plugin is a
-   //     view, not a module, so that is all the context carries.
+   //   - LogosModuleContext — what every C++ core module derives: modules()
+   //     (Qt-typed callers + typed event subscriptions for "dependencies"),
+   //     onContextReady(), instancePersistencePath() and aboutToUnload().
    // The *Plugin / *Interface classes (Q_PLUGIN_METADATA, initLogos wiring,
    // QtRO registration) are generated around it.
    class CalcUiCppBackend : public CalcUiCppSimpleSource,
-                            public LogosUiPluginContext
+                            public LogosModuleContext
    {
    public:
        // Slots from calc_ui_cpp.rep — each delegates to calc_module.
@@ -241,7 +256,7 @@ The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, 
        // Tells calc_module to emit its `versionReady` event.
        void announceVersion() override;
 
-       // Fires once when ui-host hands the plugin its LogosAPI — the
+       // Fires once when the host hands the backend its LogosAPI — the
        // typed dependency surface is live, so we arm the event
        // subscription here (before the view's first call).
        void onContextReady() override;
@@ -353,16 +368,21 @@ The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, 
    Item {
        id: root
 
+       Rectangle {
+           anchors.fill: parent
+           color: "#1e1e2e"
+       }
+
        property string result: ""
        property string errorText: ""
 
        // Last payload from the backend's `computed` SIGNAL (see Connections below).
        property string lastSignal: "(none)"
 
-       // Typed replica of the backend running in ui-host (generated from calc_ui_cpp.rep).
+       // Typed replica of the backend module (generated from calc_ui_cpp.rep).
        readonly property var backend: logos.module("calc_ui_cpp")
 
-       // The ui-host backend connects asynchronously, so the replica isn't
+       // The backend connects asynchronously, so the replica isn't
        // immediately usable. Track readiness reactively: isViewModuleReady()
        // is a Q_INVOKABLE (not a property), so we re-check it on the
        // onViewModuleReadyChanged signal and once at startup — never via a
@@ -604,11 +624,10 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
    }
    ```
 
-1. Build the design system's storybook, then run it to browse the available components:
+1. Run the design system's storybook to browse the available components:
 
    ```bash
-   nix build github:logos-co/logos-design-system#bin-bundle-dir --out-link ../logos-storybook
-   ../logos-storybook/bin/LogosStorybook
+   nix run github:logos-co/logos-design-system
    ```
 
    - **Controls** are designed and ready for production, for example `LogosButton`, `LogosBadge`, `LogosCheckbox`, `LogosComboBox`, `LogosIconButton`, `LogosPaginator`, `LogosSearchBar`, `LogosTabBar`, `LogosTable`, `LogosText`, `LogosTextField` and `LogosToolTip`.
@@ -632,7 +651,7 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
      description = "Calculator C++ UI plugin for Logos - QML view with process-isolated backend for calc_module";
 
      inputs = {
-       logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
+       logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
 
        # Points at your local calc_module checkout. This is a placeholder —
        # you lock it to your actual path in the next step with
@@ -653,6 +672,7 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
    - Leave the placeholder `path:/path/to/your/calc_module` as it is. Nix doesn't accept a relative path such as `../logos-calc-module` in `flake.nix`, so [Step 9](#step-9-build-and-run-the-module) records the real path in `flake.lock` instead.
    - To fetch `calc_module` from a repository instead, use a `github:` URL, for example `calc_module.url = "github:<your-org>/<your-calc-module>";`.
    - `mkLogosQmlModule` compiles the backend, bundles the view, builds the LGX [packages](../../get-started/glossary.md#package) and sets up `nix run`.
+   - `logos-module-builder` is not pinned to a Basecamp. `nix run` and the UI tests in Step 11 run Basecamp from its `master` branch (`github:logos-co/logos-basecamp#dev`), which needs to run backend modules, as 0.4.2 does. To pin a release, set `LOGOS_BASECAMP`, for example `LOGOS_BASECAMP=github:logos-co/logos-basecamp/0.4.2 nix run`.
 
 ## Step 9: Build and run the module
 
@@ -692,9 +712,9 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
    nix run
    ```
 
-   - The first run builds the backend, the replica factory and `logos-standalone-app`, which can take several minutes.
+   - The first run builds the backend and the replica factory, and fetches Basecamp, which can take several minutes. Basecamp installs `calc_module` at the revision `flake.lock` pins.
 
-   **Expected result:** `logos-standalone-app` opens the calculator view, which shows **Connected** once the backend is ready:
+   **Expected result:** Logos Basecamp opens in standalone mode, hosting only this module, and shows the calculator view, which shows **Connected** once the backend is ready. The log shows `Module loaded: calc_ui_cpp_backend`:
 
    ![Logos C++ calculator view with its operation buttons](../assets/build-a-logos-cpp-ui-module/calc-cpp-buttons.png)
 
@@ -709,6 +729,8 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
 1. Click **Store (MS)**, then **Announce version (event)**.
 
    **Expected result:** the view shows `Memory: 8` and `Version event: 1.0.0`.
+
+   ![Logos C++ calculator view showing Memory: 8 and Version event: 1.0.0](../assets/build-a-logos-cpp-ui-module/calc-cpp-memory.png)
 
    - `Memory` is the `READWRITE` property: the view wrote it, and the value synced back from the backend.
    - `Version event` arrives through the event path: the button made `calc_module` emit `versionReady`, and the backend's subscription wrote the payload to the `versionEvent` property.
@@ -733,7 +755,7 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
 
 1. Edit and save a `.qml` or `.js` file under `src/qml/`.
 
-   **Expected result:** the view re-renders with your change, and the launcher logs `QML reloaded` with the file's path.
+   **Expected result:** the view re-renders with your change, and the launcher logs `Hot reload: calc_ui_cpp reloaded`.
 
    - The backend keeps running in its own process, so its state and connections survive a reload. QML state, such as the text in a field, resets.
    - A QML syntax error is logged with its line number and blanks the view until the next save that compiles.
@@ -741,14 +763,14 @@ The host app has [`logos-design-system`](https://github.com/logos-co/logos-desig
 
 ## Step 11: Add UI integration tests (optional)
 
-Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos-qt-mcp) test framework. The tests connect to the QML inspector in `logos-standalone-app` and can find elements, click buttons and check text.
+Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos-qt-mcp) test framework. The tests connect to the QML inspector in Logos Basecamp and can find elements, click buttons and check text.
 
 1. Create `tests/ui-tests.mjs`:
 
    ```javascript
    import { resolve } from "node:path";
 
-   // CI sets LOGOS_QT_MCP automatically; for interactive use: nix build .#test-framework -o result-mcp
+   // `nix run .#ui-tests` sets LOGOS_QT_MCP; for interactive use: nix build github:logos-co/logos-basecamp#logos-qt-mcp -o result-mcp
    const root =
      process.env.LOGOS_QT_MCP ||
      new URL("../result-mcp", import.meta.url).pathname;
@@ -776,15 +798,16 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
 
    ```bash
    git add tests/
-   nix build .#integration-test -L
+   nix run .#ui-tests
    ```
 
-   - `integration-test` launches `logos-standalone-app` with `QT_QPA_PLATFORM=offscreen`, so no display is needed, and runs every `.mjs` file in `tests/`.
+   - `ui-tests` runs every `.mjs` file in `tests/` headless in Basecamp, against the module and its dependencies, so no display is needed. It exits non-zero when a test fails.
+   - It is an app, not a check, so `nix flake check` does not run it. In CI, set `LOGOS_BASECAMP` to a Basecamp tag so that results don't change when Basecamp's `master` does.
 
 1. To run the tests against a running app instead, build the test framework and start the app:
 
    ```bash
-   nix build .#test-framework -o result-mcp
+   nix build github:logos-co/logos-basecamp#logos-qt-mcp -o result-mcp
    nix run .
    ```
 
@@ -808,4 +831,8 @@ The launcher looks for the `view` entry from `metadata.json` under `src/<viewDir
 
 ### Known constraints
 
-Reloading works only with `logos-standalone-app`. Logos Basecamp loads UI plugins from its own data directory, so it shows your changes only after you rebuild and reinstall the LGX package.
+Reloading works only with the development launcher from Step 10. An installed Logos Basecamp loads UI plugins from its own data directory, so it shows your changes only after you rebuild and reinstall the LGX package.
+
+## Next steps
+
+- [Build a Logos module that uses the Chat module API](../../messaging/chat-module/build-logos-module-that-uses-chat-module-api.md)

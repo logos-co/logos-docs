@@ -1,6 +1,7 @@
 ---
 title: Inscribe data on-chain using the Zone SDK
 doc_type: procedure
+user_type: developer
 product: blockchain
 topics:
   - channels
@@ -27,8 +28,8 @@ The [**Zone SDK**](../../get-started/glossary.md#zone-sdk) is a ready-to-use too
 
 :::info[Prerequisites]
 
-- A running [Logos Blockchain node](../get-started/run-a-logos-blockchain-node-from-cli.md) that has reached `Online` mode.
-- A key in the node's wallet that holds funds, such as the `PoWClaim` key funded by [mining](../get-started/run-a-logos-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node). The node spends this key's [notes](../../get-started/glossary.md#note) to pay each inscription's transaction fee.
+- A running [Logos Blockchain node](../get-started/run-blockchain-node-from-cli.md) that has reached `Online` mode.
+- A key in the node's wallet that holds funds, such as the `PoWClaim` key funded by [mining](../get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node). The node spends this key's [notes](../../get-started/glossary.md#note) to pay each inscription's transaction fee.
 - [Git](https://git-scm.com/) and the [Rust toolchain](https://www.rust-lang.org/tools/install).
 :::
 
@@ -418,7 +419,7 @@ Once the `ZoneSequencer` is set up, posting data to the channel is as easy as pa
     curl -s http://localhost:8080/wallet/<FUNDING_KEY>/balance | jq .
     ```
 
-    - If the request returns `404`, the key holds no notes yet. [Mine tokens](../get-started/run-a-logos-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node) until it does.
+    - If the request returns `404`, the key holds no notes yet. [Mine tokens](../get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node) until it does.
 
 1.  With the code filled in, build and run the sequencer from the `deployment/tui-zone` directory. The binary is named `tui-sequencer`:
 
@@ -436,3 +437,10 @@ Once the `ZoneSequencer` is set up, posting data to the channel is as easy as pa
     - To confirm that your messages are on-chain before they finalise, query the channel using the `Channel ID` the sequencer printed at startup: `curl -s http://localhost:8080/channel/<CHANNEL_ID> | jq .`. It returns `Channel not found` until a block includes your first message, then the channel's state, where `tip_slot` is the slot of your latest included inscription.
 
     - If the sequencer exits with `failed to publish: network error: funding failed`, the node could not fund the transaction. Check that `--funding-pk` is a key in your node's wallet and that it holds funds.
+
+## Next steps
+
+For more examples of what can be built with the Zone SDK, see the following links:
+
+- [Bridge assets between Logos Blockchain and a Zone](./bridge-assets-between-blockchain-and-zone.md)
+- [Operate a decentralised Zone with round-robin sequencer rotation](./operate-decentralised-zone-with-round-robin-sequencer-rotation.md)

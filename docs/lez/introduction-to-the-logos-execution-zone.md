@@ -20,37 +20,37 @@ This document reflects the state of this Logos component as it will exist on mai
 
 The [Logos Execution Zone](../get-started/glossary.md#logos-execution-zone) ([LEZ](../get-started/glossary.md#lez)) is the primary execution layer for applications built on the Logos stack. It is implemented as a [Zone](../blockchain/concepts/about-zones.md) on the [Logos Blockchain](../get-started/glossary.md#logos-blockchain) and uses zero knowledge proofs to ensure the correctness of its operations. The LEZ runs a Risc0-based virtual machine, the [Logos Execution Environment](../get-started/glossary.md#logos-execution-environment) ([LEE](../get-started/glossary.md#lee)), which separates state into public and private components that LEE programs can use and modify seamlessly. This selective privacy lets developers write generic programs while the LEE enforces privacy and correctness.
 
+The LEE is the state machine, the program interface, and the privacy circuit: the part that decides what a program is and what a proof must show. The LEZ is the Zone built on it, with the sequencer, the wallet, the indexer, and most of the built-in programs. Program developers work almost entirely with LEE types, from the `lee_core` crate.
+
 ## The basics
 
 - The LEZ is the flagship Zone for general-purpose applications on Logos, with built-in support for private execution.
-- The LEZ separates state into public and private accounts. Public executions are validated by re-execution, and private executions are proven with zero knowledge proofs.
+- The LEE is the state machine that the LEZ runs.
+- The LEE separates state into public and private accounts. Public executions are validated by re-execution, and private executions are proven with zero knowledge proofs.
 - The LEZ supports applications with high transaction throughput, and inscribes its state updates on the Logos Blockchain through the LEZ [channel](../get-started/glossary.md#channel).
 
 ## Accounts Model
 
 To achieve separation between public and private state while allowing for full programmability, the LEE uses a stateless [program](../get-started/glossary.md#program) model. Under this model, all persistent data is stored in accounts, which can be either public or private. Public accounts are stored on-chain as a map between the [account](../get-started/glossary.md#account) ID and its associated state (such as a token balance). A [public account](../get-started/glossary.md#public-account) owner’s private key signs transactions and authorises executions, while the derived account ID is publicly visible on-chain.
 
-Private accounts, by contrast, are stored locally on the account-holder’s node, which publishes [commitments](https://en.wikipedia.org/wiki/Commitment_scheme) to the account state onto the chain whenever the state is updated. The latest commitment binds the current account state to the chain without revealing its data, while nullifiers for previous commitments ensure that old commitments are not used for program execution. Private accounts are created with two associated key pairs.
+[Private accounts](../get-started/glossary.md#private-account), by contrast, are stored locally on the account-holder’s node, which publishes [commitments](https://en.wikipedia.org/wiki/Commitment_scheme) to the account state onto the chain whenever the state is updated. The latest commitment binds the current account state to the chain without revealing its data, while nullifiers for previous commitments ensure that old commitments are not used for program execution.
 
--  [Nullifier keys](../get-started/glossary.md#nullifier-keys): The private nullifier key is used by the account owner to authorise executions: inside the ZK proof it produces the nullifier that marks the previous commitment as spent. The public nullifier key, together with the public viewing key and an identifier, derives the account ID.
--  [Viewing keys](../get-started/glossary.md#viewing-keys): The public viewing key is used by anyone updating the account to encrypt its new state for the owner. The private viewing key lets the owner decrypt that state.
-
-:::info
-A program must obtain a [private account](../get-started/glossary.md#private-account)’s [nullifier public key](../get-started/glossary.md#nullifier-public-key), as well as its [viewing public key](../get-started/glossary.md#viewing-public-key), in order to modify a private account state. Therefore, you cannot transfer tokens to a private account without being provided this information by the owner.
-:::
-
-When an LEE program executes, it modifies the accounts provided to it. These accounts could be either public or private, as an LEE program can be executed over both types of accounts. In either case, the program is executed using the same bytecode, the main difference being whether the user who runs a program will generate a zero knowledge proof. Executions modifying public accounts are executed transparently by LEZ validators like any standard RISC-V VM call. On the other hand, private executions involve the generation of zero knowledge proofs via Risc0, which are then verified by LEZ validators. 
+For more information about the LEE program model, see [About the LEE program model](./concepts/about-the-lee-program-model.md).
 
 ## LEZ Node Architecture
 
-The LEZ operates as a Zone, with updates to its state (both public and private) inscribed on the Logos Blockchain. The LEZ is sequenced in a decentralised manner by a permissioned set of sequencer nodes, who take turns posting the latest updates to the LEZ channel on [Mantle](../blockchain/concepts/about-mantle.md). In addition to the sequencers, the LEZ maintains an open network of validators, which update the Zone state by transparently executing programs (for public executions) or by verifying zero knowledge proofs of correct state transitions (for private executions). Anybody can join the validator network and contribute to the correctness of the LEZ state, submitting the latest state to an LEZ sequencer to post on the blockchain. The LEZ also supports read-only indexer nodes that follow the LEZ channel for purposes such as block exploration and development.
+The LEZ operates as a Zone, with updates to its state (both public and private) inscribed on the Logos Blockchain through the LEZ channel on [Mantle](../blockchain/concepts/about-mantle.md). Deposits from the Logos Blockchain cross into the LEZ through the same channel. Withdrawals back to the Logos Blockchain are disabled in the current version.
+
+The LEZ is sequenced by a committee of staked keys. Any key whose stake in the sequencer stake program reaches the channel's minimum becomes a member, and members take turns inscribing blocks in a round-robin schedule. Members share pending transactions with each other over gossip, and pass on approvals for slashing and system upgrades the same way.
+
+Every node re-executes final blocks, re-running public handlers and verifying the zero knowledge proofs of private updates. A node that finds an invalid block reports the key that signed it. A slash, approved by two thirds of the committee and never fewer than two members, burns that key's whole stake. Being offline isn't slashed.
 
 ## Use Cases
 
 The LEZ is a ready-made execution environment for privacy-preserving applications built using the Logos stack. Since the same LEE program can be executed over both public and private accounts, computationally costly private executions can be used only when necessary to speed up execution. Together with Solana-style parallel execution, this feature makes the LEZ uniquely suited to applications requiring high throughput as well as private application state.
 
-As an example, the LEZ could be used to host private DeFi applications. With support for privacy built-in, the LEZ could be used to build protocols where transaction details, user balances, or trading strategies are kept confidential by default, only revealing necessary information to authorised parties. This is especially so when high volumes of transactions are expected by these applications. Examples may include:
+As an example, the LEZ could be used by users to run private DeFi applications. With support for privacy built-in, the LEZ could be used to build protocols where transaction details, user balances, or trading strategies are kept private by default, only revealing necessary information to authorised parties. This is especially so when high volumes of transactions are expected by these applications. Examples may include:
 
 - Private Exchanges: Trading platforms where order books or individual trades are obscured.
-- Confidential Lending/Borrowing Protocols: Financial services where loan details or collateral information are private.
-- Confidential Transfers: Securely sending and receiving digital assets with transaction details obscured using zero knowledge proofs, ensuring financial privacy for individuals and businesses.
+- Private Lending/Borrowing Protocols: Financial services where loan details or collateral information are private.
+- Private Transfers: Securely sending and receiving digital assets with transaction details kept private using zero knowledge proofs, ensuring financial privacy for individuals and businesses.

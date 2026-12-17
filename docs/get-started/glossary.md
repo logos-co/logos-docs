@@ -14,9 +14,21 @@ A list of some common terms and phrases specific to the Logos ecosystem.
 
 The basic organisational unit of the LEZ state, with all persistent data stored in accounts. Accounts can be either public or private, and can also represent LEZ programs. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
+### Actor
+
+In the LEE, a pairing of an account and a program that updates the account state for that program. An actor executes updates by processing messages from transactions or other actors, and can send messages to other actors as well. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
+
 ### App
 
 In the context of Logos modules, a user-facing bundle of a UI package combined with its core dependencies. See [Package](#package).
+
+### ASK
+
+An **Authorisation Secret Key** - a secret key required to run authorised program executions on an LEZ private account. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+
+### Authorisation Secret Key
+
+A secret key required to run authorised program executions on an LEZ private account, also known as an **ASK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ---
 
@@ -24,7 +36,7 @@ In the context of Logos modules, a user-facing bundle of a UI package combined w
 
 ### Basecamp
 
-The desktop shell for Logos, which facilitates installing and running Logos modules and apps.
+A local-first launcher for peer-to-peer apps built on Logos, where users install and run Logos modules and apps.
 
 ### Bedrock
 
@@ -32,15 +44,15 @@ The foundational layer of the Logos Blockchain, operating as a decentralised pee
 
 ### Blend Network
 
-A service that adds anonymity for block proposers on the Logos Blockchain. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
+A Service that improves privacy protections for block proposers on the Logos Blockchain. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
 ### Blend node
 
-A Logos Blockchain node that chooses to participate in the Blend Network. Also known as a **core node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
+A Logos Blockchain node that participates in the Blend Network. Also known as a **core node**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
 ### Blend Protocol
 
-The protocol underlying the Blend Network, which provides anonymity for Logos Blockchain block proposers. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
+The protocol underlying the Blend Network, which improves privacy protections for Logos Blockchain block proposers. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
 ### Bootstrapping
 
@@ -56,7 +68,11 @@ A repository that lists the [packages](#package) available to install in Basecam
 
 ### Channel
 
-A lightweight virtual chain of ordered message logs that represent the state of a Zone on Bedrock. See [About Mantle](../blockchain/concepts/about-mantle.md).
+A lightweight virtual chain of ordered message logs that represent the state of a Zone on Bedrock. See [About Mantle](../blockchain/concepts/about-mantle.md#logos-channels).
+
+### Channel note
+
+A note locked by a channel, representing the value bridged into that channel's Zone. See [About Mantle](../blockchain/concepts/about-mantle.md#token-bridging).
 
 ### CID
 
@@ -64,7 +80,7 @@ A lightweight virtual chain of ordered message logs that represent the state of 
 
 ### Codex
 
-The old name for the Logos Storage component of the Logos technology stack.
+A preceding protocol that informed the development of Logos Storage.
 
 ### Content topic
 
@@ -72,7 +88,7 @@ A string attached to messages sent via Logos Delivery to enable protocol-level f
 
 ### Core module
 
-A Logos module that does not include a user interface view and provides backend functionality.
+A module that does not include a user interface view and provides backend functionality.
 
 ### Core node
 
@@ -80,7 +96,7 @@ A Logos Blockchain node that chooses to participate in the Blend Network. Also k
 
 ### Cover traffic
 
-Dummy messages sent by Blend nodes to improve proposer anonymity. See [Cover traffic](../blockchain/concepts/about-the-blend-network.md#cover-traffic).
+Dummy messages sent by Blend nodes that, together with the other components of the Blend Protocol, improves proposer privacy guarantees. See [Cover traffic](../blockchain/concepts/about-the-blend-network.md#cover-traffic).
 
 ### Cryptarchia
 
@@ -137,6 +153,10 @@ A **Group Master Secret** - a 32-byte secret used on the LEZ that, when sealed w
 ### GossipSub
 
 A protocol for efficient and scalable information dissemination in decentralised networks commonly used in blockchain systems. See [About network domains](../messaging/concepts/about-network-domains.md#gossip-domain).
+
+### Grant
+
+In the LEE, authority over a single actor. An actor holds the grants carried by the message it is processing, and needs one over itself before executing an update that requires authorisation. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
 
 ### Group Master Secret
 
@@ -252,7 +272,7 @@ An old name for the Logos Execution Environment. See [Introduction to the Logos 
 
 ### Mantle
 
-The execution layer of Bedrock, enabling participation in the Blend Network and facilitating interactions with Zones. See [About Mantle](../blockchain/concepts/about-mantle.md).
+The execution layer of Bedrock, provides operations that allow nodes to participate in the Blend Network, as well as an execution environment that allows for interactions with Zones. See [About Mantle](../blockchain/concepts/about-mantle.md).
 
 ### Message
 
@@ -264,7 +284,11 @@ The process of obtaining notes via Proof of Work. See [About Mantle](../blockcha
 
 ### Mix
 
-Traffic obfuscation used to improve privacy properties.
+Traffic routing used to improve privacy properties.
+
+### Mixnet
+
+A privacy-preserving network layer, which uses traffic routing to improve privacy properties. See [Mix](../storage/concepts/mix.md).
 
 ### Module
 
@@ -296,7 +320,7 @@ A fungible UTXO token used on Mantle. See [About Mantle](../blockchain/concepts/
 
 ### NPK
 
-A **Nullifier Public Key** - a public key used to verify token ownership on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A **Nullifier Public Key** - a public key used to derive an account ID on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### NSSA
 
@@ -304,19 +328,19 @@ An old name for the Logos Execution Environment. See [Introduction to the Logos 
 
 ### NSK
 
-A **Nullifier Secret Key** - a secret key used to sign LEZ transactions. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A **Nullifier Secret Key** - a secret key used to mark an LEZ account's old state commitment as spent. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### Nullifier keys
 
-A key pair used to sign transactions and verify token ownership on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A key pair used to mark spent account state commitments on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### Nullifier Public Key
 
-A public key used to verify token ownership on the LEZ, also known as an **NPK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A public key used to derive an account ID on the LEZ, also known as an **NPK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### Nullifier Secret Key
 
-A secret key used to sign LEZ transactions, also known as an **NSK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A secret key used to mark an LEZ account's old state commitment as spent, also known as an **NSK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ---
 
@@ -378,6 +402,10 @@ The address assigned to an LEZ program, also known as a **PDE**. See [Introducti
 
 The ZK proof that a note's owner is eligible to propose a block. Also known as **PoL**. See [About Cryptarchia](../blockchain/concepts/about-cryptarchia.md).
 
+### Proposer privacy
+
+The difficulty of linking a block proposer on the Logos Blockchain to the block they proposed. See [Blockchain FAQ](../blockchain/get-started/faq-logos-blockchain.md#how-is-the-logos-blockchain-private-if-mantle-notes-are-public-utxos).
+
 ### Public account
 
 A type of LEZ account whose state is publicly available. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
@@ -401,6 +429,10 @@ The **Service Declaration Protocol** - used to keep track of Logos Blockchain no
 ### Sealing keys
 
 A key pair used by users of a shared LEZ account, together with the Group Master Secret, to derive a local instance of a shared account. See [Set up a shared private LEZ account](../lez/accounts/set-up-shared-private-lez-account.md).
+
+### Service
+
+An opt-in protocol of the Logos Blockchain that requires a known and agreed-upon list of participants to function. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
 
 ### Service Declaration Protocol
 
@@ -430,18 +462,6 @@ A protocol that enables the storage of relayed messages in the Logos Delivery ne
 
 ## T
 
-### Token definition account
-
-An LEZ account that defines the properties and behaviour of a custom token. See [Create and transfer custom tokens on the Logos Execution Zone](../lez/transfer-tokens/create-and-transfer-custom-tokens-on-the-logos-execution-zone.md).
-
-### Token holding account
-
-An LEZ account that is able to hold a custom token. See [Create and transfer custom tokens on the Logos Execution Zone](../lez/transfer-tokens/create-and-transfer-custom-tokens-on-the-logos-execution-zone.md).
-
-### Token program
-
-An LEZ program that facilitates the creation of custom LEZ tokens. See [Create and transfer custom tokens on the Logos Execution Zone](../lez/transfer-tokens/create-and-transfer-custom-tokens-on-the-logos-execution-zone.md).
-
 ### Transport
 
 A network mechanism that establishes connections between Logos Delivery peers and enables efficient transmission, routing, and delivery of data packets.
@@ -460,23 +480,23 @@ A Logos module that includes a user interface view.
 
 ### Viewing keys
 
-A key pair used to generate and verify ZK proofs on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A key pair used to encrypt and decrypt a private account's state on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### Viewing Public Key
 
-A public key used to verify ZK proofs on the LEZ, also known as a **VPK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A public key used to update a private account's state on the LEZ, also known as a **VPK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### Viewing Secret Key
 
-A secret key used to generate ZK proofs on the LEZ, also known as a **VSK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A secret key used to decrypt a private account's state, also known as a **VSK**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### VPK
 
-A **Viewing Public Key** - a public key used to verify ZK proofs on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A **Viewing Public Key** - a public key used to update a private account's state on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ### VSK
 
-A **Viewing Secret Key** - a secret key used to generate ZK proofs on the LEZ. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
+A **Viewing Secret Key** - a secret key used to decrypt a private account's state. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#accounts-model).
 
 ---
 
@@ -496,4 +516,4 @@ An SDK provided by Logos to facilitate the creation of custom Logos Zones. See [
 
 ### Zone
 
-An L2 blockchain that defines its own state but uses the Logos Blockchain for consensus. See [About Zones](../blockchain/concepts/about-zones.md).
+An L2 blockchain that defines its own state and execution environment but uses the Logos Blockchain for consensus and data availability. See [About Zones](../blockchain/concepts/about-zones.md).

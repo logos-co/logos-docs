@@ -1,6 +1,7 @@
 ---
 title: Start and use an instance of the LEZ Explorer
 doc_type: procedure
+user_type: developer
 product: lez
 topics: lez
 steps_layout: flat
@@ -16,10 +17,10 @@ sidebar_position: 2
 #### Get a clear view of on-chain activity including blocks, transactions, and accounts.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3.0**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
-The [LEZ](../../get-started/glossary.md#lez) Explorer lets you inspect the state of the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) in real time. This procedure walks you through starting all required services locally and using the Explorer UI to browse blocks, search transactions, and look up [account](../../get-started/glossary.md#account) balances. It is intended for developers working on testnet v0.3 who want to verify on-chain state or test wallet interactions.
+The [LEZ](../../get-started/glossary.md#lez) Explorer lets you inspect the state of the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) in real time. This procedure walks you through starting all required services locally and using the Explorer UI to browse blocks, search transactions, and look up [account](../../get-started/glossary.md#account) balances. It is intended for developers working on the testnet who want to verify on-chain state or test wallet interactions.
 
 If you don't want to run your own LEZ explorer instance, navigate instead to the [public LEZ explorer](https://explorer.testnet.lez.logos.co/).
 
@@ -27,7 +28,7 @@ If you don't want to run your own LEZ explorer instance, navigate instead to the
 
 - [`cargo-leptos`](https://crates.io/crates/cargo-leptos) installed.
 - The WebAssembly Rust target, which `cargo-leptos` uses to build the Explorer front end: `rustup target add wasm32-unknown-unknown`. Without it, `just run-explorer` fails with ``error[E0463]: can't find crate for `core` ``.
-- A running instance of an [LEZ Indexer](run-lez-indexer.md).
+- A running instance of an [LEZ Indexer](run-lez-indexer.md), from LEZ v0.4.1.
 :::
 
 ## What to expect
@@ -37,7 +38,7 @@ If you don't want to run your own LEZ explorer instance, navigate instead to the
 
 ## Start the LEZ Explorer
 
-1. Navigate to your local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/).
+1. Navigate to your local clone of the [LEZ repository](https://github.com/logos-blockchain/logos-execution-zone/), checked out at the `v0.4.1` tag.
 1.  In a new terminal window, start the LEZ Explorer:
 
     ```bash
@@ -68,11 +69,21 @@ If you don't want to run your own LEZ explorer instance, navigate instead to the
 
     ![Account detail view](../assets/start-and-use-instance-of-lez-explorer/account-details.png)
 
+    The account page shows the account's **Balance:** and **Nonce:**, then an **ActorStates** list with each program that holds state on the account and the size of that state, then the account's **Transactions**.
+
 ## Troubleshooting LEZ Explorer
 
 ### Why does the Explorer show "No blocks found" after startup?
 
 Block production takes up to one minute after the stack starts. Refresh the page manually; live updates are not yet implemented.
+
+### Why doesn't a transaction I just sent appear?
+
+The Explorer reads from the LEZ Indexer, which only processes finalised blocks. A transaction appears once its block is final. A transaction that the sequencer refused never appears, because it's in no block.
+
+### Why doesn't a private account show its balance?
+
+The chain holds only a commitment and an encrypted note for each [private account](../../get-started/glossary.md#private-account), so the Explorer, like the indexer, can't show its state. Read a private account from a wallet that holds its keys, with `wallet account sync-private` followed by `wallet account get`.
 
 ### Why does LEZ Explorer fail to load block data?
 

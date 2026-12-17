@@ -1,6 +1,7 @@
 ---
 title: Wrap a C library as a Logos module
 doc_type: procedure
+user_type: developer
 product: core
 topics: core
 steps_layout: sectioned
@@ -16,7 +17,7 @@ sidebar_position: 3
 #### Expose functions from a C shared library through a Logos core module.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.3**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This procedure walks you through wrapping a C shared library (`.so` on Linux, `.dylib` on macOS) as a Logos [module](../../get-started/glossary.md#module). You write one plain C++ class, with no Qt code and no plugin boilerplate, and `logos-module-builder` generates the Qt plugin around it. By the end, you have a `calc_module` that builds, loads into `logosctl` and answers method calls, and unit tests that run it against a mock of the C library.
@@ -30,7 +31,7 @@ For a production example, see [logos-libp2p-module](https://github.com/logos-co/
    - macOS arm64 (Apple Silicon)
 - Git
 - A C compiler (`gcc` or `clang`) to build the C library.
-- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.3.2) installed.
+- [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:
@@ -56,11 +57,11 @@ The `with-external-lib` template of `logos-module-builder` provides the `flake.n
 
    ```bash
    mkdir logos-calc-module && cd logos-calc-module
-   nix flake init -t github:logos-co/logos-module-builder/0.3.2#with-external-lib
+   nix flake init -t github:logos-co/logos-module-builder/0.4.0#with-external-lib
    ```
 
    - The template already follows the pure C++ pattern that this procedure uses: one plain class in `src/external_lib_impl.h` and `src/external_lib_impl.cpp`, and `"interface": "universal"` in `metadata.json`.
-   - For a module that wraps no external library, use the default template instead: `nix flake init -t github:logos-co/logos-module-builder/0.3.2`.
+   - For a module that wraps no external library, use the default template instead: `nix flake init -t github:logos-co/logos-module-builder/0.4.0`.
 
 1. Remove the template's example class. The following steps replace it with the sources of `calc_module`:
 
@@ -294,7 +295,7 @@ logos-calc-module/
      description = "Calculator module - wraps libcalc C library for Logos";
 
      inputs = {
-       logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
+       logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      };
 
      outputs = inputs@{ logos-module-builder, ... }:
@@ -731,7 +732,7 @@ Because the module is a plain C++ class, you can unit-test it directly, with no 
      description = "Calculator module - wraps libcalc C library for Logos";
 
      inputs = {
-       logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.2";
+       logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
      };
 
      outputs = inputs@{ logos-module-builder, ... }:
@@ -936,3 +937,7 @@ The first `nix build` downloads Qt 6, the Logos C++ SDK, the code generator and 
 ### The build fails with undefined symbols from the C library
 
 Check that the `.so` or `.dylib` is in `lib/` before you build, that the header has `extern "C"` guards, and that the symbols are exported: `nm -D lib/libcalc.so | grep calc` on Linux, or `nm -gU lib/libcalc.dylib | grep calc` on macOS.
+
+## Next steps
+
+- [Build a Logos C++ UI module](./build-a-logos-cpp-ui-module.md)

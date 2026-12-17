@@ -6,7 +6,7 @@ This guide explains how to contribute to the Logos Documentation project, hosted
 
 The Logos Documentation lives in the [`docs/`](./docs) folder of this repository. Every document follows an applicable [template](./resources/templates) and goes through a review process before being published.
 
-The Logos Docs team own the documentation workflow. R&D teams provide technical input and review in the form of [doc packets](./resources/templates/doc-packet.md). The Logos Red Team validates that published documentation works end-to-end in a testing environment.
+The Logos Docs team own the documentation workflow. R&D teams provide technical input and review in the form of [doc packets](https://github.com/logos-co/logos-docs/issues/new?template=doc-packet.yml). The Logos Red Team validates that published documentation works end-to-end in a testing environment.
 
 ## How to contribute
 
@@ -64,7 +64,7 @@ Constructive input on suggested changes to the repo, both from humans and AI age
 
 ### Write a new document
 
-Writing a new document is a task typically handled by the Docs team, but can be taken up by anyone. The easiest way to write a new document is to take pre-existing documentation, a [doc packet](./resources/templates/doc-packet.md), or an *ad hoc* text and use AI to make it conform with the template required for its [document type](#document-types). Once the document is written, [open a PR](#fix-or-improve-an-existing-document) to start the review process.
+Writing a new document is a task typically handled by the Docs team, but can be taken up by anyone. The easiest way to write a new document is to take pre-existing documentation, a [doc packet](https://github.com/logos-co/logos-docs/issues/new?template=doc-packet.yml), or an *ad hoc* text and use AI to make it conform with the template required for its [document type](#document-types). Once the document is written, [open a PR](#fix-or-improve-an-existing-document) to start the review process.
 
 > [!IMPORTANT]
 > Core contributors should follow the phased process tracked in the [Journeys repository](https://github.com/logos-co/journeys.logos.co/issues). For more information, see [Workflow for core contributors](#workflow-for-core-contributors).
@@ -78,7 +78,7 @@ To enforce a consistent style, every document in this project must follow the ru
 | Type | Purpose | Use when... | Template |
 |:---|:---|:---|:---|
 | Procedure | Walk through a goal-oriented workflow step by step. | The reader needs to complete a specific task they already understand. | [Procedure template](./resources/templates/procedure-template.md) |
-| Concept | Explain what something is and how it works. | The reader needs to understand a system, component, or idea before acting. | Coming soon... |
+| Concept | Explain what something is and how it works. | The reader needs to understand a system, component, or idea before acting. | [Concept template](./resources/templates/concept-template.md) |
 | Reference | Provide structured lookup information. | The reader needs to check a flag, parameter, API field, or config option. | Coming soon... |
 | Troubleshooting | Diagnose and fix problems. | The reader hit an error and needs symptom-to-fix guidance. | Coming soon... |
 
@@ -93,12 +93,13 @@ All documents must follow these rules regardless of who writes them.
 1. **One document, one type.** Do not mix types. If a procedure needs a long conceptual explanation, write a separate concept document and link to it.
 1. **Mark unknowns explicitly.** If you do not have the information for a required section, do not skip it. Write a clear note for the reader (for example., "Technical details pending - contact the team for status"). Track the gap in the PR or issue.
 1. **Do not break existing structure.** When editing an existing document, preserve its template structure, section IDs, and numbering. Change only what you need to change.
+1. **Link prerequisites both ways.** If a procedure lists another procedure in its Prerequisites block, the linked procedure must link back to it from a `## Next steps` section at the end of the page. Without the link back, the build check fails, and its error names the page and the exact line to add. Links to pages that are not procedures (the glossary, Testnet endpoints, concept or reference pages) do not need a link back. Only procedures have a Next steps section, and every link in it also appears as an arrow on the [Choose your path](https://docs.logos.co/get-started/choose-your-path) diagram. For the full rules, see the Prerequisites and Next steps sections of the [Procedure template](./resources/templates/procedure-template.md).
 
 ---
 
 ## Workflow for core contributors
 
-The documentation process starts with R&D. The SME responsible for a feature or workflow is the one who opens the issue and provides the [doc packet](./resources/templates/doc-packet.md). The Docs team then takes that input and turns it into structured, publishable documentation.
+The documentation process starts with R&D. The SME responsible for a feature or workflow is the one who opens the issue and provides the [doc packet](https://github.com/logos-co/logos-docs/issues/new?template=doc-packet.yml). The Docs team then takes that input and turns it into structured, publishable documentation.
 
 ### Board sections
 

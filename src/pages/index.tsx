@@ -12,37 +12,51 @@ type CardItem = {
   icon?: string;
 };
 
-const choosePath: CardItem[] = [
+// Start here: three paths in on the first row (try it now, run a node,
+// build), then three ways to orient yourself on the second.
+const startHere: CardItem[] = [
   {
-    title: 'Run an app',
-    description: 'Run modules inside Basecamp, as standalone apps, or headlessly',
-    to: '/run-an-app',
-    icon: '/img/home/run-an-app.png',
+    title: 'Quickstart',
+    description: 'Install Logos Basecamp and run your first Logos app in minutes',
+    to: '/basecamp/install-logos-basecamp',
+    icon: '/img/home/quickstart.svg',
   },
   {
     title: 'Run a node',
-    description: 'Run one service or all three: blockchain, delivery, and storage',
+    description: 'Run one service or all three: Blockchain, Delivery, and Storage',
     to: '/run-a-node',
-    icon: '/img/home/run-a-node.png',
+    icon: '/img/home/run-a-node.svg',
   },
   {
     title: 'Build an app',
     description: 'Build and ship apps on Logos',
     to: '/build-an-app',
-    icon: '/img/home/build-an-app.png',
+    icon: '/img/home/build-an-app.svg',
+  },
+  {
+    title: 'Coding with agents',
+    description: 'Give AI agents these docs: llms.txt, an AGENTS.md block and an agent skill',
+    to: '/get-started/coding-with-agents',
+    icon: '/img/home/coding-with-agents.svg',
+  },
+  {
+    title: 'Choose your path',
+    description: 'Find a path through the docs based on what you\'d like to do',
+    to: '/get-started/choose-your-path',
+    icon: '/img/home/choose-your-path.svg',
   },
   {
     title: 'Contribute',
     description: 'Improve the protocol, the docs, or the tooling',
     to: 'https://github.com/logos-co/logos-docs?tab=contributing-ov-file#contributing-to-the-logos-documentation',
-    icon: '/img/home/contribute.png',
+    icon: '/img/home/contribute.svg',
   },
 ];
 
 const exploreLogos: CardItem[] = [
   {
     title: 'λ Basecamp',
-    description: 'The desktop shell for Logos',
+    description: 'A local-first launcher for peer-to-peer apps built on Logos',
     to: '/basecamp',
   },
   {
@@ -73,7 +87,7 @@ const exploreLogos: CardItem[] = [
   {
     title: 'λ Mixnet',
     description: 'Traffic mixing that hides communication patterns from network observers',
-    to: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
+    to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
   },
   {
     title: 'λ Peer discovery',
@@ -92,9 +106,9 @@ function Card({title, description, to, icon}: CardItem) {
   );
 }
 
-function CardGrid({items}: {items: CardItem[]}) {
+function CardGrid({items, className}: {items: CardItem[]; className?: string}) {
   return (
-    <div className={styles.cardGrid}>
+    <div className={className ? `${styles.cardGrid} ${className}` : styles.cardGrid}>
       {items.map((item) => (
         <Card key={item.to} {...item} />
       ))}
@@ -123,9 +137,13 @@ export default function Home(): ReactNode {
 
         <div className={styles.section}>
           <Heading as="h3" className={styles.sectionTitle}>
-            Choose your path
+            Start here
           </Heading>
-          <CardGrid items={choosePath} />
+          <CardGrid items={startHere} className={styles.cardGridThree} />
+          <p className={styles.agentNote}>
+            Building with an AI agent? Point it at <a href="/llms.txt">docs.logos.co/llms.txt</a>,
+            or add <code>.md</code> to any page URL for plain Markdown.
+          </p>
         </div>
 
         <div className={styles.section}>

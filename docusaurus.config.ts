@@ -1,4 +1,5 @@
-import {themes as prismThemes} from 'prism-react-renderer';
+import {logosCode} from './src/lib/prismThemes';
+import docBanners from './plugins/doc-banners/remark.js';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import type * as PluginClientRedirects from '@docusaurus/plugin-client-redirects';
@@ -29,15 +30,34 @@ const config: Config = {
         media: '(prefers-color-scheme: dark)',
       },
     },
+    // Preload the Rhymes Display headline font, as logos.co does, so titles
+    // don't flash in the fallback serif. It is served by logos.co rather than
+    // this public repo for licensing reasons; see the @font-face note in
+    // src/css/custom.css and keep the two URLs in sync.
     {
-      tagName: 'script',
+      tagName: 'link',
       attributes: {
-        src: 'https://umami.bi.status.im/script.js',
-        defer: true,
-        'data-website-id': '0f95ea33-c693-4fe7-91dc-8effe9645fa8',
+        rel: 'preload',
+        href: 'https://logos.co/_next/static/media/6be45a1297e41e4c-s.p.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossorigin: 'anonymous',
       },
     },
+    // Before first paint, apply the reader's saved assistant for the page
+    // actions' "Open in" button (src/components/PageActions), so it does not
+    // flicker from the default.
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "try{var a=localStorage.getItem('logos-docs:assistant');if(a)document.documentElement.dataset.assistant=a}catch(e){}",
+    },
   ],
+
+  // Umami analytics, injected after the page's `load` event so the analytics
+  // host can never delay page loads.
+  clientModules: ['./src/clientModules/umami.js'],
 
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
@@ -53,6 +73,7 @@ const config: Config = {
   onBrokenLinks: 'throw',
 
   markdown: {
+    mermaid: true,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -63,6 +84,8 @@ const config: Config = {
     locales: ['en'],
   },
 
+  themes: ['@docusaurus/theme-mermaid'],
+
   presets: [
     [
       'classic',
@@ -72,6 +95,8 @@ const config: Config = {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/logos-co/logos-docs/tree/main/',
+          // Banner image under each page's title; see plugins/doc-banners.
+          remarkPlugins: [docBanners],
         },
         blog: false,
         theme: {
@@ -82,6 +107,15 @@ const config: Config = {
   ],
 
   plugins: [
+    // Markdown pages, llms.txt indexes and the AGENTS.md block for coding
+    // agents. See plugins/agent-ready/index.js.
+    './plugins/agent-ready',
+    // Hover previews for internal links (src/theme/MDXComponents/A).
+    './plugins/link-previews',
+    // Prerequisite graph between procedures: the diagram on
+    // /get-started/choose-your-path, and a build failure when a prerequisite's
+    // "Next steps" section doesn't link back. See plugins/tech-tree.
+    './plugins/tech-tree',
     [
       '@docusaurus/plugin-client-redirects',
       {
@@ -91,9 +125,21 @@ const config: Config = {
         // the content (see sidebars.ts), so old links need to redirect to
         // the canonical (naturally nested, no slug override) page instead.
         redirects: [
+          // The procedure tech tree was renamed Choose your path.
+          {
+            from: '/get-started/tech-tree',
+            to: '/get-started/choose-your-path',
+          },
+          // Integrate Logos became the Build an app landing page.
+          {
+            from: '/build-an-app/integrate-logos',
+            to: '/build-an-app',
+          },
           // run-an-app (-> basecamp / blockchain / lez)
-          // Note: /run-an-app itself is NOT redirected — it's a real
-          // generated-index page now (sidebars.ts), not a redirect target.
+          {
+            from: '/run-an-app',
+            to: '/basecamp/install-logos-basecamp',
+          },
           {
             from: '/run-an-app/basecamp/install-logos-basecamp',
             to: '/basecamp/install-logos-basecamp',
@@ -104,56 +150,56 @@ const config: Config = {
           },
           {
             from: '/run-an-app/blockchain-ui-app/build-and-run-logos-blockchain-node-app-ui',
-            to: '/blockchain/node-app/build-and-run-logos-blockchain-node-app-ui',
+            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
           },
           {
             from: '/run-an-app/blockchain-ui-app/move-assets-using-logos-blockchain-app',
-            to: '/blockchain/node-app/move-assets-using-logos-blockchain-app',
+            to: '/blockchain/transfer-tokens/move-blockchain-assets-on-basecamp',
           },
           {
             from: '/run-an-app/blockchain-ui-app/bridge-assets-from-logos-blockchain-to-zone-using-app',
-            to: '/blockchain/node-app/bridge-assets-from-logos-blockchain-to-zone-using-app',
+            to: '/blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp',
           },
           {
             from: '/run-an-app/blockchain-ui-app/claim-leader-rewards-in-logos-blockchain-ui-app',
-            to: '/blockchain/node-app/claim-leader-rewards-in-logos-blockchain-ui-app',
+            to: '/blockchain/get-started/claim-leader-rewards-in-basecamp',
           },
           {
             from: '/run-an-app/blockchain-ui-app/readme',
-            to: '/blockchain/node-app/build-and-run-logos-blockchain-node-app-ui',
+            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
           },
           {
             from: '/run-an-app/lez-wallet-ui/run-lez-wallet-ui-and-initiate-native-token-transfers',
-            to: '/lez/get-started/run-lez-wallet-ui-and-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
           },
           {
             from: '/run-an-app/lez-wallet-ui/readme',
-            to: '/lez/get-started/run-lez-wallet-ui-and-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
           },
           // run-a-node (-> blockchain / messaging / storage)
           {
             from: '/run-a-node/blockchain-node/run-a-logos-blockchain-node-from-cli',
-            to: '/blockchain/get-started/run-a-logos-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-blockchain-node-from-cli',
           },
           {
             from: '/run-a-node/blockchain-node/readme',
-            to: '/blockchain/get-started/run-a-logos-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-blockchain-node-from-cli',
           },
           {
             from: '/run-a-node/delivery-node/run-logos-delivery-node',
-            to: '/messaging/delivery/run-logos-delivery-node',
+            to: '/messaging/delivery/run-delivery-node-from-cli',
           },
           {
             from: '/run-a-node/delivery-node/readme',
-            to: '/messaging/delivery/run-logos-delivery-node',
+            to: '/messaging/delivery/run-delivery-node-from-cli',
           },
           {
             from: '/run-a-node/storage-node/run-logos-storage-node',
-            to: '/storage/get-started/run-logos-storage-node',
+            to: '/storage/get-started/run-storage-node-from-cli',
           },
           {
             from: '/run-a-node/storage-node/readme',
-            to: '/storage/get-started/run-logos-storage-node',
+            to: '/storage/get-started/run-storage-node-from-cli',
           },
           // build-an-app (-> core)
           // Note: /build-an-app itself is NOT redirected — it's a real
@@ -172,26 +218,131 @@ const config: Config = {
           },
           {
             from: '/build-an-app/build-modules/install-and-load-a-module-in-logos-basecamp',
-            to: '/basecamp/install-and-load-a-module-in-logos-basecamp',
+            to: '/basecamp/install-and-load-module-in-basecamp',
           },
           {
             from: '/build-an-app/build-modules/readme',
             to: '/core/build-modules/build-and-run-a-logos-core-module',
           },
-          // Shortened canonical URLs. The page now lives at the short path
-          // (frontmatter `slug`), and the long path it used to own is kept
-          // alive here because it is spoken in a published demo video and
-          // embedded in in-app feedback links. Docusaurus's redirect page
-          // carries the query string and hash across, so deep links to a
-          // named step still land on that step.
+          // Removed atomic swaps proof-of-concept walkthrough. Both of its
+          // URLs are spoken in a published demo video and embedded in in-app
+          // feedback links, so they keep landing on Basecamp's install page.
           {
-            from: '/basecamp/swap-eth-and-lez-tokens-in-logos-basecamp',
-            to: '/basecamp/atomic-swaps-poc',
+            from: [
+              '/basecamp/atomic-swaps-poc',
+              '/basecamp/swap-eth-and-lez-tokens-in-logos-basecamp',
+            ],
+            to: '/basecamp/install-logos-basecamp',
           },
-          // renamed page
+          // RLN pages moved from the LEZ section to Messaging.
+          ...[
+            'register-rln-membership-from-basecamp',
+            'register-rln-membership-on-lez-with-delivery-node',
+            'run-rln-membership-allocator',
+          ].map((page) => ({from: `/lez/rln/${page}`, to: `/messaging/rln/${page}`})),
+          // Removed Zone SDK tutorial (and its earlier `dapp` URL), superseded
+          // by the Logos SQL guide.
           {
-            from: '/build-an-app/tutorials/build-dapp-with-logos-zone-sdk',
-            to: '/build-an-app/tutorials/build-app-with-logos-zone-sdk',
+            from: [
+              '/build-an-app/tutorials/build-app-with-logos-zone-sdk',
+              '/build-an-app/tutorials/build-dapp-with-logos-zone-sdk',
+            ],
+            to: '/blockchain/logos-sql/build-application-with-logos-sql',
+          },
+          // Logos SQL guide's original slug.
+          {
+            from: '/blockchain/logos-sql/replicate-a-database',
+            to: '/blockchain/logos-sql/build-application-with-logos-sql',
+          },
+          // Pages renamed or moved by the journey audit. Every previous path
+          // keeps redirecting to the page's new home.
+          {
+            from: '/basecamp/install-and-load-a-module-in-logos-basecamp',
+            to: '/basecamp/install-and-load-module-in-basecamp',
+          },
+          {
+            from: '/blockchain/get-started/run-a-logos-blockchain-node-from-basecamp',
+            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+          },
+          {
+            from: '/blockchain/get-started/run-a-logos-blockchain-node-from-cli',
+            to: '/blockchain/get-started/run-blockchain-node-from-cli',
+          },
+          {
+            from: '/blockchain/node-app/build-and-run-logos-blockchain-node-app-ui',
+            to: '/blockchain/get-started/run-blockchain-node-from-basecamp',
+          },
+          {
+            from: '/blockchain/node-app/move-assets-using-logos-blockchain-app',
+            to: '/blockchain/transfer-tokens/move-blockchain-assets-on-basecamp',
+          },
+          {
+            from: '/blockchain/node-app/bridge-assets-from-logos-blockchain-to-zone-using-app',
+            to: '/blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp',
+          },
+          {
+            from: '/blockchain/node-app/claim-leader-rewards-in-logos-blockchain-ui-app',
+            to: '/blockchain/get-started/claim-leader-rewards-in-basecamp',
+          },
+          {
+            from: '/lez/get-started/run-lez-wallet-ui-and-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
+          },
+          // The plan-and-apply page was rewritten for the LEZ v0.4 actor model.
+          {
+            from: '/lez/programs/write-lez-program-with-plan-and-apply',
+            to: '/lez/programs/write-lez-program-that-handles-messages',
+          },
+          {
+            from: '/lez/transfer-tokens/create-and-transfer-custom-tokens-on-the-logos-execution-zone',
+            to: '/lez/transfer-tokens/transfer-native-tokens-on-lez',
+          },
+          {
+            from: '/lez/transfer-tokens/create-and-transfer-custom-tokens-on-lez',
+            to: '/lez/transfer-tokens/transfer-native-tokens-on-lez',
+          },
+          {
+            from: '/lez/transfer-tokens/transfer-native-tokens-on-the-logos-execution-zone',
+            to: '/lez/transfer-tokens/transfer-native-tokens-on-lez',
+          },
+          {
+            from: '/messaging/delivery/run-logos-delivery-node',
+            to: '/messaging/delivery/run-delivery-node-from-cli',
+          },
+          {
+            from: '/messaging/delivery/use-logos-delivery-module-api-from-app',
+            to: '/messaging/delivery/use-delivery-module-api-in-app',
+          },
+          {
+            from: '/storage/get-started/run-logos-storage-node',
+            to: '/storage/get-started/run-storage-node-from-cli',
+          },
+          {
+            from: '/storage/get-started/set-up-and-use-logos-storage-ui',
+            to: '/storage/get-started/run-storage-node-from-basecamp',
+          },
+          {
+            from: '/storage/get-started/run-mix-network-of-storage-nodes',
+            to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
+          },
+          // Removed pages: LEZ v0.4.0 dropped cross-zone messaging
+          // (logos-execution-zone#1147), and Chat can't run over Mix.
+          {
+            from: '/lez/cross-zone/send-verified-messages-between-lez-zones',
+            to: '/lez',
+          },
+          {
+            from: '/mixnet/get-started/send-anonymised-messages-over-the-mix-network',
+            to: '/mixnet/get-started/run-mix-network-of-storage-nodes',
+          },
+          // The fee procedures became the About LEZ transaction fees concept page.
+          {
+            from: '/lez/programs/calculate-fees-for-public-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
+          },
+          {
+            from: '/lez/programs/calculate-fees-for-privacy-preserving-lez-transactions',
+            to: '/lez/concepts/about-lez-transaction-fees',
           },
         ],
       } satisfies PluginClientRedirects.Options,
@@ -210,6 +361,12 @@ const config: Config = {
 
   themeConfig: {
     image: 'img/social-card-v2.jpg',
+    mermaid: {
+      theme: {light: 'neutral', dark: 'dark'},
+      options: {
+        fontFamily: "'Public Sans', ui-sans-serif, system-ui, sans-serif",
+      },
+    },
     colorMode: {
       respectPrefersColorScheme: true,
     },
@@ -232,30 +389,9 @@ const config: Config = {
           position: 'left',
         },
         {
-          type: 'dropdown',
+          to: '/get-started/choose-your-path',
           label: 'Your path',
           position: 'left',
-          items: [
-            {
-              type: 'docSidebar',
-              sidebarId: 'runAnAppSidebar',
-              label: 'Run an app',
-            },
-            {
-              type: 'docSidebar',
-              sidebarId: 'runANodeSidebar',
-              label: 'Run a node',
-            },
-            {
-              type: 'docSidebar',
-              sidebarId: 'buildAnAppSidebar',
-              label: 'Build an app',
-            },
-            {
-              href: 'https://github.com/logos-co/logos-docs?tab=contributing-ov-file#contributing-to-the-logos-documentation',
-              label: 'Contribute',
-            },
-          ],
         },
         {
           type: 'dropdown',
@@ -317,10 +453,12 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Logos. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      // One brand-palette theme on Black (#152521) for both site themes; see
+      // src/lib/prismThemes.ts.
+      theme: logosCode,
+      darkTheme: logosCode,
       // see https://github.com/facebook/docusaurus/issues/3559
-      additionalLanguages: ['bash', 'cmake', 'nix'],
+      additionalLanguages: ['bash', 'cmake', 'nix', 'toml', 'ini', 'qml', 'powershell'],
     },
   } satisfies Preset.ThemeConfig,
 };

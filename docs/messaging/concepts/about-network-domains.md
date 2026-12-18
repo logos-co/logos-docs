@@ -34,15 +34,15 @@ This document reflects the state of this Logos component as it will exist on mai
  
 [GossipSub](../../get-started/glossary.md#gossipsub) derives its name from the practice within Pub/Sub networks where peers gossip about the messages they have encountered, thus establishing a message delivery network.
  
-Logos Delivery employs gossiping through [Relay](https://docs.waku.org/learn/concepts/protocols#relay) to distribute messages across the network. Additionally, Logos Delivery introduces [RLN Relay](https://docs.waku.org/learn/concepts/protocols#rln-relay), an experimental mechanism that combines privacy preservation and economic spam protection.
+Logos Delivery employs gossiping through [Relay](./understand-logos-delivery-protocols.md#relay) to distribute messages across the network. Additionally, Logos Delivery introduces [RLN Relay](./understand-logos-delivery-protocols.md#rln-relay), an experimental mechanism that combines privacy preservation and economic spam protection.
  
 ## Request/response domain
  
 Logos Delivery provides a set of protocols to optimise its performance in resource-limited environments like low bandwidth or [mostly offline](../../get-started/glossary.md#mostly-offline) scenarios for multiple purposes.
  
-- [Store](https://docs.waku.org/learn/concepts/protocols#store) enables the retrieval of historical messages.
-- [Filter](https://docs.waku.org/learn/concepts/protocols#filter) efficiently retrieves a subset of messages to conserve bandwidth.
-- [Light Push](https://docs.waku.org/learn/concepts/protocols#light-push) supports message publication for nodes with limited bandwidth and short connection windows.
+- [Store](./understand-logos-delivery-protocols.md#store) enables the retrieval of historical messages.
+- [Filter](./understand-logos-delivery-protocols.md#filter) efficiently retrieves a subset of messages to conserve bandwidth.
+- [Light Push](./understand-logos-delivery-protocols.md#light-push) supports message publication for nodes with limited bandwidth and short connection windows.
  
 ## Overview of protocol interaction
  
@@ -72,7 +72,7 @@ sequenceDiagram
 
 The Pub/Sub topic `pubtopic1` serves as a means of routing messages (the network employs a default Pub/Sub topic) and indicates that it is subscribed to messages on that topic for a relay. Node D serves as a `Store` and is responsible for storing messages.
  
-1. Node A creates a WakuMessage `msg1` with [Content Topic](https://docs.waku.org/learn/concepts/content-topics) `contentTopic1`.
+1. Node A creates a WakuMessage `msg1` with [Content Topic](./about-content-topics.md) `contentTopic1`.
 1. Node F requests to get messages filtered by Pub/Sub topic `pubtopic1` and Content Topic `contentTopic1`. Node D subscribes F to this filter and will forward messages that match that filter in the future.
 1. Node A publishes `msg1` on `pubtopic1`. The message is sent from Node A to Node B and then forwarded to Node D.
 1. Node D, upon receiving `msg1`, stores the message for future retrieval by other nodes and forwards it to Node C.

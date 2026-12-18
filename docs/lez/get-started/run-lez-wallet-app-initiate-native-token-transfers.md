@@ -117,6 +117,8 @@ A new wallet starts with one public account and one private account, both empty.
 
     ![The Bridge tab with L1 to LEZ selected](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-in.png)
 
+    ![The Use this app? dialogue that opens the Blockchain app](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-use-this-app.png)
+
     **Expected result:** the account's balance on the **Accounts** tab grows by the amount, usually within minutes. The deposit is final after about 10 hours.
 
 ## Send a public transfer
@@ -142,6 +144,8 @@ This task moves tokens from a funded public account to another public account.
 
     **Expected result:** a **Sent** notice with the transaction hash, a copy button, and **View in explorer**.
 
+    ![The Sent notice with the transaction hash](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/send-sent.png)
+
 ## Find the transfer in the explorer
 
 The **Explorer** tab reads the LEZ chain from the Logos Blockchain node in Basecamp, so the node must be running and **Online**.
@@ -151,12 +155,17 @@ The **Explorer** tab reads the LEZ chain from the Logos Blockchain node in Basec
 
     The transfer appears a couple of minutes after you send it, once a block includes it. You can also search by block number, block hash, or account.
 
+    ![The Explorer tab showing the transfer's details](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/explorer-transaction.png)
+
 ## Try private, shielded, and deshielded transfers
 
 Repeat the previous tasks for the other account and transfer types. Each of these transfers also generates a proof on your machine, which can take several minutes. The app shows **Generating proof…** until it finishes.
 
 1. On the **Accounts** tab, click **New account** next to **Private** to create one or more [private accounts](../../get-started/glossary.md#private-account).
-1. On the **Send** tab, select **Shielded** and send from a public account to a private one.
+1.  On the **Send** tab, select **Shielded** and send from a public account to a private one.
+
+    ![A shielded transfer while the app generates its proof](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/send-shielded-proof.png)
+
 1. Select **Private** and send from a private account to a private one.
 1. Select **Deshielded** and send from a private account to a public one.
 
@@ -171,6 +180,8 @@ To send to one of your own accounts, click **My accounts** and choose the recipi
 ## Withdraw tokens to the L1
 
 LEZ v0.4.1, which the testnet runs, doesn't allow withdrawals. On the **Bridge** tab, **LEZ → L1** shows `LEZ doesn't allow withdrawals yet on this version.`, and its form is disabled.
+
+![The Bridge tab with withdrawals disabled](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-withdraw-disabled.png)
 
 ## Troubleshooting the LEZ App
 

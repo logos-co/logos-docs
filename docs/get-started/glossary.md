@@ -54,6 +54,10 @@ A Logos Blockchain node that participates in the Blend Network. Also known as a 
 
 The protocol underlying the Blend Network, which improves privacy protections for Logos Blockchain block proposers. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md).
 
+### Blinded address
+
+A hash of a [private account](#private-account)'s ID and a secret factor, used in place of the account ID so that observers can't link the account's activity. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#blinded-addresses).
+
 ### Bootstrapping
 
 The process a Logos Blockchain or Delivery node undergoes when first connected to the network. For a Logos Blockchain node, this involves "catching up" on the history of the blockchain.
@@ -106,6 +110,10 @@ The Private Proof of Stake consensus protocol used by the Logos Blockchain. See 
 
 ## D
 
+### Declared actor
+
+A public [actor](#actor) that an LEZ transaction lists as one its execution may reach. The sequencer runs public handlers only for declared actors. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
+
 ### Delivery module
 
 A module that uses the Logos Delivery network to send messages and subscribe to content topics.
@@ -137,6 +145,10 @@ A specification used in Logos Delivery to represent and identify nodes, facilita
 ---
 
 ## F
+
+### Fee fallback
+
+A second outcome included in the proof of a private LEZ transaction, which pays only the fee. The sequencer applies it if the transaction's public part fails. See [About LEZ transaction fees](../lez/concepts/about-lez-transaction-fees.md#fee-fallback).
 
 ### Filter
 
@@ -360,7 +372,7 @@ The distributable unit for a Logos [module](#module): a `.lgx` archive bundling 
 
 ### PDA
 
-**Program Derived Address** - the address assigned to an LEE program. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md).
+**Program Derived Address** - the address of an LEZ account derived from a [program](#program)'s address and a seed and, for a [private account](#private-account), the holder's public keys. It has no signing key: only the program can authorise changes to it. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
 
 ### Peer discovery
 
@@ -396,7 +408,7 @@ An executable smart contract on the LEZ, associated with an LEZ account. See [In
 
 ### Program Derived Address
 
-The address assigned to an LEZ program, also known as a **PDE**. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md).
+The address of an LEZ account derived from a [program](#program)'s address and a seed, also known as a **PDA**. See [PDA](#pda).
 
 ### Proof of Leadership
 
@@ -414,6 +426,10 @@ A type of LEZ account whose state is publicly available. See [Introduction to th
 
 ## R
 
+### Recovery binding
+
+An encrypted note on the LEZ that tells the owner of a [private account](#private-account) which of their accounts a [blinded address](#blinded-address) belongs to, so they can claim what is sent there. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
+
 ### Relay
 
 A protocol that extends the GossipSub protocol to enable secure and censorship resistant message sending and receiving among peers while preserving privacy. It also scales the Logos Delivery network to accommodate many nodes efficiently. See [Understand Logos Delivery protocols](../messaging/concepts/understand-logos-delivery-protocols.md#relay).
@@ -430,6 +446,10 @@ The **Service Declaration Protocol** - used to keep track of Logos Blockchain no
 
 A key pair used by users of a shared LEZ account, together with the Group Master Secret, to derive a local instance of a shared account. See [Set up a shared private LEZ account](../lez/accounts/set-up-shared-private-lez-account.md).
 
+### Sequencer
+
+A node that orders a [Zone](#zone)'s transactions into blocks and inscribes them on the Zone's [channel](#channel). The LEZ is sequenced by a committee of staked keys. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#lez-node-architecture).
+
 ### Service
 
 An opt-in protocol of the Logos Blockchain that requires a known and agreed-upon list of participants to function. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-declaration-protocol).
@@ -441,6 +461,14 @@ Used to keep track of Logos Blockchain nodes that opted in to participate in the
 ### Service Reward Distribution Protocol
 
 Enables reward distribution to Logos Blockchain nodes participating in the Blend Network. Also known as the **SRDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
+
+### Settlement
+
+Applying an LEZ transaction to the live state in a block: running its public handlers, recording its private updates, and charging its fee. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
+
+### Slashing
+
+Burning the whole stake of an LEZ [sequencer](#sequencer) key that signed an invalid block, once two thirds of the committee approve. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#lez-node-architecture).
 
 ### Slot
 
@@ -477,6 +505,10 @@ A Logos module that includes a user interface view.
 ---
 
 ## V
+
+### Validity window
+
+The range of blocks or times in which an LEZ transaction is valid, set by the [programs](#program) it runs. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
 
 ### Viewing keys
 

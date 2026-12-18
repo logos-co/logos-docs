@@ -40,7 +40,7 @@ No, that protection depends on whether the proposer is a [core node](../../get-s
 
 Correctness is the Zone's own responsibility, not Bedrock's. [Bedrock](../concepts/about-bedrock.md) stores whatever state updates a [Zone](../concepts/about-zones.md)'s sequencer inscribes without verifying their validity, so each Zone chooses its own correctness mechanism - publishing zero knowledge validity proofs, running a fraud-proof challenge window, or requiring its nodes to re-execute the state transition themselves. For bridged funds specifically, Bedrock enforces only one aggregate invariant: the total note value withdrawn from a Zone can never exceed the total value deposited into it. It doesn't verify that a withdrawal went to the correct account or that a Zone's internal accounting is honest - that guarantee comes entirely from whichever correctness mechanism the Zone itself implements.
 
-On the LEZ, transactions are verified differently depending on if they're public or private. Public transactions are re-executed by LEZ validators, while private transactions involve the generation of zero knowledge proofs via Risc0, which are then verified by LEZ validators.
+On the LEZ, transactions are verified differently depending on if they're public or private. Public transactions are re-executed by LEZ nodes, while private transactions involve the generation of zero knowledge proofs via Risc0, which are then verified by LEZ nodes.
 
 ## Does decentralised sequencing eliminate MEV on a Zone?
 

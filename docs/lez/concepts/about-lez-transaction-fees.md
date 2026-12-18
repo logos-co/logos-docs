@@ -14,8 +14,8 @@ sidebar_position: 2
 
 #### Understand how the LEZ prices a transaction in execution and storage gas, holds a reserve, and refunds what the transaction didn't use.
 
-:::tip[Version]
-This document is accurate for **Testnet v0.4.0**.
+:::info
+This document reflects the state of this Logos component as it will exist on mainnet. Some features described here may not be available on the current testnet.
 :::
 
 Every transaction on the [Logos Execution Zone](../../get-started/glossary.md#logos-execution-zone) ([LEZ](../../get-started/glossary.md#lez)) pays a fee in native tokens, apart from a few special transaction types. The fee pays for the [program](../../get-started/glossary.md#program) cycles a transaction runs and for the bytes it adds to a block, at prices that change block by block with the demand for block space. The sequencer rejects a transaction that doesn't pay instead of running it for free, so every transaction, public or private, names who pays and how much it can be charged.
@@ -88,10 +88,13 @@ A transaction that fails during execution stays in its block. The payer is charg
 How much a reverted transaction pays depends on how it failed:
 
 - A panic, running out of gas, and most other failures are charged the whole gas limit, so nothing is refunded.
-- A program that exits with a non-zero exit code, and an asynchronous message stored for an address that has no recovery binding (`UnboundAsyncDestination`), are charged only the cycles that ran.
+- These failures are charged only the cycles that ran:
+  - A program that exits with a non-zero exit code.
+  - A block or timestamp outside the transaction's validity window (`OutOfValidityWindow`).
+  - An asynchronous message stored for an address that has no recovery binding (`UnboundAsyncDestination`).
 - A transaction refused before execution, for example for a bad signature, pays nothing.
 
-The wallet's simulation catches most reverts before sending. A revert the simulation can't foresee, such as a validity window that closes before the transaction is included, pays the simulated cycles plus the margin.
+The wallet's simulation catches most reverts before sending. It can't foresee every revert: a validity window can close before the transaction is included, for example, and the transaction then pays for the cycles it ran.
 
 ## Fees for private transactions
 
@@ -148,4 +151,4 @@ How a private transaction pays decides what an observer learns from it:
 
 ## Transactions that pay no fee
 
-Some transactions are part of how the LEZ runs, and pay nothing: genesis transactions, sequencer injections such as [bridge deposits](../../blockchain/concepts/about-mantle.md#token-bridging) and system upgrades, sequencer-stake operations, and the clock and fee-distribution transactions that the sequencer adds to each block.
+Some transactions are part of how the LEZ runs, and pay nothing: genesis transactions, sequencer injections such as [bridge deposits](../../blockchain/concepts/about-mantle.md#token-bridging), system upgrades, slashes, and stake releases, and the clock and fee-distribution transactions that the sequencer adds to each block. Other sequencer-stake operations, such as staking, requesting an unstake, or voting on channel parameters, pay a fee like any other transaction.

@@ -236,6 +236,12 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    **Expected result:** `Generated new account with account_id Public/<new_account_id> at path ...`.
 
+1. Save the account ID, without the `Public/` prefix. [Step 7](#step-7-read-the-programs-state) uses it to read the account:
+
+   ```bash
+   export TARGET=<new_account_id>
+   ```
+
 1. Encode the greeting `Hola mundo!` as a `borsh` `Vec<u8>`: its length as a 4-byte little-endian integer, then the bytes:
 
    ```bash

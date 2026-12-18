@@ -428,7 +428,7 @@ A type of LEZ account whose state is publicly available. See [Introduction to th
 
 ### Recovery binding
 
-An encrypted note on the LEZ that tells the owner of a [private account](#private-account) which of their accounts a [blinded address](#blinded-address) belongs to, so they can claim what is sent there. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
+An on-chain record on the LEZ that registers an address, such as a [blinded address](#blinded-address), with an encrypted note that lets the owner of the [private account](#private-account) behind it recognise it as theirs, so they can claim what is sent there. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
 
 ### Relay
 

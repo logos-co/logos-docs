@@ -127,12 +127,12 @@ The indexer depends on the Logos Blockchain Node and benefits from an LEZ Sequen
 
 ## Query account state using the wallet and RPC
 
-1.  In a fourth terminal window, query an account's state by calling `getAccountSummary` with the account ID:
+1.  In a fourth terminal window, query an account's state by calling `getAccountSummary` with the account ID. This example uses an account that the local configuration funds at genesis:
 
     ```sh
     curl -X POST http://localhost:8779 \
       -H "Content-Type: application/json" \
-      -d '{"jsonrpc":"2.0","method":"getAccountSummary","params":{"account_id":"2RHZhw9h534Zr3eq2RGhQete2Hh667foECzXPmSkGni2"},"id":1}'
+      -d '{"jsonrpc":"2.0","method":"getAccountSummary","params":{"account_id":"7VDm7YRPvimbZgCzuFqCGf6RwPsTV3XY5W9DzT71oain"},"id":1}'
     ```
 
     The `result` holds the account's `nonce`, its native token `balance`, and an `actor_states` list with one entry per program that holds state on the account, each giving the program's account ID and the size of its state.

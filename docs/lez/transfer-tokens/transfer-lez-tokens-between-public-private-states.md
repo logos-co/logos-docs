@@ -60,9 +60,9 @@ The recipient creates a private account and shares its keypair (NPK and VPK) wit
 
 ## Step 2: Send funds to the recipient's private account
 
-The sender credits the recipient's account by its keys. The transaction doesn't touch the recipient's account: it publishes a pending message, encrypted to the recipient's VPK, that only the recipient can receive.
+The sender credits the recipient's account by its keys. The transaction doesn't touch the recipient's account: it publishes a pending message that only the recipient can receive. When the sender is a public account, the message isn't encrypted: the recipient's account ID and the amount are visible on chain. When the sender is a private account, the message is encrypted to the recipient's VPK.
 
-1. Send funds to the recipient's private account using their published keys. Shielded transfers tend to be expensive, so verify the fee before sending with [`--dry-run`](../concepts/about-lez-transaction-fees.md#fees-for-privacy-preserving-transactions):
+1. Send funds to the recipient's private account using their published keys. Shielded transfers tend to be expensive, so verify the fee before sending with [`--dry-run`](../concepts/about-lez-transaction-fees.md#fees-for-private-transactions):
 
    ```sh
    wallet auth-transfer send \
@@ -72,7 +72,9 @@ The sender credits the recipient's account by its keys. The transaction doesn't 
    ```
 
    - Pass `--to-npk <recipient-npk-hex> --to-vpk <recipient-vpk-hex>` instead of `--to-keys` if you have the keys as hex values.
-   - A public sender pays the fee itself, and the reserve covers the whole fee: nothing is refunded. Most of it is the fixed gas that verifies the privacy proof, plus the size of the proof in bytes, so it doesn't depend on the amount being sent. At the minimum base fee of `8`, a dry run reports a reserve of about 5,200,000, and it rises with the base fees.
+   - By default, the wallet pays the fee from one of your private accounts if one holds enough to cover the fee reserve, and from the public sender otherwise. To choose the sender, add `--fee-payer Public/<sender-account-id>`.
+   - When a public sender pays, the reserve covers the whole fee: nothing is refunded. Most of it is the fixed gas that verifies the privacy proof, plus the size of the proof in bytes, so it doesn't depend on the amount being sent. At the minimum base fee of `8`, a dry run reports a reserve of about 5,200,000, and it rises with the base fees.
+   - Later transfers from a public account to the same recipient need no proof, because the first one registers the recipient's address on chain. They cost about the same as a public transfer.
    - Your transaction is complete once the pending message is stored. If the recipient never receives it, the tokens stay in their mailbox and don't come back to you.
 
 ## Step 3: Receive and spend the incoming funds as the recipient
@@ -129,7 +131,7 @@ The wallet you ran the command in doesn't hold the sender's signing key, so it s
 
 ### Why does the send fail with `Can not pay for operation`?
 
-Either the sender holds less than the amount, or the fee payer holds less than the fee reserve. With a public sender, the sender is the fee payer. Run the command with `wallet --dry-run`: if it reports the fee, compare its `reserve at head` with the sender's balance, and fund the sender until it holds the reserve plus the amount. If the dry run stops with the same error, the sender holds less than the amount. To pay the fee from a funded private account in the same wallet instead, add `--fee-payer Private/<account-id>` before `auth-transfer`.
+Either the sender holds less than the amount, or the fee payer holds less than the fee reserve. With a public sender, the fee payer is the sender, unless one of your private accounts holds enough to cover the reserve. Run the command with `wallet --dry-run`: if it reports the fee, compare its `reserve at head` with the sender's balance, and fund the sender until it holds the reserve plus the amount. If the dry run stops with the same error, the sender holds less than the amount. To pay the fee from a funded private account in the same wallet instead, add `--fee-payer Private/<account-id>` before `auth-transfer`.
 
 :::tip
 For more information on transaction fees, see [About LEZ transaction fees](../concepts/about-lez-transaction-fees.md).

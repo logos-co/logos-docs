@@ -228,19 +228,14 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
 `spel send` builds a message from a program's [IDL](../reference/spel-idl-reference.md), which describes the message as an enum and encodes it with a leading tag byte. `hello_world` takes a bare `Vec<u8>` with no enum around it, so this step encodes the message by hand and sends it with the wallet's generic `program call` command.
 
-1. Create a public account for the program to write to:
+1. Create a public account for the program to write to, and export its account ID:
 
    ```bash
    wallet account new public --label hello-target
-   ```
-
-   **Expected result:** `Generated new account with account_id Public/<new_account_id> at path ...`.
-
-1. Save the account ID, without the `Public/` prefix. [Step 7](#step-7-read-the-programs-state) uses it to read the account:
-
-   ```bash
    export TARGET=<new_account_id>
    ```
+
+   **Expected result:** `Generated new account with account_id Public/<new_account_id> at path ...`. Export the ID without the `Public/` prefix.
 
 1. Encode the greeting `Hola mundo!` as a `borsh` `Vec<u8>`: its length as a 4-byte little-endian integer, then the bytes:
 
@@ -258,7 +253,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
    wallet program call \
        --program Public/$PROGRAM \
        --message-hex $MESSAGE \
-       --to hello-target \
+       --to Public/$TARGET \
        --payer Public/$PAYER
    ```
 

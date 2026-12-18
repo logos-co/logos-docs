@@ -38,10 +38,10 @@ The Zone SDK currently supports **round-robin** rotation only. Each sequencer pu
 
 ## Step 1: Size the rotation parameters
 
-Choose values for `posting_timeframe` and `posting_timeout` before creating or reconfiguring the channel. These fields on [`ChannelState`](https://lip.logos.co/blockchain/raw/bedrock-v1.1-mantle-specification.html#message-ordering) control the rotation cadence and inactive-sequencer skip behaviour.
+Choose values for `posting_timeframe` and `posting_timeout` before creating or reconfiguring the channel. These fields on [`ChannelState`](https://lip.logos.co/blockchain/raw/bedrock-mantle-channels.html#message-ordering) control the rotation cadence and inactive-sequencer skip behaviour.
 
 :::info
-The [Mantle specification](https://lip.logos.co/blockchain/raw/bedrock-v1.1-mantle-specification.html) is the source of truth for the exact rotation algorithm. The guidance below is a practical summary.
+The [Mantle specification](https://lip.logos.co/blockchain/raw/bedrock-mantle.html) is the source of truth for the exact rotation algorithm. The guidance below is a practical summary.
 ::: 
 
 1. Set `posting_timeframe` - the length of each sequencer's turn under normal circumstances - to at least the average slots-per-block of the Logos Blockchain.

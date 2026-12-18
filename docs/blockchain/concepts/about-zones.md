@@ -60,7 +60,7 @@ The [Logos Execution Zone (LEZ)](../../lez/introduction-to-the-logos-execution-z
 
 ### Other uses
 
-In addition to the LEZ, anybody can make a Zone on Logos. The Logos Team has already prepared a [Zone SDK](https://github.com/logos-blockchain/logos-blockchain/tree/master/zone-sdk) that makes it easy to build a Logos Zone. Some possibilities of Sovereign Zone applications include:
+In addition to the LEZ, anybody can make a Zone on Logos. The Logos Team has already prepared a [Zone SDK](https://github.com/logos-blockchain/logos-zone-sdk) that makes it easy to build a Logos Zone. Some possibilities of Sovereign Zone applications include:
 
 - Self-Sovereign Digital Communities: Logos Blockchain can power the core identity, communication, and governance layers for online communities. This would involve:
   - Self-Sovereign Identity (SSI) Solutions: Users can control their digital identities and share verifiable credentials privately and selectively.

@@ -1,5 +1,5 @@
 ---
-title: Run the LEZ wallet app and initiate native token transfers
+title: Run the LEZ App and initiate native token transfers
 doc_type: procedure
 user_type: gui_user
 product: lez
@@ -7,56 +7,62 @@ topics: lez
 steps_layout: flat
 authors: schohy, kashepavadan
 owner: logos
-doc_version: 2
+doc_version: 3
 slug: run-lez-wallet-app-initiate-native-token-transfers
 sidebar_position: 1
 ---
 
-# Run the LEZ wallet app and initiate native token transfers
+# Run the LEZ App and initiate native token transfers
 
-#### Use the wallet app to set up accounts and try every type of native token transfer on the LEZ testnet.
+#### Use the LEZ App to set up accounts and try every type of native token transfer on the LEZ testnet.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-The wallet app is a simple entrypoint for getting started on the [LEZ](../../get-started/glossary.md#lez). This procedure walks you through running the wallet app, syncing it with the public LEZ testnet, creating [accounts](../../get-started/glossary.md#account), executing all combinations of public, private, shielded, and deshielded native token transfers, and withdrawing tokens to the L1 through the bridge. The LEZ testnet runs the centralised LEZ sequencer, which processes the transactions the wallet app submits, while the wallet app itself manages your accounts locally and can execute transfers with any combination of private and public accounts.
+The LEZ App is a simple entrypoint for getting started on the [LEZ](../../get-started/glossary.md#lez). It combines a wallet, the bridge from the Logos Blockchain, and a block explorer. This procedure walks you through installing the app, creating a wallet on the public LEZ testnet, creating and funding [accounts](../../get-started/glossary.md#account), and sending public, private, shielded, and deshielded native token transfers. The app manages your accounts locally and submits your transactions to the testnet's sequencer.
 
-This page describes the **LEZ Wallet** [app](../../get-started/glossary.md#app) version 1.4.0 (`lez_wallet_ui`), which requires the `lez_core` module version 0.8.0 or later.
+This page describes version 1.5.0 of the **LEZ App** (`lez_wallet_ui`), a Basecamp [app](../../get-started/glossary.md#app) that earlier versions called **LEZ Wallet**. It requires the `lez_core` module version 0.8.0 or later.
 
 :::note
-Recovering a wallet from its recovery phrase is not yet supported.
+Recovering a wallet from its recovery phrase is not yet supported in the app.
 :::
 
 :::info[Prerequisites]
-- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
- - [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
+- [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.1](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.1) or later.
+- [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
 - macOS (Apple silicon) or Linux (x86-64 or ARM64) only.
 :::
 
 ## What to expect
 
-- You can run the wallet app in Logos Basecamp and sync it with the live LEZ testnet.
+- You can run the LEZ App in Logos Basecamp and connect it to the live LEZ testnet.
 - You can create and name public and private accounts, and fund them to test transfers.
-- You can complete public, private, shielded, and deshielded token transfers, review each transfer's fee before it is sent, verify finalisation on the L1, and withdraw tokens to the L1.
+- You can complete public, private, shielded, and deshielded token transfers, check each transfer's fee before you send it, and find the transfer in the explorer.
 
-## Run the wallet app in Basecamp
+## Run the LEZ App in Basecamp
 
 1. At the bottom of the sidebar, click **Applications**.
-1. Select `Wallet` in **Categories**, or search for `LEZ Wallet`, then click the **LEZ Wallet** card.
-1. In the **Details** panel, click **Install**. **Install** also installs the `lez_core` [module](../../get-started/glossary.md#module), listed as **LEZ Core Module** under **Required Packages**.
-1. In the **Install App?** dialogue, click **Install anyway**. The wallet packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
-1. Wait until the button changes to **Open**, then click it. A **LEZ Wallet** icon appears in the sidebar, so you can reopen the wallet from there later.
+1. Select `Wallet` in **Categories**, or search for `LEZ App`, then click the **LEZ App** card.
+1. In the **Details** panel, click **Install**.
+1.  In the **Install App?** dialogue, check that the app is signed by Logos, then click **Install**.
+
+    ![The Install App? dialogue for the LEZ App](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/install-app.png)
+
+    - The dialogue lists the `lez_core` [module](../../get-started/glossary.md#module), which the app needs, under **Dependency changes**.
+    - Under **Optional Packages**, the **Blockchain Module** is ticked. It runs the Logos Blockchain node that the app's **Explorer** tab reads from. The wallet works without it.
+
+1. Wait until the button changes to **Open**, then click it. A **LEZ App** icon appears in the sidebar, so you can reopen the app from there later.
 
 To install [packages](../../get-started/glossary.md#package) one by one instead, see [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md).
 
-## Set up and sync the wallet app
+## Set up your wallet
 
-This task creates your wallet and syncs it with the LEZ testnet.
+1.  On the **LEZ App** welcome screen, click **Set up your wallet**.
 
-1.  On the **LEZ Wallet** welcome screen, click **Set up your wallet**.
+    ![The LEZ App welcome screen](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-welcome.png)
 
-    ![The LEZ Wallet welcome screen](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-welcome.png)
+    - To look at the chain without a wallet, click **Explore the chain** instead.
 
 1.  Follow the four steps of the **Set up your wallet** wizard:
 
@@ -64,9 +70,9 @@ This task creates your wallet and syncs it with the LEZ testnet.
 
         ![Step 1. Setup of the Set up your wallet wizard](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-wizard1.png)
 
-    1.  **Network**: keep the **Testnet** preset (`https://testnet.lez.logos.co`) and click **Continue**.
+    1.  **Network**: keep **Testnet** selected and click **Continue**.
 
-        ![Step 2. Network with the Testnet preset](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-wizard-network.png)
+        ![Step 2. Network with Testnet selected](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-wizard-network.png)
 
     1.  **Password**: enter a password in both fields and click **Create Wallet**. The password encrypts the wallet on this machine; it is not your recovery phrase.
 
@@ -74,99 +80,105 @@ This task creates your wallet and syncs it with the LEZ testnet.
 
     1.  **Keys**: write down the 24-word recovery phrase, which is shown only once, tick **I've written down my recovery phrase and stored it safely**, and click **Open wallet**.
 
-        ![Step 4. Keys, with the recovery phrase blurred](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-backup-keys.png)
+        ![Step 4. Keys, with the recovery phrase hidden](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/setup-backup-keys.png)
 
-1.  Wait for the wallet app to sync with the testnet. The wallet finds your [private account](../../get-started/glossary.md#private-account) values by scanning blocks, so accounts and balances may be missing until the sync finishes.
+    **Expected result:** the app opens on the **Accounts** tab, with one public and one private account. The badges at the top show **TESTNET** and **WALLET · SYNCED**.
 
-    While it syncs, the **Accounts** panel shows **Syncing** with the number of blocks processed and a progress bar. This can take a few minutes. When the sync finishes, the panel briefly shows **Up to date · block** followed by the current block height.
+A new wallet starts at the latest block, so it has nothing to catch up on. The app then keeps the wallet synced and refreshes the balances by itself. If the wallet falls behind, for example because Basecamp was closed, the badge shows **Syncing** with a percentage, and private accounts and balances may be missing until the sync finishes.
 
-    ![The Accounts panel while the wallet syncs](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/sync-progress.png)
+The **EXPLORER · NODE OFFLINE** badge means that no Logos Blockchain node is running in Basecamp. Only the **Explorer** tab needs one.
 
-    ![The Accounts panel after the sync, with one public and one private account](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/sync-done.png)
+After you restart Basecamp and open the app again, the welcome screen asks for the password of the wallet you used last. Enter it and click **Unlock**. To use a different wallet, or to create another one, click **Open another wallet**.
 
-    To sync again and reload balances later, click **Refresh** in the **Accounts** panel.
-
-After you restart Basecamp and open the wallet app again, the welcome screen asks for the password of the wallet you used last. Enter it and click **Unlock**. To use a different wallet, click **Open another wallet**.
-
-## Create a new public account
+## Create and fund a public account
 
 A new wallet starts with one public account and one private account, both empty. Accounts you create are controlled only by you, and you need a funded account before you can send a transfer.
 
-1.  In the **Accounts** panel, click **+ Create** next to **Public Accounts**. If your account list is empty, click **+ Public account** instead.
+1.  On the **Accounts** tab, click **New account** next to **Public**.
 
-    The new [public account](../../get-started/glossary.md#public-account) appears in the account list with its account ID and balance in TestToken. The edit (pencil) and copy buttons sit on the right of each account.
+    The new [public account](../../get-started/glossary.md#public-account) appears in the list with its address and its balance in TestToken.
 
-    ![A public account with its edit and copy buttons highlighted](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/account-actions.png)
+    ![The Accounts tab with two public accounts and one private account](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/accounts.png)
 
-1.  Optional: to name the account, click the edit (pencil) button next to it, enter a name in the **Add name** dialogue, and click **Save**. Each name must be unique in the wallet, and the edit button shows only on accounts that don't have a name yet.
+1.  Optional: to name the account, click the pencil next to its name, enter a name in the **Add name** dialogue, and click **Save**. Each name must be unique in the wallet, and you can't change a name once you set it.
 
-1.  Fund the account by [bridging tokens from Bedrock](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#bridge-to-the-lez). Every transfer pays a fee, so fund the account with more than you plan to send.
+1.  Click the account to open its page, which shows the details that others need to pay it.
+
+    ![The page of a public account that hasn't received funds yet](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/account-page.png)
+
+    - Until the account first receives funds, the page also shows its **Initial key**. A wallet other than yours needs this key to send the account its first public transfer.
+
+1.  Fund the account by bridging tokens from the Logos Blockchain. Every transfer pays a fee, so fund the account with more than you plan to send.
+
+    1. Open the **Bridge** tab and select **L1 → LEZ**.
+    1. Choose the account that receives the tokens.
+    1. Click **Bridge in Blockchain app**. The Blockchain app opens with your account as the recipient. It must be [installed and running a node](../../blockchain/get-started/run-blockchain-node-from-basecamp.md).
+    1. Enter the amount and confirm the deposit, as described in [Bridge to the LEZ](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#bridge-to-the-lez).
+
+    ![The Bridge tab with L1 to LEZ selected](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-in.png)
+
+    **Expected result:** the account's balance on the **Accounts** tab grows by the amount, usually within minutes. The deposit is final after about 10 hours.
 
 ## Send a public transfer
 
 This task moves tokens from a funded public account to another public account.
 
-1. In the transfer panel, select **Send**, then select the **Public** tab.
-1. In the **From** field, choose a public account with a positive balance.
-1. In the **To** field, either paste the recipient's account ID, or tick **Use owned account** and choose one of your own public accounts.
-1. In **Amount (TestToken)**, enter the amount to send.
-1.  Click **Send**.
+1. Open the **Send** tab and select **Public**.
+1. In **From**, choose a public account with a positive balance.
+1.  In **To**, paste the recipient's address, or click **My accounts** and choose one of your own public accounts.
 
-    With **Review the fee before sending** switched on, which is the default, the wallet simulates the transfer first and opens the **Review fee** dialogue. It shows the **Estimated fee**, the **Gas limit**, the **Maximum fee** the transfer can be charged, the **Lowest accepted maximum fee**, and the **Tip**.
+    - The app sends to an address only if the account has already received funds, or if it's your own. For another person's new account, use the [wallet CLI](run-lez-wallet-via-cli.md#create-and-fund-the-recipient-public-account) and the account's initial key.
 
-1.  In the **Review fee** dialogue, click **Send**.
+1. In **Amount**, enter the amount to send, or click **Max**.
+1.  In **Network fee**, keep **Market**, or choose **Low** or **Fast**.
 
-    - To change the fee first, fill in the fields under **Change the fee (optional)**, click **Update estimate**, then click **Send**. An empty field keeps the wallet's own value.
-    - If the dialogue says that the transaction would revert, the transfer would fail and still pay its fee. Click **Cancel** and check the transfer details.
+    The app simulates the transfer and shows its fee under **Network fee**, followed by the total and your balance afterwards. The choice sets how much of a rise in the network's fees the transfer can absorb before it's included. The app may hold more than the fee while the transfer is sent, and what isn't used comes back.
 
-    A result line displays below the **Send** button and reads `Success. Tx:` followed by the transaction hash. Use its copy button to copy the hash for the next task.
+    ![The Send tab with a public transfer ready to send](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/send.png)
 
-## Verify L1 finalisation
+    - To set the limits yourself, open **Advanced**.
 
-1.  In your browser, navigate to `https://explorer.testnet.lez.logos.co/transaction/<TX_HASH>`, replacing `<TX_HASH>` with the transaction hash from the previous task.
+1.  Click **Send**, which becomes available once the simulation succeeds.
 
-    The explorer shows only LEZ blocks that are finalised on the L1, so the transaction details display about an hour after the transfer. Until then, the page cannot find the transaction. You can also paste the hash in the search box on the [LEZ block explorer](https://explorer.testnet.lez.logos.co/) home page.
+    **Expected result:** a **Sent** notice with the transaction hash, a copy button, and **View in explorer**.
 
-    ![Transaction details on the explorer](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/tx-finalized.png)
+## Find the transfer in the explorer
+
+The **Explorer** tab reads the LEZ chain from the Logos Blockchain node in Basecamp, so the node must be running and **Online**.
+
+1. If the tab says **The Blockchain app isn't open** or **The Blockchain node isn't running**, click **Open Blockchain app** and start the node.
+1.  In the **Sent** notice, click **View in explorer**, or paste the transaction hash into the search field on the **Explorer** tab.
+
+    The transfer appears a couple of minutes after you send it, once a block includes it. You can also search by block number, block hash, or account.
 
 ## Try private, shielded, and deshielded transfers
 
-Repeat the create-account and transfer tasks for the other account types and transfer flows. Each transfer opens the **Review fee** dialogue as before. Each of these transfers also generates a proof, and after you click **Send** in the dialogue, the transfer panel shows **Generating proof, please wait…** until it finishes.
+Repeat the previous tasks for the other account and transfer types. Each of these transfers also generates a proof on your machine, which can take several minutes. The app shows **Generating proof…** until it finishes.
 
-1. Create one or more private accounts: click **+ Create** next to **Private Accounts**, or **+ Private account** if your account list is empty.
-1. On the **Private** tab, send a private transfer from a private sender to a private recipient.
-1. On the **Shielded** tab, send a shielded transfer from a public sender to a private recipient.
-1. On the **Deshielded** tab, send a deshielded transfer from a private sender to a public recipient.
+1. On the **Accounts** tab, click **New account** next to **Private** to create one or more [private accounts](../../get-started/glossary.md#private-account).
+1. On the **Send** tab, select **Shielded** and send from a public account to a private one.
+1. Select **Private** and send from a private account to a private one.
+1. Select **Deshielded** and send from a private account to a public one.
 
-Each transfer shows `Success. Tx:` followed by its transaction hash below the button. To check its status, look it up on the explorer as in [Verify L1 finalisation](#verify-l1-finalisation), and expect the same delay of about an hour.
+Private transfers cost more than public ones, because they carry a proof. If the amount that comes back from the fee would be under 0.001 TestToken, it goes to the block producer instead.
 
-To send to one of your own accounts, tick **Use owned account** and choose the recipient. To send to a private account in another wallet, paste the recipient's public keys as JSON with `nullifier_public_key` and `viewing_public_key`. To share your own private keys, click the copy button next to **Accounts under keys** in the **Private Accounts** section.
+:::warning
+A shielded transfer to another wallet publishes the recipient's account ID on chain, along with the amount, although the app says that who gets it isn't visible. To hide the recipient, send from a private account with **Private**.
+:::
+
+To send to one of your own accounts, click **My accounts** and choose the recipient. To send to a private account in another wallet, paste the recipient's keys. To receive into your own private account, share its keys: on the **Accounts** tab, click the copy button next to **Keys**. A private account's address is only for your own reference, and nobody can send to it.
 
 ## Withdraw tokens to the L1
 
-The **Bridge** section withdraws native tokens from one of your public accounts to a public key on the L1 (Bedrock). Only public accounts can send bridge withdrawals.
+LEZ v0.4.1, which the testnet runs, doesn't allow withdrawals. On the **Bridge** tab, **LEZ → L1** shows `LEZ doesn't allow withdrawals yet on this version.`, and its form is disabled.
 
-1. In the transfer panel, select **Bridge**.
-1. In the **From** field, choose a public account with a positive balance.
-1. In **Bedrock (L1) public key**, paste the recipient's Bedrock public key as hex.
-1. In **Amount (TestToken)**, enter the amount to withdraw.
-1.  Click **Withdraw**, then click **Send** in the **Review fee** dialogue.
-
-:::warning
-In LEZ v0.4.1, which the testnet runs, withdrawals are disabled. The **Review fee** dialogue says `This transaction would revert: Failed to execute program: Guest panicked: Withdraws are disabled in the current version of LEZ`, and **Send** stays disabled. Click **Cancel**. Don't tick **Send anyway (the fee is still charged)**: the withdrawal would fail and still pay its fee.
-:::
-
-- A result line displays below the **Withdraw** button. On success, it reads `Success. Tx:` followed by the transaction hash.
-
-## Troubleshooting wallet app setup
+## Troubleshooting the LEZ App
 
 ### Why does the welcome screen ask for a password instead of showing Set up your wallet?
 
-The wallet app found a wallet from an earlier run: either the wallet whose paths it saved, or the wallet files in the `lez_core` module's default wallet folder. Enter that wallet's password and click **Unlock**, or click **Open another wallet** to open different wallet files. If the saved wallet can't be read, the wallet app forgets it, says so, and shows **Set up your wallet**.
+The app found a wallet from an earlier run: the one it opened last, or one in the `lez_core` module's default wallet folder. Enter that wallet's password and click **Unlock**, or click **Open another wallet** to open different wallet files or create a new wallet. A new wallet gets its own folder next to the first one, so it doesn't replace the wallet you already have.
 
-To create a new wallet in the default folder, move or remove the existing wallet files first: see [Why does creating a wallet fail with `A wallet already exists at`?](#why-does-creating-a-wallet-fail-with-a-wallet-already-exists-at).
-
-The saved paths are stored under the organisation `Logos` and application `ExecutionZoneWalletUI`, whether the wallet runs in Basecamp or on its own. To make the wallet app forget the saved paths, quit it and remove the settings:
+The app remembers the last wallet under the organisation `Logos` and application `ExecutionZoneWalletUI`, whether it runs in Basecamp or on its own. To make it forget that wallet, quit the app and remove the settings. This doesn't delete the wallet files:
 
 - **Linux**: remove `~/.config/Logos/ExecutionZoneWalletUI.conf`.
 - **macOS**: run the following commands:
@@ -177,23 +189,22 @@ The saved paths are stored under the organisation `Logos` and application `Execu
     killall cfprefsd
     ```
 
-### Why does creating a wallet fail with `A wallet already exists at`?
-
-The wallet UI won't create a new wallet over existing wallet files. The error message names the existing storage file. To keep using that wallet, select **I already have a wallet** in the **Setup** step and choose that storage file and the `config.json` file in the same folder. To create a new wallet instead, move or remove those files first.
-
 ### Why does unlocking fail with `Wrong password, or the wallet file is damaged.`?
 
 The password doesn't decrypt the wallet's storage file. Enter the password again. If you set no password for the wallet, leave the field empty.
 
-### Why does Send stay disabled in the Review fee dialogue?
+### Why does Send stay disabled?
 
-The dialogue enables **Send** only for the fee it last simulated. After you change a fee field, click **Update estimate**. If the dialogue says that the maximum fee is below the lowest the sequencer accepts, raise **Maximum fee** or clear the field. If it says that the transaction would revert, **Send** stays disabled unless you tick **Send anyway (the fee is still charged)**. Don't: the transaction would fail and still pay its fee. Click **Cancel** and check the transfer details instead.
+The app enables **Send** only when its simulation of the transfer succeeds. Otherwise, it shows the reason under **Network fee**:
+
+- `Not enough for this amount plus the fee.`: lower the amount, click **Max**, or fund the account.
+- `This account hasn't received anything yet.`: the recipient's public account is new and isn't yours. Send with its initial key from the [wallet CLI](run-lez-wallet-via-cli.md#create-and-fund-the-recipient-public-account), or ask the recipient to bridge funds into it first.
+- `Pay at most is below the least the sequencer accepts`: raise **Pay at most** under **Advanced**, or clear it.
+- `This send would fail`: the message continues with the reason. The app doesn't send the transfer, so it costs nothing.
 
 ### Why does syncing stop before the latest block?
 
-The sequencer refused the batch of blocks the wallet asked for next. The wallet reads blocks in batches of `seq_block_poll_max_amount` blocks, 100 by default, and the testnet sequencer refuses a response larger than 10 MiB. Some stretches of the testnet hold blocks that each take over 1 MB in a response. In Basecamp, the log at `~/.local/share/Logos/LogosBasecamp/logs/basecamp.log` on Linux shows a line like `[lez_core] [ffi] Sync failed: ... message: "Response is too big"`.
-
-To lower the batch size, quit the wallet app, or Basecamp if the wallet runs in it. In the `config.json` file next to your wallet's storage file, set `seq_block_poll_max_amount` to a smaller value, such as `5`. In Basecamp on Linux, the default wallet folder is `~/.local/share/Logos/LogosBasecamp/module_data/lez_core/<id>/wallet/`. If that folder also holds a `wallet_config.json` file, set the same value there. Start the app again: syncing carries on from the last block it reached.
+Versions before 1.5.0 could request more blocks at once than the testnet's sequencer returns, and the sync stopped there. Update the **LEZ App** in **Applications**.
 
 ## Next steps
 

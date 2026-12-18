@@ -20,25 +20,27 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to lock Logos Blockchain wallet [notes](../../get-started/glossary.md#note) (UTXOs) into a Logos [Zone](../../get-started/glossary.md#zone) (such as the [LEZ](../../get-started/glossary.md#lez)) using the Logos Blockchain app on Basecamp. For the LEZ, the **Bridge** form does it in one step: the LEZ Wallet app names the receiving account, so you don't build any metadata yourself. For other Zones, or to set every field yourself, use the **Channel Deposit** wizard.
+This procedure covers how to lock Logos Blockchain wallet [notes](../../get-started/glossary.md#note) (UTXOs) into a Logos [Zone](../../get-started/glossary.md#zone) (such as the [LEZ](../../get-started/glossary.md#lez)) using the Logos Blockchain app on Basecamp. For the LEZ, the **Bridge** form does it in one step: the LEZ App names the receiving account, so you don't build any metadata yourself. For other Zones, or to set every field yourself, use the **Channel Deposit** wizard.
 
 :::info[Prerequisites]
 
-- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later, with the node in **Online** mode. The **Bridge** form needs the `Blockchain` UI module at `v0.4.3` or later.
+- The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.1](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.1) or later, with the node in **Online** mode. The **Bridge** form needs the `Blockchain` UI module at `v0.4.3` or later.
 - At least one wallet account with a positive balance, for example one funded by [mining](../get-started/run-blockchain-node-from-basecamp.md#step-4-fund-your-node-and-propose-blocks).
-- For an LEZ deposit: the [LEZ Wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) at `v1.4.1` or later, with a public account to receive the funds.
+- For an LEZ deposit: the [LEZ App](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) (`lez_wallet_ui`) at `v1.5.0` or later, with a public account to receive the funds.
 - For another Zone: its channel ID.
 
 :::
 
 ## What to expect
 
-- You can bridge an amount to an LEZ account with the **Bridge** form: you pick the account in the LEZ Wallet app, review the deposit, and confirm.
+- You can bridge an amount to an LEZ account with the **Bridge** form: you pick the account in the LEZ App, review the deposit, and confirm.
 - You can lock the full value of selected notes into any channel with the **Channel Deposit** wizard, and review the exact payload before submitting.
 - You can confirm a deposit by finding its transaction hash in the **Explorer** tab, where the transaction carries a **Channel Deposit** operation.
 - You can see an LEZ deposit arrive in your LEZ wallet, usually within minutes, well before the block that includes it is final.
 
 ## Bridge to the LEZ
+
+These steps start in the Blockchain app. You can also start in the LEZ App: open **Bridge**, select **L1 → LEZ**, choose the receiving account, and click **Bridge in Blockchain app**. The **Bridge** form then opens with **To** already filled in.
 
 1. Click the **Wallet** tab in the Blockchain app, then click **Bridge** in the left menu.
 
@@ -46,13 +48,9 @@ This procedure covers how to lock Logos Blockchain wallet [notes](../../get-star
 
 1. Under **To**, click **Choose LEZ account**.
 
-   - Basecamp asks **Use this app?** for `lez.choose_deposit_account`, with the LEZ Wallet app as the app that answers. Click **Open**.
+   - Basecamp asks **Use this app?** for `lez.choose_deposit_account`, with the LEZ App as the app that answers. Click **Open**.
 
-   ![Use this app? asking the LEZ Wallet for the account](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/bridge-use-this-app.png)
-
-1. In the LEZ Wallet, under **Receive a deposit**, choose the public account that receives the funds, then click **Use this account**.
-
-   ![Receive a deposit in the LEZ Wallet](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/bridge-receive-a-deposit.png)
+1. In the LEZ App, under **Receive a deposit**, choose the public account that receives the funds, then click **Use this account**.
 
    - Back in the Blockchain app, **To** shows the account, with `Named by the app you picked. LEZ channel found on this network.` Click **Change** to pick another.
 
@@ -78,26 +76,24 @@ This procedure covers how to lock Logos Blockchain wallet [notes](../../get-star
 
    ![Deposit submitted with its transaction hash](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/bridge-submitted.png)
 
-   - The Blockchain app `v0.4.3` says the tokens reach the LEZ after finality, about 10 hours. In practice the LEZ credits a deposit before its block is final, usually within minutes: see [Read the deposit result](#read-the-deposit-result).
+   - The LEZ usually credits the deposit within minutes. The deposit is final after about 10 hours: see [Read the deposit result](#read-the-deposit-result).
 
 ## Find an LEZ account's deposit code
 
-To deposit to the LEZ with the **Channel Deposit** wizard, or to receive from someone else, you need the account's deposit code. The deposit code is the metadata that names an LEZ account in a deposit.
+To deposit to the LEZ with the **Channel Deposit** wizard, you need the account's deposit code. The deposit code is the metadata that names an LEZ account in a deposit. The **Bridge** form works it out for you, so you can copy it from there:
 
-1. In the LEZ Wallet app, open **Bridge**, then **L1 → LEZ**.
+1. Fill in the **Bridge** form as in [Bridge to the LEZ](#bridge-to-the-lez), with any amount that the **From** account can cover, and click **Review bridge**.
 
-1. In **Receive into**, choose the public account.
+1. Select the text under **Deposit code** and copy it.
 
-   **Expected result:** the panel shows the account's **Deposit code** and the **Channel**, each with a copy button.
-
-   ![Deposit code and channel in the LEZ Wallet](../assets/bridge-assets-from-logos-blockchain-to-zone-using-app/lez-wallet-deposit-code.png)
+1. Click **Back**. Nothing is sent until you click **Confirm & bridge**.
 
 :::warning
 Never use the account ID as the metadata. The Blockchain app accepts any valid base58, so such a deposit is submitted and locks your notes, but the LEZ cannot decode it and never credits it.
 :::
 
 :::note
-For an account created with the [LEZ wallet CLI](../../lez/get-started/run-lez-wallet-via-cli.md), the deposit code is the bytes `01 00` followed by the account's initial key (`wallet account get --keys --account-id Public/<ACCOUNT_ID>`), encoded in base58: 47 characters.
+You can also build the deposit code from the account's initial key. It's the bytes `01 00` followed by the initial key, encoded in base58: 47 characters. The LEZ App shows the **Initial key** on the account's page until the account first receives funds, and the [LEZ wallet CLI](../../lez/get-started/run-lez-wallet-via-cli.md) prints it with `wallet account get --keys --account-id Public/<ACCOUNT_ID>`.
 :::
 
 ## Submit a deposit with Channel Deposit
@@ -153,15 +149,15 @@ In the Blockchain app, the **Channel Deposit** wizard collects the deposit paylo
    - The result shows the transaction and the slot of the block it was included in. Its operation is labelled **Channel Deposit** (`op 18`).
    - If the result reads `Nothing found for “<hash>”.`, the transaction is not in a block yet. Wait for a few blocks and search again.
 
-1. For a LEZ deposit, wait for the funds to arrive in the LEZ wallet. The LEZ sequencer does not wait for the block that includes the deposit to be [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain: it credits the deposit by [pinning](../zone-sdk/bridge-assets-between-blockchain-and-zone.md) it, in a LEZ block that can only land on a branch where the deposit exists. The credit usually arrives within minutes.
+1. For an LEZ deposit, wait for the funds to arrive in the LEZ App. The LEZ sequencer does not wait for the block that includes the deposit to be [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain: it credits the deposit by [pinning](../zone-sdk/bridge-assets-between-blockchain-and-zone.md) it, in a LEZ block that can only land on a branch where the deposit exists. The credit usually arrives within minutes.
 
-   - To check, open the [LEZ wallet app](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) and click **Refresh** in the **Accounts** panel. The public account you picked, or whose deposit code you used as **Metadata**, shows the deposited amount added to its balance.
+   - To check, open the **Accounts** tab of the [LEZ App](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md), which refreshes by itself. The public account you picked, or whose deposit code you used as **Metadata**, shows the deposited amount added to its balance.
 
 ## Troubleshooting deposits
 
 ### Choose LEZ account does nothing, or no app answers
 
-The LEZ Wallet app is not installed, or is older than `v1.4.1`. Install or upgrade it, then click **Choose LEZ account** again.
+The LEZ App is not installed, or is older than `v1.4.1`. Install or upgrade it, then click **Choose LEZ account** again.
 
 ### Review bridge stays disabled
 
@@ -190,9 +186,9 @@ A required field is missing or invalid:
 
 The module rejected the transaction. Common causes are insufficient funds to cover the selected notes plus the maximum transaction fee, an invalid channel ID or key, or a rejected or expired tip. The exact error is shown in the result step.
 
-### The deposit does not show up in the LEZ wallet
+### The deposit does not show up in the LEZ App
 
-- The LEZ sequencer has not credited the deposit yet. It does not wait for the block that includes the deposit to be final, so the credit usually arrives within minutes. Wait, then click **Refresh** in the **Accounts** panel of the LEZ wallet again.
+- The LEZ sequencer has not credited the deposit yet. It does not wait for the block that includes the deposit to be final, so the credit usually arrives within minutes. Wait, then check that the badge at the top of the LEZ App reads **WALLET · SYNCED**.
 - **Metadata** did not hold the account's deposit code. A deposit with an account ID, or with no metadata, can't be decoded, so the LEZ never credits it, and the notes stay locked. The **Bridge** form fills the deposit code for you.
 - The deposit was sent to a channel other than the LEZ testnet's **Blockchain channel** in [Testnet endpoints](../../get-started/testnet-endpoints.md).
 

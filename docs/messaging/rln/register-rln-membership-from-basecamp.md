@@ -141,7 +141,7 @@ To register, the payer must hold the registry's price plus a fee reserve. At the
 
 1. Send `250000000` native units to the payer account.
 
-   - To bridge from the Logos Blockchain, [submit a deposit with Channel Deposit](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#submit-a-deposit-with-channel-deposit), and paste the payer's deposit code from Step 4 as **Metadata**. The payer isn't an account in the LEZ Wallet app, so the **Bridge** form can't name it. The LEZ credits a deposit before the block that includes it is final, usually within minutes.
+   - To bridge from the Logos Blockchain, [submit a deposit with Channel Deposit](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#submit-a-deposit-with-channel-deposit), and paste the payer's deposit code from Step 4 as **Metadata**. The payer isn't an account in the LEZ App, so the **Bridge** form can't name it. The LEZ credits a deposit before the block that includes it is final, usually within minutes.
    - For instructions on transferring tokens from an existing LEZ account, see [Transfer native tokens on the LEZ](../../lez/transfer-tokens/transfer-native-tokens-on-lez.md#method-1-transfer-tokens-using-the-recipient-account-id).
 
 1. Check the payer's balance. Replace `<BASE58>` with the value from Step 4:

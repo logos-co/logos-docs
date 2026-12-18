@@ -56,7 +56,7 @@ The protocol underlying the Blend Network, which improves privacy protections fo
 
 ### Blinded address
 
-A hash of a [private account](#private-account)'s ID and a secret factor, used in place of the account ID so that observers can't link the account's activity. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#blinded-addresses).
+A hash of a [private account](#private-account)'s ID and a secret factor, used as a pseudonym for the account ID. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#blinded-addresses).
 
 ### Bootstrapping
 
@@ -408,7 +408,7 @@ An executable smart contract on the LEZ, associated with an LEZ account. See [In
 
 ### Program Derived Address
 
-The address of an LEZ account derived from a [program](#program)'s address and a seed, also known as a **PDA**. See [PDA](#pda).
+the address of an LEZ account derived from a [program](#program)'s address and a seed and, for a [private account](#private-account), the holder's public keys. It has no signing key: only the program can authorise changes to it. Also known as a **PDA**. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#authorisation-and-grants).
 
 ### Proof of Leadership
 
@@ -428,7 +428,7 @@ A type of LEZ account whose state is publicly available. See [Introduction to th
 
 ### Recovery binding
 
-An on-chain record on the LEZ that registers an address, such as a [blinded address](#blinded-address), with an encrypted note that lets the owner of the [private account](#private-account) behind it recognise it as theirs, so they can claim what is sent there. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
+An on-chain record on the LEZ that registers an address with an encrypted note that lets the owner of the [private account](#private-account) behind it recognise it as theirs, so they can claim what is sent there. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#messages).
 
 ### Relay
 
@@ -461,14 +461,6 @@ Used to keep track of Logos Blockchain nodes that opted in to participate in the
 ### Service Reward Distribution Protocol
 
 Enables reward distribution to Logos Blockchain nodes participating in the Blend Network. Also known as the **SRDP**. See [About the Blend Network](../blockchain/concepts/about-the-blend-network.md#service-reward-distribution-protocol).
-
-### Settlement
-
-Applying an LEZ transaction to the live state in a block: running its public handlers, recording its private updates, and charging its fee. See [About the LEE program model](../lez/concepts/about-the-lee-program-model.md#how-programs-update-account-state).
-
-### Slashing
-
-Burning the whole stake of an LEZ [sequencer](#sequencer) key that signed an invalid block, once two thirds of the committee approve. See [Introduction to the Logos Execution Zone](../lez/introduction-to-the-logos-execution-zone.md#lez-node-architecture).
 
 ### Slot
 

@@ -68,6 +68,7 @@ You create the signing key once and sign every release of the app with it, so th
 
    ```bash
    cp -L <app-module>/result/*.lgx ./<app>-<version>.lgx
+   chmod u+w ./<app>-<version>.lgx
    ```
 
    - To support more than one platform, copy the package you built on each platform, then combine them into one package, for example `./result/bin/lgx merge hello_ui-linux.lgx hello_ui-darwin.lgx -o hello_ui-1.0.0.lgx`. Merge before you sign: merging changes the package, and the merged package needs its own signature.

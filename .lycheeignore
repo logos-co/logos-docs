@@ -1,5 +1,7 @@
 # .lycheeignore: URL exclusions for the Logos docs link check.
 # Regex, one per line. URLs only; use --exclude-path for file paths.
+# The scheduled check also skips every link listed in a "Link Checker Report"
+# issue closed as "not planned" (see .github/workflows/link-check-external.yml).
 
 # eprint.iacr.org — Cloudflare managed challenge (cf-mitigated: challenge).
 # Requires JS execution to obtain clearance; no lychee config can pass it.

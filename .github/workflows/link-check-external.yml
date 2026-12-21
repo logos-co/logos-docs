@@ -24,6 +24,37 @@ jobs:
           key: cache-lychee-${{ github.sha }}
           restore-keys: cache-lychee-
 
+      # A report issue closed as "not planned" means its broken links are
+      # accepted: add each one to .lycheeignore as an exact match, so later
+      # runs don't flag them again. Reopening the issue, or closing it as
+      # completed, makes them count again.
+      - name: Skip links from reports closed as not planned
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --paginate \
+            "repos/${{ github.repository }}/issues?state=closed&labels=automated%20issue&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .state_reason == "not_planned" and .title == "Link Checker Report") | .body // "" | @json' \
+            > not-planned-reports.jsonl
+          python3 - not-planned-reports.jsonl >> .lycheeignore <<'PY'
+          import json, re, sys
+          urls = set()
+          for line in open(sys.argv[1], encoding="utf-8"):
+              body = json.loads(line)
+              # Only the report's "## Errors per input" section lists broken links,
+              # one per line: * [404] <https://example.com/page> (at 10:18) | ...
+              section = re.split(r"^## Errors per input\s*$", body, maxsplit=1, flags=re.M)
+              if len(section) < 2:
+                  continue
+              errors = re.split(r"^## ", section[1], maxsplit=1, flags=re.M)[0]
+              urls.update(re.findall(r"^\* \[[^\]]+\] <([^>\s]+)>", errors, re.M))
+          print("\n# Added at run time from report issues closed as not planned.")
+          for url in sorted(urls):
+              print("^" + re.escape(url) + "$")
+          print(f"{len(urls)} link(s) skipped from reports closed as not planned", file=sys.stderr)
+          PY
+          rm not-planned-reports.jsonl
+
       - name: Link Checker
         id: lychee
         uses: lycheeverse/lychee-action@v2

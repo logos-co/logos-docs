@@ -353,4 +353,5 @@ For how the wallet uses these values, see [About LEZ transaction fees](../concep
 - [Run an LEZ Indexer](../follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)
 - [Register an RLN membership from Basecamp](../../messaging/rln/register-rln-membership-from-basecamp.md)
+- [Register an RLN membership on LEZ with a Delivery node](../../messaging/rln/register-rln-membership-on-lez-with-delivery-node.md)
 - [Run an RLN membership allocator](../../messaging/rln/run-rln-membership-allocator.md)

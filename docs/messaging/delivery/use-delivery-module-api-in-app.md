@@ -270,6 +270,8 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
 
    - `send()` refuses a message it can't take, with an error and no event: the node isn't started or has no reachable peer, the content topic maps to no shard, 50 sends are already in flight, the RLN epoch budget is spent, or the message is too large. The error text ends with the kind of refusal, for example `(NotConnected)` or `(RateLimited)`. Nothing is queued, so your module decides whether to send again.
    - `send()` doesn't subscribe the node to the content topic. Call `subscribe()` for every topic you want to receive on.
+   - On `logos.test`, the RLN budget is 600 messages per epoch, and an epoch lasts 600 seconds: one message a second on average.
+   - Sends that go through the mix network also prove against the node's separate Mix membership, whose epoch lasts 10 seconds: 100 messages per epoch for a `Core` node and 20 for an `Edge` node.
 
 1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message another node publishes on a subscribed topic. It also fires for the Mix network's own `/mix/1/metadata/proto` topic on `logos.test`, and for the content topic of every open reliable channel. Check `contentTopic` and ignore topics your module didn't subscribe to. A node doesn't receive its own messages.
 
@@ -430,7 +432,7 @@ The JSON may be malformed, or an internal initialisation error occurred. Validat
 `send()` refused the message, and `getError()` says why. Its text ends with the kind of refusal:
 
 - `(NotConnected)`: the node isn't started or has no reachable peer. Call `start()` first, verify it returned success, and wait for `connectionStateChanged`.
-- `(RateLimited)`: the RLN budget for the current epoch is spent. Send again in the next epoch.
+- `(RateLimited)`: the RLN budget for the current epoch is spent. The error text says how long the epoch has left, for example `the rate-limit budget of the epoch is spent, retry after: 412 s (RateLimited)`. Send the message again after that time.
 
 Other refusals are a content topic that maps to no shard, 50 sends already in flight, and a message over the network's size limit. Confirm the content topic follows the [LIP](../../get-started/glossary.md#lip)-23 format. A refused message isn't queued and fires no event, so send it again once the cause is gone.
 

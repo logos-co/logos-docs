@@ -135,4 +135,4 @@ Basecamp uses Logos Storage only when the Logos Storage node can serve the packa
 
 ### A QML-based UI App cannot reach the network
 
-By design, QML UI Apps run inside a sandboxed QML engine with a deny-all QNetworkAccessManager and a URL interceptor that whitelists only the app's own directory. To make network calls, route them through a Logos Module, which runs in its own unsandboxed process. Use `logos.callModule("<module>", "<method>", [args])` from QML.
+By design, QML UI Apps run inside a sandboxed QML engine with a deny-all QNetworkAccessManager and a URL interceptor that whitelists only the app's own directory. To make network calls, route them through a Logos Module, which runs in its own unsandboxed process. Give the app a backend module (`"backend": "module"` in `metadata.json`) that makes those calls, as in [Build a Logos C++ UI module](../core/build-modules/build-a-logos-cpp-ui-module.md). Basecamp 0.4 still accepts `logos.callModule("<module>", "<method>", [args])` from QML, but logs that this access is deprecated and will be removed in its next breaking release.

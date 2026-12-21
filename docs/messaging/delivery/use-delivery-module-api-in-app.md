@@ -24,6 +24,10 @@ This procedure covers building a Logos [module](../../get-started/glossary.md#mo
 
 The two repositories used in this tutorial are [`logos-delivery-module`](https://github.com/logos-co/logos-delivery-module) (pinned to [`v0.4.2`](https://github.com/logos-co/logos-delivery-module/releases/tag/v0.4.2)) and [`logos-delivery`](https://github.com/logos-messaging/logos-delivery), which is a transitive dependency resolved and linked statically by Nix. A complete, runnable reference implementation is available in [`logos-delivery-demo`](https://github.com/logos-co/logos-delivery-demo/tree/v0.4.1) (tag `v0.4.1`, which pins `logos-delivery-module` `v0.4.1`).
 
+:::info[Calling `delivery_module` from QML]
+Basecamp 0.4 still lets a QML view call a core module directly, with `logos.callModule()` or `logos.callModuleAsync()`, and subscribe to its events with `logos.onModuleEvent()`. The first such call logs a warning that this access is deprecated and will be removed in Basecamp's next breaking release. Put your Delivery calls in a backend module, as this tutorial does, and have your QML view call the backend.
+:::
+
 :::info[Prerequisites]
 
 - A supported OS:

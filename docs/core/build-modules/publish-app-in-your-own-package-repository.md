@@ -131,7 +131,7 @@ You create the signing key once and sign every release of the app with it, so th
    export PATH="$PWD/result/bin:$PATH"
    ```
 
-1. Clone your GitHub repository and change into it:
+1. Clone your GitHub repository and navigate into it:
 
    ```bash
    git clone https://github.com/<your-user>/<repo>

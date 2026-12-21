@@ -836,3 +836,4 @@ Reloading works only with the development launcher from Step 10. An installed Lo
 ## Next steps
 
 - [Build a Logos module that uses the Chat module API](../../messaging/chat-module/build-logos-module-that-uses-chat-module-api.md)
+- [Publish your app in your own package repository](./publish-app-in-your-own-package-repository.md)

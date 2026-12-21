@@ -273,3 +273,4 @@ monorepo
 SDP
 SRDP
 [Uu]nstake
+Wayland

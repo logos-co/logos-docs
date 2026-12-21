@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Diagnose the failures that show up while iterating on a module.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.5.0** and Basecamp **0.3.0**, the only Basecamp release scaffold 0.5.0 supports.
+This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**, the only Basecamp release scaffold 0.6.0 supports.
 :::
 
 Most problems in the [module](../../../get-started/glossary.md#module) development loop share a shape: the build succeeds, no error is printed, and the running application does not do what the source says it should. This page maps those symptoms to their causes.
@@ -30,8 +30,8 @@ Sections follow the development loop: setup, capturing modules, building and ins
 |:---|:---|
 | `lgs basecamp setup` fails with `signal: 9 (SIGKILL)` | [Basecamp setup is killed](#basecamp-setup-is-killed) |
 | `basecamp was set up for pin … but scaffold.toml now pins …` | [Setup was built for another pin](#setup-was-built-for-another-pin) |
-| `module dependencies on packages basecamp no longer ships` | [A module depends on `main_ui`](#a-module-depends-on-main_ui) |
-| `unresolved module dependencies (declared in metadata.json but not resolvable)` | [A dependency cannot be resolved](#a-dependency-cannot-be-resolved) |
+| `unresolved module dependencies`, naming `main_ui` | [A module depends on `main_ui`](#a-module-depends-on-main_ui) |
+| `unresolved module dependencies (declared in metadata.json but not resolvable)`, naming another module | [A dependency cannot be resolved](#a-dependency-cannot-be-resolved) |
 | A sibling sub-flake builds from the wrong source | [A sibling sub-flake override is ignored](#a-sibling-sub-flake-override-is-ignored) |
 | A file you just added is absent at runtime | [A new file is missing from the built package](#a-new-file-is-missing-from-the-built-package) |
 | `Missing content hashes in manifest` during install | [Install fails with `Missing content hashes in manifest`](#install-fails-with-missing-content-hashes-in-manifest) |
@@ -54,27 +54,29 @@ Sections follow the development loop: setup, capturing modules, building and ins
 
 **Symptom.** `lgs basecamp setup` fails after several minutes with `error: building basecamp (.#app) failed with signal: 9 (SIGKILL)`. The setup log under `.scaffold/logs/` ends mid-way, often right after an `evaluation warning:` or `copying path` line, with no build error.
 
-**Cause.** The machine ran out of memory and the kernel killed Nix. Evaluating the [Basecamp](../../../get-started/glossary.md#basecamp) 0.3.0 flake, before anything is built, peaks above 4.8 GB of resident memory, because its lock file pins thousands of inputs. Scaffold reports only the signal.
+**Cause.** The machine ran out of memory and the kernel killed Nix. Evaluating the [Basecamp](../../../get-started/glossary.md#basecamp) 0.4.2 flake, before anything is built, peaks above 6.5 GB of resident memory, because its lock file pins thousands of inputs. Scaffold reports only the signal. On a machine with 8 GB of memory or less, the kernel may kill other processes too, or restart a container or virtual machine outright.
 
 **Fix.** Free memory and run `lgs basecamp setup` again: close other large applications, stop Basecamp instances, and do not run another large build at the same time. Tuning the parallelism or garbage collector of Nix does not reduce the peak noticeably.
 
-If the machine still cannot evaluate the flake, skip the evaluation. Basecamp's own CI publishes the 0.3.0 build to `cache.nix.logos.co/ci`, and `setup` reuses a build it finds for the pinned commit. On x86_64 Linux, fetch it into your scaffold [cache root](../about-logos-scaffold.md#project-layout) and run `setup` as usual:
+If the machine still cannot evaluate the flake, skip the evaluation. Basecamp's own CI publishes the 0.4.2 build to `cache.nix.logos.co/ci`, and `setup` reuses a build it finds for the pinned commit. On x86_64 Linux, fetch it into your scaffold [cache root](../about-logos-scaffold.md#project-layout) and run `setup` as usual:
 
 ```bash
-OUT=/nix/store/yf8mbqrxkgw0kjyfgs8f4491rjx9vypz-logos-basecamp-0.3.0
+OUT=/nix/store/bqpd3ixqpw8nmyaqci70v2v80yc5kk97-logos-basecamp-0.4.2
 nix-store -r "$OUT" --option extra-substituters https://cache.nix.logos.co/ci --option require-sigs false
-PIN=bbe5da0e038ef19095690f4164a8ddaab0915821   # [repos.basecamp].pin in scaffold.toml
+PIN=12e35064e0342d8be94341efe8768a4fcddb9f19   # [repos.basecamp].pin in scaffold.toml
 CACHE=~/.cache/logos-scaffold                    # or $LOGOS_SCAFFOLD_CACHE_ROOT
 mkdir -p "$CACHE/basecamp/$PIN"
 nix build "$OUT" --out-link "$CACHE/basecamp/$PIN/app-result"
 lgs basecamp setup
 ```
 
-`setup` then prints `basecamp (.#app) already built at /nix/store/…; skipping nix build` and goes on to build `lgpm` and seed the profiles. The store path is specific to the 0.3.0 pin and to x86_64 Linux, and `require-sigs false` accepts unsigned paths from that cache, so use it only if you trust it. On macOS the default cache root is `~/Library/Caches/logos-scaffold`.
+`setup` then prints `basecamp (.#app) already built at /nix/store/…; skipping nix build` and goes on to build `lgpm` and seed the profiles. The store path is specific to the 0.4.2 pin and to x86_64 Linux, and `require-sigs false` accepts unsigned paths from that cache, so use it only if you trust it. On macOS the default cache root is `~/Library/Caches/logos-scaffold`.
+
+The `ui-dev` target and `lgs basecamp run` evaluate the Basecamp flake too; see [Iterate faster on a single module](../get-started/develop-a-logos-module-with-logos-scaffold.md#iterate-faster-on-a-single-module) to point them at this build instead.
 
 ## Setup was built for another pin
 
-**Symptom.** `lgs basecamp install` or `launch` stops with `basecamp was set up for pin <old> but scaffold.toml now pins <new>; run: logos-scaffold basecamp setup`, and `lgs basecamp doctor` shows the same message as a `basecamp build pin` warning.
+**Symptom.** `lgs basecamp install` or `launch` stops with `basecamp was set up for pin <old> but scaffold.toml now pins <new>; run: lgs basecamp setup`, and `lgs basecamp doctor` shows the same message as a `basecamp build pin` warning.
 
 **Cause.** The Basecamp and `lgpm` binaries recorded for the project were built for a different `[repos.basecamp].pin` than the one `scaffold.toml` has now, for example after you edited the pin or pulled a change to `scaffold.toml`.
 
@@ -82,11 +84,11 @@ lgs basecamp setup
 
 ## A module depends on `main_ui`
 
-**Symptom.** `lgs basecamp modules` fails with `module dependencies on packages basecamp no longer ships`, naming `main_ui`.
+**Symptom.** `lgs basecamp modules` fails with `unresolved module dependencies (declared in metadata.json but not resolvable)`, naming `main_ui`.
 
-**Cause.** Since 0.3.0 the Basecamp shell UI is part of the app, not a [package](../../../get-started/glossary.md#package), so no module can depend on it. The same applies to the 0.1.x packages `counter`, `counter_qml`, and `webview_app`. Listed under `optional_dependencies` instead, such an entry is skipped with a note.
+**Cause.** Since 0.3.0 the Basecamp shell UI is part of the app, not a [package](../../../get-started/glossary.md#package), so no module can depend on it, and scaffold cannot resolve it to a flake. The same applies to the 0.1.x packages `counter`, `counter_qml`, and `webview_app`. Listed under `optional_dependencies` instead, such an entry is skipped with a note.
 
-**Fix.** Remove the entry from `dependencies` in that module's `metadata.json` and rebuild the module with `logos-module-builder` 0.3.0.
+**Fix.** Remove the entry from `dependencies` in that module's `metadata.json` and rebuild the module with `logos-module-builder` 0.4.0.
 
 ## A dependency cannot be resolved
 
@@ -157,9 +159,9 @@ git status --short     # anything marked ?? is invisible to the build
 
 **Symptom.** `lgs basecamp install` or `launch` fails when installing a package, with `Package validation failed: Missing content hashes in manifest`, followed by a scaffold hint about rebuilding the package.
 
-**Cause.** The `lgpm` that scaffold pins for Basecamp 0.3.0 validates each package's structure and Merkle content hashes on install. Packages built by `logos-module-builder` before 0.2.0, including every `tutorial-v1`-era package, carry no hashes. The same applies to a dependency pinned to an old revision, for example `delivery_module` at a `tutorial-v1-compat` commit.
+**Cause.** The `lgpm` that scaffold pins for Basecamp 0.4.2 validates each package's structure and Merkle content hashes on install. Packages built by `logos-module-builder` before 0.2.0, including every `tutorial-v1`-era package, carry no hashes. The same applies to a dependency pinned to an old revision, for example `delivery_module` at a `tutorial-v1-compat` commit.
 
-**Fix.** Rebuild the module with `logos-module-builder` 0.3.0, or bundle your `#lib` output with a matching [`nix-bundle-lgx`](https://github.com/logos-co/nix-bundle-lgx). For a dependency, move its `[modules.<name>]` entry, or its input in your `flake.nix`, to a release built with that tooling.
+**Fix.** Rebuild the module with `logos-module-builder` 0.4.0, or bundle your `#lib` output with a matching [`nix-bundle-lgx`](https://github.com/logos-co/nix-bundle-lgx). For a dependency, move its `[modules.<name>]` entry, or its input in your `flake.nix`, to a release built with that tooling.
 
 Downgrading `[repos.lgpm].pin` does not help: the Basecamp that the pin set builds embeds the same validating library, and it is the one that reads the installed modules. See [Pinned versions](../about-logos-scaffold.md#pinned-versions).
 
@@ -167,9 +169,9 @@ Downgrading `[repos.lgpm].pin` does not help: the Basecamp that the pin set buil
 
 **Symptom.** `lgs basecamp install` or `launch` fails with `Package validation failed: Forbidden root entry: assets`.
 
-**Cause.** The module was built with `logos-module-builder` 0.3.x, which writes the package icon to an `assets/` directory at the package root, but the project pins an older `lgpm` that does not accept that layout. That happens when `[repos.basecamp]` and `[repos.lgpm]` still point at Basecamp 0.2.3 or earlier.
+**Cause.** The module was built with `logos-module-builder` 0.3.0 or later, which writes the package icon to an `assets/` directory at the package root, but the project pins an older `lgpm` that does not accept that layout. That happens when `[repos.basecamp]` and `[repos.lgpm]` were pinned by hand to Basecamp 0.2.3 or earlier.
 
-**Fix.** Run `lgs basecamp doctor` to see the pin set. If it reports a retired scaffold default, `lgs basecamp setup` moves both pins to the Basecamp 0.3.0 set. If you pinned the older revisions yourself, move both `[repos.basecamp]` and `[repos.lgpm]` to the 0.3.0 set, then run `setup` and reinstall.
+**Fix.** Run `lgs basecamp doctor` to see the pin set, then move both `[repos.basecamp]` and `[repos.lgpm]` back to scaffold's default Basecamp 0.4.2 set, run `lgs basecamp setup`, and reinstall. See [Pinned versions](../about-logos-scaffold.md#pinned-versions).
 
 ## Install fails inside a Nix build
 
@@ -182,7 +184,7 @@ Downgrading `[repos.lgpm].pin` does not help: the Basecamp that the pin set buil
 ```nix
 {
   inputs = {
-    logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.0";
+    logos-module-builder.url = "github:logos-co/logos-module-builder/0.4.0";
     delivery_module.url = "github:logos-co/logos-delivery-module/<pinned-rev>";
 
     # Force the transitive reference onto our pin.
@@ -203,7 +205,7 @@ Then run `nix flake update` in that sub-flake and confirm the lock holds a singl
 
 ## Launch finds no modules
 
-**Symptom.** `lgs basecamp launch` fails with ``no modules captured — run `logos-scaffold basecamp modules` before launching.``
+**Symptom.** `lgs basecamp launch` fails with ``no modules captured — run `lgs basecamp modules` before launching.``
 
 **Cause.** `[modules]` in `scaffold.toml` is empty. Every launch scrubs the profile and reinstalls only what that table captures, so launching with an empty table would start a Basecamp with none of your modules.
 
@@ -408,7 +410,7 @@ If you declare `LOGOS_USER_DIR` yourself in `[basecamp.env]` or `[basecamp.profi
 |:---|:---|:---|
 | `basecamp drift: uncaptured` | A module source that `basecamp modules` would discover today is missing from `[modules]`. | Run `lgs basecamp modules`. It adds new sources and keeps existing entries. |
 | Dependency pin drift | A captured `role = "dependency"` entry points at a different revision from scaffold's default for that module. | Nothing, if the revision is intentional. Otherwise update the entry in `scaffold.toml`. |
-| Basecamp pin set | Exactly one of `[repos.basecamp]` and `[repos.lgpm]` is at scaffold's default, or Basecamp is still on a retired scaffold default such as 0.2.3. | For a retired default, run `lgs basecamp setup`, which moves both pins. Otherwise pin both to a matching pair, then run `setup`. See [Pinned versions](../about-logos-scaffold.md#pinned-versions). |
+| Basecamp pin set | Exactly one of `[repos.basecamp]` and `[repos.lgpm]` is at scaffold's default. | Pin both to a matching pair, then run `lgs basecamp setup`. See [Pinned versions](../about-logos-scaffold.md#pinned-versions). |
 
 If doctor reports that the Basecamp or `lgpm` binary is missing, or a command tells you Basecamp is not set up in this project, run `lgs basecamp setup`.
 

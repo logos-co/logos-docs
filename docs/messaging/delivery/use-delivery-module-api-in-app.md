@@ -270,7 +270,7 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
 
    - `send()` refuses a message it can't take, with an error and no event: the node isn't started or has no reachable peer, the content topic maps to no shard, 50 sends are already in flight, the RLN epoch budget is spent, or the message is too large. The error text ends with the kind of refusal, for example `(NotConnected)` or `(RateLimited)`. Nothing is queued, so your module decides whether to send again.
    - `send()` doesn't subscribe the node to the content topic. Call `subscribe()` for every topic you want to receive on.
-   - On `logos.test`, the RLN budget is 600 messages per epoch, and an epoch lasts 600 seconds: one message a second on average, which you can also spend in bursts. The budget belongs to the node's membership, so every module that uses the node shares it. Each `send()` spends one message, and so does each message a reliable channel puts on the network, including the ones it sends again.
+   - On `logos.test`, the RLN budget is 600 messages per epoch, and an epoch lasts 600 seconds: one message a second on average.
    - Sends that go through the mix network also prove against the node's separate Mix membership, whose epoch lasts 10 seconds: 100 messages per epoch for a `Core` node and 20 for an `Edge` node.
 
 1. Receive messages through the `onMessageReceived` subscription you armed in Step 3. It fires for every message another node publishes on a subscribed topic. It also fires for the Mix network's own `/mix/1/metadata/proto` topic on `logos.test`, and for the content topic of every open reliable channel. Check `contentTopic` and ignore topics your module didn't subscribe to. A node doesn't receive its own messages.

@@ -226,7 +226,7 @@ In this task, wallet account and transfer commands interact with the LEZ's nativ
    - The fee is paid from the funding key's other notes, not from the note you deposit, so the key must hold another note that covers it. If the call returns `tx_fee(...) exceeds max_tx_fee(...)`, set `<MAX_TX_FEE>` above the `tx_fee` value it shows.
    - To deposit several notes in one transaction, list all their IDs in the second argument. The node accepts up to 255 notes in one deposit. The fee grows with the number of notes: in December 2026, the node quoted about 8,200 for one note, 21,700 for 30 and 55,300 for 100.
 
-1. Check the sender account balance. The LEZ usually credits a deposit within minutes, without waiting for the deposit's block to be final:
+1. Check the sender account balance. The LEZ usually credits a deposit within minutes, without waiting for the deposit's block to be final. If the balance is still `0` after that, don't deposit again: the LEZ credits the deposit once its block is final, which takes about 7 hours on the testnet:
 
    ```bash
    wallet account get --account-id <sender_public_account_id>

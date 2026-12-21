@@ -168,7 +168,7 @@ The indexer only ingests finalised blocks, so an event becomes available to quer
    ```bash
    curl -s -X POST http://localhost:8779 \
      -H "Content-Type: application/json" \
-     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getEvents\",\"params\":[{\"from_block\":$((TIP > 999 ? TIP - 999 : 1)),\"to_block\":$TIP,\"selector\":\"cd499ae548cdf23d\"}]}" | jq .
+     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getEvents\",\"params\":[{\"from_block\":$((TIP > 999 ? TIP - 999 : 0)),\"to_block\":$TIP,\"selector\":\"cd499ae548cdf23d\"}]}" | jq .
    ```
 
    :::warning

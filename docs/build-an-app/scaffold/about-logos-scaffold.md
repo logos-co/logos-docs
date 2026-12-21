@@ -14,13 +14,13 @@ sidebar_position: 1
 
 #### Understand what Logos Scaffold manages and when to reach for it.
 
+:::tip[Version]
+This document is accurate for **Testnet v0.4.0**.
+:::
+
 [Logos Scaffold](https://github.com/logos-co/scaffold) is a command-line tool for developers who build on Logos. It bootstraps projects, pins and builds the toolchain a project depends on, and drives the repetitive parts of the development loop: building [`.lgx`](../../get-started/glossary.md#lgx) packages, installing them, and launching isolated [Basecamp](../../get-started/glossary.md#basecamp) instances to test them.
 
 Scaffold installs one command under two names: `logos-scaffold` and the short `lgs`. Scaffold's own help and these pages use `lgs`.
-
-:::info
-The repository is [`logos-co/scaffold`](https://github.com/logos-co/scaffold); the crate and the binary are named `logos-scaffold`, and the crate is published on [crates.io](https://crates.io/crates/logos-scaffold). The `logos-co/logos-scaffold` URL redirects to the same repository. This section is accurate for `logos-scaffold` **0.6.0**, which supports only the current Logos release stack: LEZ **v0.4.1**, `spel` **v0.8.1**, and Basecamp **0.4.2**.
-:::
 
 ## What Logos Scaffold covers
 

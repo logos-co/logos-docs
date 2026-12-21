@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Look up the `scaffold.toml` keys, launch environment, and directories behind `lgs basecamp`.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**, the only Basecamp release scaffold 0.6.0 supports.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This page lists what [Logos Scaffold](../about-logos-scaffold.md) reads and sets when it builds, installs, and launches Logos [modules](../../../get-started/glossary.md#module) in [Basecamp](../../../get-started/glossary.md#basecamp). For the workflow itself, see [Develop a Logos module with Logos Scaffold](../get-started/develop-a-logos-module-with-logos-scaffold.md). The full module-project contract is also available offline with `lgs basecamp docs`.

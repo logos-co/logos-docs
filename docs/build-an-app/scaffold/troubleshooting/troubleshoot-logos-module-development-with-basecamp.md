@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Diagnose the failures that show up while iterating on a module.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**, the only Basecamp release scaffold 0.6.0 supports.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Most problems in the [module](../../../get-started/glossary.md#module) development loop share a shape: the build succeeds, no error is printed, and the running application does not do what the source says it should. This page maps those symptoms to their causes.

@@ -19,7 +19,7 @@ sidebar_position: 3
 #### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer, for development only.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.6.0**, which pins LEZ **v0.4.1** and `spel` **v0.8.1**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::warning[For local development only]

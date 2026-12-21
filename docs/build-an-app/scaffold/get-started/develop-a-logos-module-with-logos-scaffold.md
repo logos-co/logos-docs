@@ -17,7 +17,7 @@ sidebar_position: 1
 #### Build a module, install it into Basecamp, and iterate on it.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**, the only Basecamp release scaffold 0.6.0 supports.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 [Logos Scaffold](../about-logos-scaffold.md) drives the loop a [module](../../../get-started/glossary.md#module) author repeats often: build the [`.lgx`](../../../get-started/glossary.md#lgx) package, install it into a [Basecamp](../../../get-started/glossary.md#basecamp) instance, restart Basecamp, and check the result. This guide describes that loop, including running two instances side by side to exercise peer-to-peer features.

@@ -16,7 +16,7 @@ sidebar_position: 1
 
 [Logos Scaffold](https://github.com/logos-co/scaffold) is a command-line tool for developers who build on Logos. It bootstraps projects, pins and builds the toolchain a project depends on, and drives the repetitive parts of the development loop: building [`.lgx`](../../get-started/glossary.md#lgx) packages, installing them, and launching isolated [Basecamp](../../get-started/glossary.md#basecamp) instances to test them.
 
-Scaffold installs one command under two names, `logos-scaffold` and the short `lgs`. They are identical, and scaffold's `--help`, hints, and these pages use `lgs`.
+Scaffold installs one command under two names: `logos-scaffold` and the short `lgs`. Scaffold's own help and these pages use `lgs`.
 
 :::info
 The repository is [`logos-co/scaffold`](https://github.com/logos-co/scaffold); the crate and the binary are named `logos-scaffold`, and the crate is published on [crates.io](https://crates.io/crates/logos-scaffold). The `logos-co/logos-scaffold` URL redirects to the same repository. This section is accurate for `logos-scaffold` **0.6.0**, which supports only the current Logos release stack: LEZ **v0.4.1**, `spel` **v0.8.1**, and Basecamp **0.4.2**.
@@ -28,7 +28,7 @@ Scaffold spans two workflows that a Logos project can use independently or toget
 
 | Workflow | Commands | What it does |
 |:---|:---|:---|
-| [LEZ](../../get-started/glossary.md#lez) programs | `new` (alias `create`), `init`, `setup`, `build`, `deploy`, `localnet`, `test-node`, `wallet`, `spel`, `run`, `tui` | Bootstraps a project from the `default` or `spel` template, syncs and builds the pinned LEZ and `spel` binaries, runs a project-local standalone sequencer, funds wallets from the local network's development account, and deploys guest programs. `tui` shows the same loop as a terminal dashboard. |
+| [LEZ](../../get-started/glossary.md#lez) programs | `new` (alias `create`), `init`, `setup`, `build`, `deploy`, `localnet`, `test-node`, `wallet`, `spel`, `run`, `tui` | Bootstraps a project from the `default` or `spel` template, syncs and builds the pinned LEZ and `spel` binaries, runs a local sequencer, funds wallets, and deploys guest programs. `tui` shows the same loop as a terminal dashboard. |
 | Basecamp modules | `basecamp setup`, `modules`, `install`, `launch`, `develop`, `build`, `build-portable`, `run`, `doctor`, `paths`, `docs` | Pins and builds Basecamp and [`lgpm`](../../get-started/glossary.md#lgpm), captures which modules a project installs, builds their `.lgx` packages, and launches profile-isolated Basecamp instances. |
 | Diagnostics | `doctor`, `report`, `completions` | Reports environment health, bundles redacted logs and state for a bug report, and manages shell completions. |
 
@@ -51,7 +51,7 @@ Scaffold works on a project directory that contains a `scaffold.toml` file at it
 |:---|:---|
 | `scaffold.toml` | The project's configuration: pinned repositories, the captured module set, run profiles, and per-profile launch settings. Hand-editable. |
 | `.scaffold/state/` | Resolved binary paths, pin-derived metadata, the default wallet address in `wallet.state`, and the addresses of deployed programs in `deployments.json`. |
-| `.scaffold/localnet/home/` | The local sequencer's home: its configuration, keys, and chain database. `lgs localnet reset` deletes it. |
+| `.scaffold/localnet/home/` | The local sequencer's configuration, keys, and chain database. |
 | `.scaffold/logs/` | Timestamped build and install logs. |
 | `.scaffold/wallet/` | The project-local wallet home used by `wallet`, `deploy`, and `run`. |
 | `.scaffold/basecamp/profiles/<profile>/` | Per-profile Basecamp state: config, data, and cache directories for one instance. |
@@ -65,7 +65,7 @@ Two things live outside the project directory:
 - **The Basecamp runtime directory** of each profile, `/tmp/lgs-<project-hash>-<profile>` by default, holds the Unix sockets [modules](../../get-started/glossary.md#module) open while Basecamp runs. See [Runtime directory](./reference/logos-scaffold-basecamp-configuration-reference.md#runtime-directory).
 
 :::warning
-Everything under `.scaffold/wallet/` is development-only key material. By default its storage has no password, so the keys sit unencrypted on disk; set `LOGOS_SCAFFOLD_WALLET_PASSWORD` to encrypt it. Never point it at real funds.
+Everything under `.scaffold/wallet/` is development-only key material, unencrypted unless you set `LOGOS_SCAFFOLD_WALLET_PASSWORD`. Never point it at real funds.
 :::
 
 ## Profiles
@@ -85,17 +85,15 @@ Scaffold builds every tool a project depends on from a pinned commit recorded in
 | Component | Default pin | Override in `scaffold.toml` |
 |:---|:---|:---|
 | LEZ (sequencer and wallet) | `v0.4.1` | `[repos.lez]` |
-| `spel` | `v0.8.1`, which vendors LEZ `v0.4.1` | `[repos.spel]` |
+| `spel` | `v0.8.1` | `[repos.spel]` |
 | Guest build image | `risczero/risc0-guest-builder:r0.1.97.0` | `[build].risc0_docker_tag` |
 | Basecamp | `0.4.2` | `[repos.basecamp]` |
 | `lgpm` | The `logos-package-manager` revision that Basecamp 0.4.2 locks | `[repos.lgpm]` |
-| `delivery_module`, when a module depends on it | `logos-delivery-module` `v0.4.0-rc.4`, the newest release that Basecamp 0.4.2 loads with only the modules it bundles | `[modules.delivery_module]` |
-
-LEZ `v0.4.1` also needs the RISC Zero `r0vm` **3.1.0** on the host, which scaffold does not build; see the prerequisites in [Develop an LEZ program with `logos-scaffold`](../../lez/programs/develop-lez-program-with-scaffold.md).
+| `delivery_module`, when a module depends on it | `logos-delivery-module` `v0.4.0-rc.4` | `[modules.delivery_module]` |
 
 The Basecamp and `lgpm` pins move as a set. Basecamp reads installed modules with the same package-manager library that the `lgpm` CLI uses to write them, so bumping one without the other leaves the two disagreeing about the package format. `lgs basecamp doctor` warns when only one of the pair is at scaffold's default.
 
-Every command of scaffold 0.6.0 stops on a project made by scaffold 0.5.x, with an error that says `scaffold.toml uses schema "0.2.0"` and tells you to run `lgs init`. `lgs init` migrates `scaffold.toml` in place: it moves every pin on scaffold's default source to the stack above, drops the `[circuits]` table, writes the old file to `scaffold.toml.bak`, and prints one line per change. Preview it with `lgs init --dry-run`. Pins on a fork are left alone. `init` does not touch your code, so a program that still depends on LEZ `v0.2.4` has to be moved to `v0.4.1` by hand; `lgs doctor` flags it in its `project code targets the LEZ pin` row. Projects older than 0.5.x go through `init` of scaffold 0.5.0 first.
+To move a project made by scaffold 0.5.x to these pins, run `lgs init` in it; until you do, every command stops with `scaffold.toml uses schema "0.2.0"`. `init` re-pins everything on scaffold's default sources, keeps the old file as `scaffold.toml.bak`, and leaves your code alone, so move any LEZ `v0.2.4` dependencies in your own `Cargo.toml` to `v0.4.1` yourself; `lgs doctor` lists them. Preview the change with `lgs init --dry-run`.
 
 To move any pin yourself, edit it and re-run `lgs setup` or `lgs basecamp setup`.
 

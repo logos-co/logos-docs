@@ -59,7 +59,7 @@ This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**,
    cargo install --locked logos-scaffold --version 0.6.0
    ```
 
-   This installs one command under two names, `logos-scaffold` and the short `lgs`. They are identical; scaffold's own help and hints use `lgs`, as this guide does.
+   This installs `logos-scaffold` and its short name `lgs`. They are identical; this guide uses `lgs`.
 
 1. Confirm the install:
 
@@ -68,7 +68,7 @@ This document is accurate for `logos-scaffold` **0.6.0** and Basecamp **0.4.2**,
    ```
 
 :::tip
-Tab completion sets itself up: the first interactive `lgs` run installs it for bash, zsh, or fish wherever your shell already loads completions from, and prints a line saying so. If your shell needs an rc-file change instead, `lgs` prints a hint; run `lgs completions install` to add it. Set `LOGOS_SCAFFOLD_NO_AUTO_COMPLETIONS=1` to opt out. Each subcommand also documents copy-paste examples under `--help`.
+The first interactive `lgs` run installs tab completion for bash, zsh, or fish. If your shell needs an rc-file change, run `lgs completions install`. Each subcommand also documents copy-paste examples under `--help`.
 :::
 
 ## Step 2: Prepare the module project
@@ -199,26 +199,25 @@ Building a module does not update a running Basecamp instance. Basecamp loads mo
 
 These loops skip a full Basecamp launch while you work on one module. Use them for iteration, then go back to Basecamp to verify the module in its real host.
 
-- `lgs basecamp run <module>` runs a captured module on its own through `nix run`, without your profiles. A module built with `logos-module-builder` 0.4.0 opens in Basecamp's standalone mode, which shows only that module, and scaffold points it at the project's pinned Basecamp.
-- For QML-only changes, `logos-module-builder` 0.4.0 has a `ui-dev` target that opens the module in Basecamp's standalone mode and reloads QML from your working tree on every save. It prints `hot-reloading QML from <project>/.`, then `Hot reload: <module> reloaded` after each edit:
+- `lgs basecamp run <module>` opens a captured module on its own in Basecamp's standalone mode, using the project's pinned Basecamp and none of your profiles.
+- For QML-only changes, `logos-module-builder` 0.4.0 has a `ui-dev` target that opens the module in standalone mode and reloads QML from your working tree on every save, printing `Hot reload: <module> reloaded`:
 
   ```bash
   nix build .#ui-dev
   ./result/bin/run-logos-standalone-ui
   ```
-
-:::tip
-Both loops start Basecamp with `nix run`, which evaluates the Basecamp flake on first use, as `lgs basecamp setup` does, and `ui-dev` uses Basecamp's `master` branch unless `LOGOS_BASECAMP` names another flake. To reuse the Basecamp that `setup` already built, and skip that evaluation, point `LOGOS_BASECAMP_DEV` at it first:
-
-```bash
-export LOGOS_BASECAMP_DEV=<cache-root>/basecamp/12e35064e0342d8be94341efe8768a4fcddb9f19/app-result/bin/LogosBasecamp
-```
-
-`<cache-root>` is scaffold's [cache root](../about-logos-scaffold.md#project-layout), and the long hex string is `[repos.basecamp].pin` in `scaffold.toml`.
-:::
-
 - `lgs basecamp develop <module>` opens that module's Nix dev shell when you need to build by hand.
 - `lgs basecamp build` builds the captured project modules without installing them, and links the packages under `.scaffold/basecamp/lgx/` and `.scaffold/basecamp/portable/` in load order.
+
+:::tip
+`basecamp run` and `ui-dev` start Basecamp through `nix run`, which evaluates the Basecamp flake again, with the same memory cost as `lgs basecamp setup`; `ui-dev` also uses Basecamp's `master` branch. To reuse the Basecamp that `setup` built instead, set `LOGOS_BASECAMP_DEV` first:
+
+```bash
+export LOGOS_BASECAMP_DEV=<cache-root>/basecamp/<pin>/app-result/bin/LogosBasecamp
+```
+
+`<cache-root>` is scaffold's [cache root](../about-logos-scaffold.md#project-layout) and `<pin>` is `[repos.basecamp].pin` in `scaffold.toml`.
+:::
 
 ### Iterate without scaffold
 

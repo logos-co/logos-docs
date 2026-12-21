@@ -96,7 +96,7 @@ The inline form, `env = { KEY = "value" }`, works too. Releases before `logos-sc
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` | `<profile-dir>/xdg-config`, `xdg-data`, `xdg-cache` |
 | `HOME` | `<profile-dir>/home`, kept across launches, so that modules that keep their identity or data under `$HOME` stay separate per profile and out of your own home directory. For example, the Storage module keeps its config, data and node key in `$HOME/.logos_storage`. |
 | `TMPDIR`, `XDG_RUNTIME_DIR` | The profile's [runtime directory](#runtime-directory) |
-| `WAYLAND_DISPLAY` | Rewritten to the absolute path of the compositor socket, `<inherited XDG_RUNTIME_DIR>/<inherited WAYLAND_DISPLAY>`, when you run under Wayland with a bare socket name such as `wayland-0`. Otherwise Basecamp would look for the socket in the private runtime directory and fail to reach the compositor. |
+| `WAYLAND_DISPLAY` | Under Wayland, a bare socket name such as `wayland-0` becomes the absolute path `<inherited XDG_RUNTIME_DIR>/wayland-0`, so Basecamp still finds the compositor from its private runtime directory. |
 | `LOGOS_PROFILE` | The profile name |
 | `LOGOS_USER_DIR` | `<profile-dir>/xdg-data/Logos/LogosBasecamp`, with `Dev` appended for a development build. This is Basecamp's [base directory](#base-directory) for the profile. |
 

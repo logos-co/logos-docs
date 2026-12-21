@@ -51,8 +51,8 @@ This guide walks each stage separately so you can see what the tool does. Once t
     rzup install cargo-risczero 3.1.0
     ```
 
-    `rust` builds the guest programs. `cargo-risczero` provides `r0vm`, which the sequencer needs to execute transactions, and it must be the version LEZ `v0.4.1` pins, `3.1.0`: scaffold only looks for that version, under `extensions/` in the `rzup` home: `$RISC0_HOME` if you set it, otherwise `~/.risc0`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and every `deploy` then fails.
-- [Docker](https://docs.docker.com/get-docker/), with the daemon running. Scaffold builds guest programs inside the pinned `risczero/risc0-guest-builder` container by default, so that a program's binary is the same on every machine. Without Docker, opt out as described in [Step 5](#step-5-build-the-project). The local network itself needs no Docker.
+    `rust` builds the guest programs. `cargo-risczero` provides the `r0vm` the sequencer runs transactions with, and it must be `3.1.0`, the version LEZ `v0.4.1` pins: scaffold looks only for that version, in `$RISC0_HOME` or `~/.risc0`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and every `deploy` fails.
+- [Docker](https://docs.docker.com/get-docker/), with the daemon running. Scaffold builds guest programs inside the pinned `risczero/risc0-guest-builder` container by default, so that a program's binary is the same on every machine. Without Docker, opt out as described in [Step 5](#step-5-build-the-project).
 - About 5 GB of free disk space for the pinned LEZ and `spel` builds.
 
 Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it is not installed, `lgs doctor` reports a `tool nix` warning that you can ignore.
@@ -72,7 +72,7 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
     cargo install --locked logos-scaffold --version 0.6.0
     ```
 
-    This installs one command under two names on your PATH: `logos-scaffold` and the short `lgs`. They are identical, and scaffold's own help and hints use `lgs`, as this guide does.
+    This installs `logos-scaffold` and its short name `lgs` on your PATH. They are identical; this guide uses `lgs`.
 
 1. Verify the installation:
 
@@ -125,7 +125,7 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
     ```
 
     - On a cold cache this step builds the sequencer, wallet, and `spel` from source, which takes about 20 minutes. Later runs reuse the build.
-    - `setup` imports the local network's development account, which holds the genesis funds that `lgs wallet topup` hands out, and creates a fresh public account labelled `default` for the project. It prints the default account as `default wallet: Public/<ID>`.
+    - `setup` also creates the project's empty `default` account and prints it as `default wallet: Public/<ID>`.
 
     :::warning
     By default the project wallet has no storage password, so its keys sit unencrypted under `.scaffold/wallet/`. To encrypt them, export a password **before the first `setup`** (or the first `run`, which chains `setup`), and export the same value as `LEE_WALLET_PASSWORD` for the runner scripts in [Step 9](#step-9-interact-with-your-program):
@@ -170,7 +170,6 @@ Guest programs run inside the [RISC0 zkVM](https://dev.risczero.com/) and define
 
     Key concepts:
     - A program keeps its own state record on each [account](../../get-started/glossary.md#account) it writes to, separate from the account's balance and from other programs' records.
-    - The sequencer executes the program in the RISC0 zkVM and applies the returned state when it includes the transaction in a block.
     - Use `RISC0_DEV_MODE=1` during development to skip ZK proof generation for faster iteration. The local network accepts such transactions because `[localnet].risc0_dev_mode` is `true` in `scaffold.toml`.
 
 ## Step 5: Build the project
@@ -213,9 +212,9 @@ Guest programs run inside the [RISC0 zkVM](https://dev.risczero.com/) and define
     RISC0_DEV_MODE=1 lgs localnet start
     ```
 
-    - The local network is LEZ's standalone sequencer, which needs no Logos Blockchain node. On first use, `start` sets up its home in `.scaffold/localnet/home`, with blocks every 2 seconds and its RPC on `127.0.0.1:3040`.
-    - `start` returns with `localnet ready` once the sequencer process is alive and its RPC port answers. The sequencer is daemonised and survives terminal or tmux session closure. Use `lgs localnet status` to check that it is running and `lgs localnet stop` to stop it.
-    - After a restart, the sequencer re-executes every block it stored before it serves RPC, so restarting an older local network takes longer. `start` keeps waiting while it does.
+    - The local network is LEZ's standalone sequencer, which needs no Logos Blockchain node. It produces a block every 2 seconds and serves RPC on `127.0.0.1:3040`.
+    - `start` returns with `localnet ready` once the RPC port answers. The sequencer keeps running after you close the terminal; use `lgs localnet status` to check it and `lgs localnet stop` to stop it.
+    - A restarted sequencer replays every stored block before it answers, so restarting an older local network takes longer.
 
     :::tip
     To use another port, for example when another project's sequencer already listens on `3040`, set `port` under `[localnet]` in `scaffold.toml` and run `lgs setup`, which points the project wallet at the new port.
@@ -233,15 +232,7 @@ Every deploy and transaction pays a fee from the project's default account, whic
     lgs wallet topup
     ```
 
-    `topup` transfers native tokens from the local network's development account and prints `wallet topup complete`, with the amount and the transaction hash. Without it, `deploy` fails for every program.
-
-1. To confirm the wallet can reach the sequencer, run:
-
-    ```bash
-    lgs wallet -- check-health
-    ```
-
-    Everything after `--` goes to the project's wallet binary unchanged.
+    `topup` transfers native tokens from the local network's development account and prints `wallet topup complete`. Without it, `deploy` fails for every program.
 
 ## Step 8: Deploy your program
 
@@ -251,9 +242,8 @@ Every deploy and transaction pays a fee from the project's default account, whic
     RISC0_DEV_MODE=1 lgs deploy
     ```
 
-    - Each program goes on chain through the project's `spel deploy`, paid by the default account. After each one, `lgs` prints `OK  <name> deployed` and `program_id: <address>`, the program's on-chain address, and records it in `.scaffold/state/deployments.json`.
-    - Deploying the five sample programs takes about a minute.
-    - Every deploy creates a new instance of the program at a new address, so deploying again does not update the program you deployed before.
+    - For each program, `lgs` prints `OK  <name> deployed` and `program_id: <address>`, the program's on-chain address, and records it in `.scaffold/state/deployments.json`. The five sample programs take about a minute.
+    - Every deploy creates a new instance at a new address; deploying again does not update the earlier one.
     - Add `--json` for machine-readable output: one object per program under `{"deploys": [...]}`.
 
 1. To deploy a specific program by name:
@@ -264,7 +254,7 @@ Every deploy and transaction pays a fee from the project's default account, whic
 
 ## Step 9: Interact with your program
 
-Each example runner script in `src/bin/` deploys its own instance of the program it needs, then sends a transaction to it. It takes the program binary, the account to write to, and a funded account that pays the fees.
+Each example runner script in `src/bin/` deploys its own instance of the program it needs, rather than using the one from Step 8, then sends a transaction to it. It takes the program binary, the account to write to, and a funded account that pays the fees.
 
 1. Create a fresh public account for the program to write to:
 
@@ -272,7 +262,7 @@ Each example runner script in `src/bin/` deploys its own instance of the program
     lgs wallet -- account new public
     ```
 
-    The output includes `account_id Public/<ID>`. Pass the part after `Public/` to the runner.
+    The output includes `account_id Public/<ID>`. Pass the part after `Public/` to the runner. Everything after `--` goes to the project's wallet binary unchanged.
 
 1. Point the runner at the project wallet, the default account as payer, and the built programs:
 

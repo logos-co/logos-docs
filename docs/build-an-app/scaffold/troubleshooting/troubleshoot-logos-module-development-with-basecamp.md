@@ -54,7 +54,7 @@ Sections follow the development loop: setup, capturing modules, building and ins
 
 **Symptom.** `lgs basecamp setup` fails after several minutes with `error: building basecamp (.#app) failed with signal: 9 (SIGKILL)`. The setup log under `.scaffold/logs/` ends mid-way, often right after an `evaluation warning:` or `copying path` line, with no build error.
 
-**Cause.** The machine ran out of memory and the kernel killed Nix. Evaluating the [Basecamp](../../../get-started/glossary.md#basecamp) 0.4.2 flake, before anything is built, peaks above 6.5 GB of resident memory, because its lock file pins thousands of inputs. Scaffold reports only the signal. On a machine with 8 GB of memory or less, the kernel may kill other processes too, or restart a container or virtual machine outright.
+**Cause.** The machine ran out of memory and the kernel killed Nix. Evaluating the [Basecamp](../../../get-started/glossary.md#basecamp) 0.4.2 flake, before anything is built, peaks above 6.5 GB of resident memory, because its lock file pins thousands of inputs. Scaffold reports only the signal. On an 8 GB machine the kernel may kill other processes too, or restart a container outright.
 
 **Fix.** Free memory and run `lgs basecamp setup` again: close other large applications, stop Basecamp instances, and do not run another large build at the same time. Tuning the parallelism or garbage collector of Nix does not reduce the peak noticeably.
 

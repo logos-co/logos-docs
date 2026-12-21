@@ -15,7 +15,7 @@ sidebar_position: 1
 #### Look up the `scaffold.toml` keys, launch environment, and directories behind `lgs basecamp`.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.5.0** and Basecamp **0.3.0**, the only Basecamp release scaffold 0.5.0 supports.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 This page lists what [Logos Scaffold](../about-logos-scaffold.md) reads and sets when it builds, installs, and launches Logos [modules](../../../get-started/glossary.md#module) in [Basecamp](../../../get-started/glossary.md#basecamp). For the workflow itself, see [Develop a Logos module with Logos Scaffold](../get-started/develop-a-logos-module-with-logos-scaffold.md). The full module-project contract is also available offline with `lgs basecamp docs`.
@@ -96,6 +96,7 @@ The inline form, `env = { KEY = "value" }`, works too. Releases before `logos-sc
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` | `<profile-dir>/xdg-config`, `xdg-data`, `xdg-cache` |
 | `HOME` | `<profile-dir>/home`, kept across launches, so that modules that keep their identity or data under `$HOME` stay separate per profile and out of your own home directory. For example, the Storage module keeps its config, data and node key in `$HOME/.logos_storage`. |
 | `TMPDIR`, `XDG_RUNTIME_DIR` | The profile's [runtime directory](#runtime-directory) |
+| `WAYLAND_DISPLAY` | Under Wayland, a bare socket name such as `wayland-0` becomes the absolute path `<inherited XDG_RUNTIME_DIR>/wayland-0`, so Basecamp still finds the compositor from its private runtime directory. |
 | `LOGOS_PROFILE` | The profile name |
 | `LOGOS_USER_DIR` | `<profile-dir>/xdg-data/Logos/LogosBasecamp`, with `Dev` appended for a development build. This is Basecamp's [base directory](#base-directory) for the profile. |
 
@@ -108,7 +109,7 @@ Your own variables are layered on top in this order, last writer wins:
 
 `LOGOS_USER_DIR` is post-processed after that layering: an absolute value you set is kept, a relative one is rewritten to absolute against the project root, and an empty one counts as unset and falls back to the profile default.
 
-`[basecamp.env_append]` cannot extend `QT_PLUGIN_PATH`, `QML2_IMPORT_PATH`, or `LD_LIBRARY_PATH` with Basecamp 0.3.0: its launcher script sets those three variables outright, replacing whatever it inherits.
+`[basecamp.env_append]` cannot extend `QT_PLUGIN_PATH`, `QML2_IMPORT_PATH`, or `LD_LIBRARY_PATH` with Basecamp 0.4.2: its launcher script sets those three variables outright, replacing whatever it inherits.
 
 To see what a profile resolves without launching it, run `lgs basecamp paths <profile> --json`.
 
@@ -141,7 +142,7 @@ Basecamp keeps its installed modules, UI plugins, per-module state, and logs in 
 
 On macOS, Basecamp does not honour `XDG_DATA_HOME`, so without `LOGOS_USER_DIR` every instance of a build shares the one directory in `~/Library/Application Support`. `launch` always sets it. Basecamp 0.1.x's `LOGOS_DATA_DIR` is no longer read or set.
 
-Modules that Basecamp bundles (`capability_module`, `modules_state`, `package_downloader`, `package_manager`, and `package_manager_ui`) load from next to its own binary, not from the base directory, so a `modules/` directory that lists only your own modules is expected.
+Modules that Basecamp bundles (`app_manager_ui`, `capability_module`, `intents_module`, `modules_state`, `package_downloader`, `package_manager`, `package_manager_ui`, and `storage_module`) load from next to its own binary, not from the base directory, so a `modules/` directory that lists only your own modules is expected.
 
 ## Related documentation
 

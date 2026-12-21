@@ -19,16 +19,16 @@ sidebar_position: 3
 #### Use `logos-scaffold` to create, build, and deploy a guest program on a local Logos Execution Zone sequencer, for development only.
 
 :::tip[Version]
-This document is accurate for `logos-scaffold` **0.5.0**, which pins LEZ **v0.2.4**.
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::warning[For local development only]
 `logos-scaffold` is a development tool. It runs your program on a project-local sequencer, and can't deploy to the LEZ testnet. To deploy a program to the testnet, follow [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
 :::
 
-[`logos-scaffold`](https://github.com/logos-co/scaffold) is a project scaffold and CLI tool that manages the full lifecycle of a [LEZ](../../get-started/glossary.md#lez) guest [program](../../get-started/glossary.md#program)—from project creation to deployment. It pins LEZ and SPEL dependencies, builds a project-local sequencer, and handles wallet interactions, so you can focus on writing your program logic.
+[`logos-scaffold`](https://github.com/logos-co/scaffold) is a project scaffold and CLI tool that manages the full lifecycle of a [LEZ](../../get-started/glossary.md#lez) guest [program](../../get-started/glossary.md#program)—from project creation to deployment. It pins LEZ and SPEL dependencies, builds a project-local standalone sequencer, and handles wallet interactions, so you can focus on writing your program logic.
 
-This guide walks each stage separately so you can see what the tool does. Once the pieces are familiar, [`logos-scaffold run`](#use-logos-scaffold-run-for-the-inner-loop) chains them into a single command. For what else scaffold manages, including Basecamp modules, see [About Logos Scaffold](../../build-an-app/scaffold/about-logos-scaffold.md).
+This guide walks each stage separately so you can see what the tool does. Once the pieces are familiar, [`lgs run`](#use-lgs-run-for-the-inner-loop) chains them into a single command. For what else scaffold manages, including Basecamp modules, see [About Logos Scaffold](../../build-an-app/scaffold/about-logos-scaffold.md).
 
 :::info[Prerequisites]
 
@@ -36,7 +36,7 @@ This guide walks each stage separately so you can see what the tool does. Once t
     - Linux: x86_64
     - macOS
 - `git`, and Rust 1.85 or newer with `cargo`.
-- On Linux, `pkg-config` and the PCSC development headers, which the LEZ wallet links against for Keycard support. Without them, `setup` fails to build the wallet with `Could not find a PCSC library`; `logos-scaffold doctor` reports this ahead of time as a `PCSC library` row:
+- On Linux, `pkg-config` and the PCSC development headers, which the LEZ wallet links against for Keycard support. Without them, `setup` fails to build the wallet with `Could not find a PCSC library`; `lgs doctor` reports this ahead of time as a `PCSC library` row:
 
     ```bash
     sudo apt install pkgconf libpcsclite-dev   # Debian and Ubuntu
@@ -48,14 +48,14 @@ This guide walks each stage separately so you can see what the tool does. Once t
     ```bash
     curl -L https://risczero.com/install | bash   # installs rzup; restart your shell afterwards
     rzup install rust
-    rzup install cargo-risczero 3.0.5
+    rzup install cargo-risczero 3.1.0
     ```
 
-    `rust` builds the guest programs. `cargo-risczero` provides `r0vm`, which the sequencer needs to execute transactions, and it must be the version LEZ `v0.2.4` pins, `3.0.5`: scaffold only looks for that version, under `extensions/` in the `rzup` home: `$RISC0_HOME` if you set it, otherwise `~/.risc0`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and `deploy` then fails.
-- [Docker](https://docs.docker.com/get-docker/), with the daemon running. Scaffold builds guest programs inside the pinned `risczero/risc0-guest-builder` container by default, so that a `program_id` is the same on every machine. Without Docker, opt out as described in [Step 5](#step-5-build-the-project).
+    `rust` builds the guest programs. `cargo-risczero` provides the `r0vm` the sequencer runs transactions with, and it must be `3.1.0`, the version LEZ `v0.4.1` pins: scaffold looks only for that version, in `$RISC0_HOME` or `~/.risc0`. Without it, `localnet start` still reports `localnet ready`, with a warning about `RISC0_SERVER_PATH`, and every `deploy` fails.
+- [Docker](https://docs.docker.com/get-docker/), with the daemon running. Scaffold builds guest programs inside the pinned `risczero/risc0-guest-builder` container by default, so that a program's binary is the same on every machine. Without Docker, opt out as described in [Step 5](#step-5-build-the-project).
 - About 5 GB of free disk space for the pinned LEZ and `spel` builds.
 
-Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it is not installed, `logos-scaffold doctor` reports a `tool nix` warning that you can ignore.
+Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it is not installed, `lgs doctor` reports a `tool nix` warning that you can ignore.
 :::
 
 ## What to expect
@@ -69,30 +69,32 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
 1. Install the CLI from [crates.io](https://crates.io/crates/logos-scaffold), pinned to the release this guide describes:
 
     ```bash
-    cargo install --locked logos-scaffold --version 0.5.0
+    cargo install --locked logos-scaffold --version 0.6.0
     ```
 
-    This installs two binaries on your PATH: `logos-scaffold` and the shorter alias `lgs`. They are functionally identical.
+    This installs `logos-scaffold` and its short name `lgs` on your PATH. They are identical; this guide uses `lgs`.
 
 1. Verify the installation:
 
     ```bash
-    logos-scaffold --version
+    lgs --version
     ```
+
+    **Expected result:** `logos-scaffold 0.6.0`.
 
 ## Step 2: Create a new project
 
 1. Create a new LEZ program project. Replace `my-program` with your project name:
 
     ```bash
-    logos-scaffold new my-program
+    lgs new my-program
     cd my-program
     ```
 
-    This generates a project with the `default` template, which includes sample guest programs and runner scripts. For the [SPEL](https://github.com/logos-co/spel) framework, with an IDL and a generated client, pass `--template spel` instead; this guide follows the default template. `--template lez-framework` is a deprecated alias for `spel`.
+    The `default` template is LEZ's own `examples/program_deployment` at the pinned LEZ release: five sample guest programs and a runner script for each. For the [SPEL](https://github.com/logos-co/spel) framework, with an IDL and a generated client, pass `--template spel` instead; this guide follows the default template.
 
     :::info
-    `new` also clones the pinned LEZ source into scaffold's shared cache; with the builds from [Step 3](#step-3-set-up-the-project) the cache grows to about 3.5 GB. To keep it somewhere else, pass `--cache-root <path>` or set `LOGOS_SCAFFOLD_CACHE_ROOT`.
+    `new` also clones the pinned LEZ source into scaffold's shared cache, which takes about a minute. With the builds from [Step 3](#step-3-set-up-the-project) the cache grows to about 5 GB. To keep it somewhere else, pass `--cache-root <path>` or set `LOGOS_SCAFFOLD_CACHE_ROOT`.
     :::
 
 1. Inspect the project layout:
@@ -104,40 +106,45 @@ Nix is not needed for this guide, only for scaffold's `basecamp` commands. If it
     │   └── guest/
     │       └── src/bin/       # Guest programs run inside the RISC0 zkVM
     ├── src/
-    │   └── bin/               # Runner scripts that submit transactions
+    │   ├── bin/               # Runner scripts that deploy a program and call it
+    │   └── lib.rs             # Helpers the runners share: deploy, fee payer, signing
+    ├── README.md              # How to run every example runner
+    ├── rust-toolchain.toml    # The Rust release LEZ v0.4.1 builds with
     ├── AGENTS.md              # Guidance for AI coding assistants
     ├── .claude/skills/        # The same guidance for Claude Code
     ├── .cursor/rules/         # The same guidance for Cursor
-    └── .scaffold/             # Local state, wallet home, and build artifacts
+    └── .scaffold/             # Local state, wallet home, and local network
     ```
 
 ## Step 3: Set up the project
 
-1. Run `setup` to sync the LEZ and SPEL repositories to their pinned commits, build the project-local sequencer and wallet binaries, and seed the default wallet:
+1. Run `setup` to sync the LEZ and SPEL repositories to their pinned commits, build the project-local sequencer, wallet, and `spel` binaries, and prepare the project wallet:
+
+    ```bash
+    lgs setup
+    ```
+
+    - On a cold cache this step builds the sequencer, wallet, and `spel` from source, which takes about 20 minutes. Later runs reuse the build.
+    - `setup` also creates the project's empty `default` account and prints it as `default wallet: Public/<ID>`.
 
     :::warning
-    Scaffold unlocks the wallet it seeds with a deterministic local password, so the onboarding flow needs no prompts. To use your own, export it **before the first `setup`** (or the first `run`, which chains `setup`):
+    By default the project wallet has no storage password, so its keys sit unencrypted under `.scaffold/wallet/`. To encrypt them, export a password **before the first `setup`** (or the first `run`, which chains `setup`), and export the same value as `LEE_WALLET_PASSWORD` for the runner scripts in [Step 9](#step-9-interact-with-your-program):
 
     ```bash
     export LOGOS_SCAFFOLD_WALLET_PASSWORD='<your-local-dev-password>'
+    export LEE_WALLET_PASSWORD="$LOGOS_SCAFFOLD_WALLET_PASSWORD"
     ```
 
-    If the storage was already created under the default password, export the override and re-seed with `logos-scaffold run --reset`. These are development-only keys; never use them for real funds.
+    These are development-only keys; never use them for real funds.
     :::
-
-    ```bash
-    logos-scaffold setup
-    ```
-
-    On a cold cache this step builds the sequencer, wallet, and `spel` from source, which takes about 20 minutes on a four-core machine. Later runs reuse the build.
 
 1. Check the project's environment. `doctor` reports missing tools and configuration problems, with a next step for each:
 
     ```bash
-    logos-scaffold doctor
+    lgs doctor
     ```
 
-    At this point expect three `WARN` rows about the sequencer, because the localnet is not running yet. [Step 6](#step-6-start-a-local-sequencer) clears them. A `FAIL` on the `guest build` row means `docker` or `cargo-risczero` is not on your `PATH`; see [Step 5](#step-5-build-the-project).
+    At this point expect three `WARN` rows, `sequencer port 3040`, `runtime state file`, and `wallet usability`, because the local network is not running yet. [Step 6](#step-6-start-a-local-sequencer) clears them. A `FAIL` on the `guest build` row means Docker is not running or `cargo-risczero` is not on your `PATH`; see [Step 5](#step-5-build-the-project).
 
 ## Step 4: Write your guest program
 
@@ -149,140 +156,162 @@ Guest programs run inside the [RISC0 zkVM](https://dev.risczero.com/) and define
     $EDITOR methods/guest/src/bin/hello_world.rs
     ```
 
-1. Read how the program works. It receives a `ProgramInput` struct via the zkVM environment, applies your logic, and writes a `ProgramOutput` struct to the journal. The sequencer verifies the proof and updates the on-chain [account](../../get-started/glossary.md#account) state.
+1. Read how the program works. `lee_core::actor_entrypoint!` declares the function that handles each message the program receives. `hello_world` takes the message as raw bytes, appends them to the state it already keeps on the target account, and returns the result with `Response::set_state`:
+
+    ```rust
+    lee_core::actor_entrypoint!(handle_message);
+
+    fn handle_message(input: &ReceiveInput, greeting: Vec<u8>) -> Response {
+        let mut bytes = input.pre_state.to_vec();
+        bytes.extend(greeting);
+        Response::set_state(bytes)
+    }
+    ```
 
     Key concepts:
-    - **Instructions** are passed as bytes. `hello_world` takes its instruction as a raw `Vec<u8>` and appends it to the account's data.
-    - **Account data** is stored in `AccountWithMetadata` structs.
-    - Use `RISC0_DEV_MODE=1` during development to skip ZK proof generation for faster iteration.
+    - A program keeps its own state record on each [account](../../get-started/glossary.md#account) it writes to, separate from the account's balance and from other programs' records.
+    - Use `RISC0_DEV_MODE=1` during development to skip ZK proof generation for faster iteration. The local network accepts such transactions because `[localnet].risc0_dev_mode` is `true` in `scaffold.toml`.
 
 ## Step 5: Build the project
 
 1. Build the workspace. In development, use `RISC0_DEV_MODE=1` to skip proof generation:
 
     ```bash
-    RISC0_DEV_MODE=1 logos-scaffold build
+    RISC0_DEV_MODE=1 lgs build
     ```
 
-    The build compiles the workspace, then builds each guest program inside the pinned `risczero/risc0-guest-builder` Docker image and writes the `.bin` artifacts to `target/riscv-guest-docker/riscv32im-risc0-zkvm-elf/docker/`. The same source then produces the same bytes, and therefore the same `program_id`, on any machine. The first build takes several minutes.
+    The build compiles the workspace, including the runner scripts, then builds each guest program inside the pinned `risczero/risc0-guest-builder` Docker image and writes the `.bin` artifacts to `target/riscv-guest-docker/riscv32im-risc0-zkvm-elf/docker/`. The same source then produces the same bytes on any machine. The first build takes several minutes.
 
     If the Docker daemon is not running, `build` stops straight away:
 
     ```text
     error: [build].guest = "docker" needs a running Docker daemon; `docker info` failed.
+    Start Docker and retry. Or set [build].guest = "local" in scaffold.toml to build guests with the host toolchain (non-reproducible `program_id`).
     ```
 
 1. To build without Docker, use the host RISC Zero toolchain instead. For one build, pass `--guest local`:
 
     ```bash
-    RISC0_DEV_MODE=1 logos-scaffold build --guest local
+    RISC0_DEV_MODE=1 lgs build --guest local
     ```
 
-    To make it the project default, which [`logos-scaffold run`](#use-logos-scaffold-run-for-the-inner-loop) needs because it has no `--guest` flag, add this to `scaffold.toml`:
+    To make it the project default, which [`lgs run`](#use-lgs-run-for-the-inner-loop) needs because it has no `--guest` flag, add this to `scaffold.toml`:
 
     ```toml
     [build]
     guest = "local"
     ```
 
-    A local build writes the artifacts to `target/riscv-guest/…/riscv32im-risc0-zkvm-elf/release/` instead. Its `program_id` depends on your host's Rust and clang versions, so it can differ from the one another machine builds from the same source. Each `build` removes the other mode's artifacts, so `deploy` always ships the output of the last `build`. `logos-scaffold doctor` shows the active mode in its `guest build` row.
+    A local build writes the artifacts to `target/riscv-guest/example_program_deployment_methods/example_program_deployment_programs/riscv32im-risc0-zkvm-elf/release/` instead. Its bytes depend on your host's Rust and clang versions, so they can differ from what another machine builds from the same source. Each `build` removes the other mode's artifacts, so `deploy` always ships the output of the last `build`. `lgs doctor` shows the active mode in its `guest build` row.
 
 ## Step 6: Start a local sequencer
 
 1. Start a project-local sequencer to deploy your program to:
 
     ```bash
-    RISC0_DEV_MODE=1 logos-scaffold localnet start
+    RISC0_DEV_MODE=1 lgs localnet start
     ```
 
-    `start` returns once the sequencer process is alive and its RPC port answers. The sequencer is daemonised and survives terminal or tmux session closure. Use `logos-scaffold localnet status` to check that it is running and `logos-scaffold localnet stop` to stop it.
+    - The local network is LEZ's standalone sequencer, which needs no Logos Blockchain node. It produces a block every 2 seconds and serves RPC on `127.0.0.1:3040`.
+    - `start` returns with `localnet ready` once the RPC port answers. The sequencer keeps running after you close the terminal; use `lgs localnet status` to check it and `lgs localnet stop` to stop it.
+    - A restarted sequencer replays every stored block before it answers, so restarting an older local network takes longer.
 
-    :::warning
-    The local sequencer always uses port `3040`. If something else already listens there, such as another scaffold project's sequencer, `localnet start` fails with `Address already in use (os error 98)`, and `localnet status` reports `ownership: foreign`. Stop the other process first. Changing `port` under `[localnet]` in `scaffold.toml` does not help: the sequencer still binds `3040` and the wallet keeps pointing at it, so `deploy` and `wallet topup` would talk to the other sequencer.
+    :::tip
+    To use another port, for example when another project's sequencer already listens on `3040`, set `port` under `[localnet]` in `scaffold.toml` and run `lgs setup`, which points the project wallet at the new port.
 
-    For any other failure, read the sequencer log with `logos-scaffold localnet logs --tail 200`. To wipe chain state and start over, run `logos-scaffold localnet reset --yes`.
+    For any failure, read the sequencer log with `lgs localnet logs --tail 200`. To wipe chain state and start over, run `lgs localnet reset --yes`; it also forgets the programs you deployed.
     :::
 
-## Step 7: Deploy your program
+## Step 7: Fund the default account
+
+Every deploy and transaction pays a fee from the project's default account, which `setup` created empty.
+
+1. With the sequencer from Step 6 running, top up the default account:
+
+    ```bash
+    lgs wallet topup
+    ```
+
+    `topup` transfers native tokens from the local network's development account and prints `wallet topup complete`. Without it, `deploy` fails for every program.
+
+## Step 8: Deploy your program
 
 1. Deploy all guest programs to the running sequencer:
 
     ```bash
-    RISC0_DEV_MODE=1 logos-scaffold deploy
+    RISC0_DEV_MODE=1 lgs deploy
     ```
 
-    - After each successful submission, `logos-scaffold` prints `program_id: <hex>`, the RISC0 image ID computed locally from the submitted ELF. It prints `program_id: unavailable` if the project's `spel` binary has not been built yet. The example runner scripts in [Step 8](#step-8-interact-with-your-program) load the program from its embedded ELF, so you do not need to copy a `program_id` to complete this guide.
-    - `deploy` checks that the sequencer is reachable before submitting, and stops with a hint if it is not. It submits one program per block, so deploying the five sample programs takes about a minute.
-    - Add `--json` for machine-readable output: one object per program under `{"deploys": [...]}`, or a single object with `--program-path … --json`.
-
-    :::info
-    `deploy` confirms submission, not inclusion. Redeploying a program that is already on the sequencer still reports `submitted`, while the sequencer skips the transaction and logs `ProgramAlreadyExists`, which you can see with `logos-scaffold localnet logs`.
-    :::
+    - For each program, `lgs` prints `OK  <name> deployed` and `program_id: <address>`, the program's on-chain address, and records it in `.scaffold/state/deployments.json`. The five sample programs take about a minute.
+    - Every deploy creates a new instance at a new address; deploying again does not update the earlier one.
+    - Add `--json` for machine-readable output: one object per program under `{"deploys": [...]}`.
 
 1. To deploy a specific program by name:
 
     ```bash
-    RISC0_DEV_MODE=1 logos-scaffold deploy hello_world
+    RISC0_DEV_MODE=1 lgs deploy hello_world
     ```
 
-## Step 8: Interact with your program
+## Step 9: Interact with your program
 
-Use the project-local wallet CLI to submit transactions to your deployed program. The wallet is available at `logos-scaffold wallet`.
+Each example runner script in `src/bin/` deploys its own instance of the program it needs, rather than using the one from Step 8, then sends a transaction to it. It takes the program binary, the account to write to, and a funded account that pays the fees.
 
-1. With the sequencer from Step 6 running, top up the default wallet on your local network, then list your accounts (`wallet list` shows accounts, not a balance):
+1. Create a fresh public account for the program to write to:
 
     ```bash
-    logos-scaffold wallet topup
-    logos-scaffold wallet list
+    lgs wallet -- account new public
     ```
 
-    `topup` initialises the account first if it is new, then claims from the Piñata faucet. To confirm the wallet can reach the sequencer, run `logos-scaffold wallet -- check-health`. Everything after `--` goes to the project's wallet binary unchanged.
+    The output includes `account_id Public/<ID>`. Pass the part after `Public/` to the runner. Everything after `--` goes to the project's wallet binary unchanged.
 
-1. Create a fresh public account for the program to claim. `hello_world` only writes to an account that is uninitialised or already owned by the program, so the topped-up default account does not work:
-
-    ```bash
-    logos-scaffold wallet -- account new public
-    ```
-
-    The output includes `account_id Public/<ID>`. Pass the part after `Public/` to the runner.
-
-1. Run one of the example runner scripts that submit transactions to your program:
+1. Point the runner at the project wallet, the default account as payer, and the built programs:
 
     ```bash
-    export NSSA_WALLET_HOME_DIR="$(pwd)/.scaffold/wallet"
     export LEE_WALLET_HOME_DIR="$(pwd)/.scaffold/wallet"
-    RISC0_DEV_MODE=1 cargo run --bin run_hello_world -- <ID>
+    export RISC0_DEV_MODE=1
+    export PAYER="$(sed -n 's|^default_address=Public/||p' .scaffold/state/wallet.state)"
+    export BIN=target/riscv-guest-docker/riscv32im-risc0-zkvm-elf/docker
     ```
 
-    The LEZ `v0.2.4` wallet that scaffold pins reads `LEE_WALLET_HOME_DIR`, and LEZ releases before v0.2.0 read `NSSA_WALLET_HOME_DIR`. Exporting both keeps the runner working on either pin. Without either, the runner fails with `failed to initialize wallet from environment`.
+    - With `[build].guest = "local"`, set `BIN` to the `target/riscv-guest/…/release` directory from [Step 5](#step-5-build-the-project) instead.
+    - The runners open the project wallet themselves, so `LEE_WALLET_HOME_DIR` must point at it. Without it, the runner looks for a wallet in `~/.lee/wallet` and panics with `Storage not found at …/.lee/wallet/storage.json`.
 
-    The runner prints the transaction hash as `tx_hash=...`, followed by `verification hint:` lines naming the wallet commands that show its write. Once the next block is produced, the account holds the greeting `Hola mundo!`, hex-encoded in `data`:
+1. Run the `hello_world` runner:
 
     ```bash
-    logos-scaffold wallet -- account get --account-id Public/<ID>
+    cargo run --bin run_hello_world -- "$BIN/hello_world.bin" <ID> "$PAYER"
     ```
 
-    ```json
-    {"balance":0,"program_owner":"...","data":"486f6c61206d756e646f21","nonce":1}
+    The runner prints each block its deploy lands in, then `Deployed Program with {"program_id":"<address>"}`, and sends the greeting `Hola mundo!` to that program for your account.
+
+1. Once the next block is produced, read the account with `--scope all`, which lists each program's record on it:
+
+    ```bash
+    lgs wallet -- account get --account-id Public/<ID> --scope all
     ```
 
-    The runner scripts in `src/bin/` demonstrate how to construct and sign a `PublicTransaction`, set the `program_id`, encode an instruction, and submit the transaction via the sequencer RPC.
+    ```text
+    Balance 0, nonce 0
+    Record of program <address>
+    486f6c61206d756e646f21
+    ```
 
-## Use `logos-scaffold run` for the inner loop
+    The record is the greeting, hex-encoded. Without `--scope all`, `account get` shows only the balance. The project's `README.md` shows how to call the other runners, including the private-account ones.
 
-Steps 5 to 8 are often repeated when working on developing an LEZ program. `logos-scaffold run` chains them into one command, and works with no configuration:
+## Use `lgs run` for the inner loop
+
+Steps 5 to 8 are often repeated when working on developing an LEZ program. `lgs run` chains them into one command, and works with no configuration:
 
 ```bash
-RISC0_DEV_MODE=1 logos-scaffold run
+RISC0_DEV_MODE=1 lgs run
 ```
 
 It runs these steps in order, printing progress for each:
 
-1. **Build**, which chains `setup` internally.
-1. **Build the IDL**, a no-op for projects that are not built on the `spel` template.
+1. **Build**, which chains `setup` internally. In a `spel` project, it also regenerates the IDL.
 1. **Start localnet**, or reuse the one already running.
-1. **Top up** the default wallet.
-1. **Deploy**, skipped when the guest binaries, IDL, config, and sequencer are all unchanged since the last `run`. A manual `logos-scaffold deploy` does not count, so the first `run` deploys again.
+1. **Top up** the default account.
+1. **Deploy**, skipped when the guest binaries, IDL, config, and sequencer are all unchanged since the last `run`. A manual `lgs deploy` does not count, so the first `run` deploys again. A skipped deploy still prints the `program_id` of each program from the last one.
 1. **Run `post_deploy` hooks**, if the project configures any.
 
 Useful flags:
@@ -299,7 +328,7 @@ Configure the loop in `scaffold.toml`:
 
 ```toml
 [run]
-post_deploy = ["cargo run --bin run_hello_world -- <ID>"]
+post_deploy = ['cargo run --bin run_hello_world -- "$SCAFFOLD_GUEST_BIN_hello_world" <ID> <PAYER>']
 
 [run.profiles.demo]
 topup = false
@@ -318,11 +347,12 @@ Hooks run through `sh -c` from the project root with these variables set:
 | Variable | Value |
 |:---|:---|
 | `SEQUENCER_URL` | The localnet RPC URL. |
-| `NSSA_WALLET_HOME_DIR`, `LEE_WALLET_HOME_DIR` | The project wallet directory, under both the name LEZ releases before v0.2.0 read and the one v0.2.0 and later read. |
-| `SCAFFOLD_PROJECT_ROOT`, `SCAFFOLD_IDL_DIR` | Absolute paths to the project root and the IDL output directory. |
+| `LEE_WALLET_HOME_DIR`, `LEE_WALLET_PASSWORD` | The project wallet directory and its storage password, so a hook that runs the wallet or a runner uses the project wallet without a prompt. |
+| `SCAFFOLD_PROJECT_ROOT` | Absolute path to the project root. |
 | `SCAFFOLD_TOPUP_SKIPPED`, `SCAFFOLD_DEPLOY_SKIPPED` | `1` or `0`. Always set, so branch on the value rather than on whether the variable exists. |
 | `SCAFFOLD_PROGRAMS` | Space-separated names of the project's deployable programs. |
-| `SCAFFOLD_PROGRAM_ID`, `SCAFFOLD_GUEST_BIN` | The deployed program's image ID and guest binary. Set only when the project has exactly one deployable program, so a multi-program project fails loudly instead of picking the wrong one. |
+| `SCAFFOLD_PROGRAM_ID_<name>`, `SCAFFOLD_GUEST_BIN_<name>` | Each program's on-chain address from the last deploy, and its guest binary. |
+| `SCAFFOLD_PROGRAM_ID`, `SCAFFOLD_GUEST_BIN` | The same for the only program. Set only when the project has exactly one deployable program, so a multi-program project fails loudly instead of picking the wrong one. |
 
 `run` covers the deploy loop only. It does not run any `basecamp` command; for that side of scaffold see [Develop a Logos module with Logos Scaffold](../../build-an-app/scaffold/get-started/develop-a-logos-module-with-logos-scaffold.md).
 
@@ -330,10 +360,10 @@ Hooks run through `sh -c` from the project root with these variables set:
 
 Don't use `logos-scaffold` to deploy to the testnet. It is meant for developing a program against its project-local sequencer only:
 
-- The public testnet runs LEZ v0.4.1, and scaffold 0.5.0 pins `v0.2.4`, so the project wallet and the guest programs it builds are from an older LEZ release than the testnet's.
-- `deploy` has no testnet option: it submits to the sequencer address in the project wallet's `.scaffold/wallet/wallet_config.json`.
+- `deploy` has no testnet option: it submits to the sequencer address in the project wallet's `.scaffold/wallet/wallet_config.json`, which `setup` points at the local network.
+- The project wallet holds development-only keys, unencrypted by default, and is funded from the local network's development account, which does not exist on the testnet.
 
-To deploy to the testnet, build your program against LEZ v0.4.1 and deploy it with `spel`, as described in [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
+Scaffold 0.6.0 pins LEZ `v0.4.1`, the release the public testnet runs, so a program you develop here builds against the same LEZ. To deploy it to the testnet, use `spel`, as described in [Write and deploy an LEZ program with `spel`](./write-and-deploy-lez-program-with-spel.md).
 
 ## Next steps
 

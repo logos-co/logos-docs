@@ -230,3 +230,4 @@ If the node is stuck or will not start at all, the **Reset the database** card i
 - [Claim leader rewards in Basecamp](./claim-leader-rewards-in-basecamp.md)
 - [Bridge assets from Logos Blockchain to a Zone on Basecamp](../transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md)
 - [Move Blockchain assets on Basecamp](../transfer-tokens/move-blockchain-assets-on-basecamp.md)
+- [Run the LEZ App and initiate native token transfers](../../lez/get-started/run-lez-app-initiate-native-token-transfers.md)

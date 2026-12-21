@@ -26,7 +26,7 @@ This procedure covers how to lock Logos Blockchain wallet [notes](../../get-star
 
 - The [Logos Blockchain app](../get-started/run-blockchain-node-from-basecamp.md) running on Basecamp version [0.4.1](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.1) or later, with the node in **Online** mode. The **Bridge** form needs the `Blockchain` UI module at `v0.4.3` or later.
 - At least one wallet account with a positive balance, for example one funded by [mining](../get-started/run-blockchain-node-from-basecamp.md#step-4-fund-your-node-and-propose-blocks).
-- For an LEZ deposit: the [LEZ App](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md) (`lez_wallet_ui`) at `v1.5.0` or later, with a public account to receive the funds.
+- For an LEZ deposit: the [LEZ App](../../lez/get-started/run-lez-app-initiate-native-token-transfers.md) (`lez_wallet_ui`) at `v1.5.0` or later, with a public account to receive the funds.
 - For another Zone: its channel ID.
 
 :::
@@ -151,7 +151,7 @@ In the Blockchain app, the **Channel Deposit** wizard collects the deposit paylo
 
 1. For an LEZ deposit, wait for the funds to arrive in the LEZ App. The LEZ sequencer does not wait for the block that includes the deposit to be [final](../concepts/about-cryptarchia.md#fork-choice-rule) on the Logos Blockchain: it credits the deposit by [pinning](../zone-sdk/bridge-assets-between-blockchain-and-zone.md) it, in a LEZ block that can only land on a branch where the deposit exists. The credit usually arrives within minutes.
 
-   - To check, open the **Accounts** tab of the [LEZ App](../../lez/get-started/run-lez-wallet-app-initiate-native-token-transfers.md), which refreshes by itself. The public account you picked, or whose deposit code you used as **Metadata**, shows the deposited amount added to its balance.
+   - To check, open the **Accounts** tab of the [LEZ App](../../lez/get-started/run-lez-app-initiate-native-token-transfers.md), which refreshes by itself. The public account you picked, or whose deposit code you used as **Metadata**, shows the deposited amount added to its balance.
 
 ## Troubleshooting deposits
 

@@ -8,7 +8,7 @@ steps_layout: flat
 authors: schohy, kashepavadan
 owner: logos
 doc_version: 3
-slug: run-lez-wallet-app-initiate-native-token-transfers
+slug: run-lez-app-initiate-native-token-transfers
 sidebar_position: 1
 ---
 

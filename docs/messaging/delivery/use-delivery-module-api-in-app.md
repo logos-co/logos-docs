@@ -268,6 +268,8 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
    const QString messageHash = r.getString();
    ```
 
+   - A message can be up to 150 KiB (153,600 bytes) on `logos.test`. The limit counts the whole encoded message with its RLN proof, so leave room below it for the content topic and the proof. Every node of the network applies the same limit. For larger data, use a reliable channel (Step 6), or store the data in Logos Storage and send its CID.
+   - The `logos.test` preset sends through the [mix](../../get-started/glossary.md#mix) network when it can, and a mix packet is 4,608 bytes with its headers, which leaves a message less than 4 KB. At the default anonymity level, the node sends a larger message over the plain path instead, without the sender anonymity mix gives.
    - `send()` refuses a message it can't take, with an error and no event: the node isn't started or has no reachable peer, the content topic maps to no shard, 50 sends are already in flight, the RLN epoch budget is spent, or the message is too large. The error text ends with the kind of refusal, for example `(NotConnected)` or `(RateLimited)`. Nothing is queued, so your module decides whether to send again.
    - `send()` doesn't subscribe the node to the content topic. Call `subscribe()` for every topic you want to receive on.
 
@@ -320,6 +322,8 @@ Reliable channels need the full stack, which is what `createNode` mounts by defa
    }
    const QString requestId = r.getString();
    ```
+
+   `channelSend()` splits the payload into segments of up to 100 KiB (102,400 bytes) and sends each segment as its own message, so a channel payload can be larger than the network's 150 KiB limit. A payload that needs more than 256 segments is refused. Each segment spends one message of the RLN budget.
 
 1. Receive channel messages through the `onChannelMessageReceived` subscription. It fires only for the other participants' messages—your own channel sends come back as `channelMessageSent`, not as a received message.
 
@@ -429,10 +433,11 @@ The JSON may be malformed, or an internal initialisation error occurred. Validat
 
 `send()` refused the message, and `getError()` says why. Its text ends with the kind of refusal:
 
+- `(TooLarge)`: the message, with its RLN proof, is over the network's limit of 153,600 bytes. The error gives both sizes, for example `message exceeds the maximum message size: 160012 > 153600 (TooLarge)`. Send a smaller payload, or send it on a reliable channel, which splits it.
 - `(NotConnected)`: the node isn't started or has no reachable peer. Call `start()` first, verify it returned success, and wait for `connectionStateChanged`.
 - `(RateLimited)`: the RLN budget for the current epoch is spent. Send again in the next epoch.
 
-Other refusals are a content topic that maps to no shard, 50 sends already in flight, and a message over the network's size limit. Confirm the content topic follows the [LIP](../../get-started/glossary.md#lip)-23 format. A refused message isn't queued and fires no event, so send it again once the cause is gone.
+Other refusals are a content topic that maps to no shard, and 50 sends already in flight. Confirm the content topic follows the [LIP](../../get-started/glossary.md#lip)-23 format. A refused message isn't queued and fires no event, so send it again once the cause is gone.
 
 ### `messageSent` never fires after a successful `send()`?
 

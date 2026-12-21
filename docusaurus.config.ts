@@ -170,11 +170,11 @@ const config: Config = {
           },
           {
             from: '/run-an-app/lez-wallet-ui/run-lez-wallet-ui-and-initiate-native-token-transfers',
-            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-app-initiate-native-token-transfers',
           },
           {
             from: '/run-an-app/lez-wallet-ui/readme',
-            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-app-initiate-native-token-transfers',
           },
           // run-a-node (-> blockchain / messaging / storage)
           {
@@ -286,7 +286,11 @@ const config: Config = {
           },
           {
             from: '/lez/get-started/run-lez-wallet-ui-and-initiate-native-token-transfers',
-            to: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-app-initiate-native-token-transfers',
+          },
+          {
+            from: '/lez/get-started/run-lez-wallet-app-initiate-native-token-transfers',
+            to: '/lez/get-started/run-lez-app-initiate-native-token-transfers',
           },
           // The plan-and-apply page was rewritten for the LEZ v0.4 actor model.
           {

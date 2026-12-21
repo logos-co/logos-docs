@@ -87,7 +87,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 1. Install the wallet CLI:
 
    ```sh
-   cargo install --path lez/wallet --force
+   cargo install --path lez/wallet --locked --force
    ```
 
 1. Point the wallet at the testnet:
@@ -254,6 +254,7 @@ In this task, wallet account and transfer commands interact with the LEZ's nativ
    ```
 
    - Use `--to` with the recipient's account ID instead of `--to-initial-key` when sending to an account that has already been used.
+   - If the command ends with `Transaction not found in preconfigured amount of blocks`, don't send again: the transaction may still be included. Wait a minute or two, then check the balances in the next step. To make the wallet wait longer, raise `seq_tx_poll_max_blocks` in `wallet_config.json`, for example to `60`.
 
 1. Check sender and recipient balances:
 

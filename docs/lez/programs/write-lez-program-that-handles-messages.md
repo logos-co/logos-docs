@@ -179,7 +179,7 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    export LEE_WALLET_HOME_DIR=~/lez-wallets/local
    mkdir -p $LEE_WALLET_HOME_DIR
    cp lez/wallet/configs/debug/wallet_config.json $LEE_WALLET_HOME_DIR/
-   cargo install --path lez/wallet --force
+   cargo install --path lez/wallet --locked --force
    ```
 
    - Don't use `wallet change-network local` on a new wallet: it records the testnet's block height as the wallet's sync point, so the wallet never sees the private state the runners create on the local chain.

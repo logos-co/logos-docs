@@ -30,7 +30,7 @@ Recovering a wallet from its recovery phrase is not yet supported in the app.
 
 :::info[Prerequisites]
 - [Logos Basecamp installed and running](../../basecamp/install-logos-basecamp.md), version [0.4.1](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.1) or later.
-- [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
+- [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-basecamp.md#step-4-fund-your-node-and-propose-blocks).
 - macOS (Apple silicon) or Linux (x86-64 or ARM64) only.
 :::
 
@@ -86,7 +86,7 @@ To install [packages](../../get-started/glossary.md#package) one by one instead,
 
 A new wallet starts at the latest block, so it has nothing to catch up on. The app then keeps the wallet synced and refreshes the balances by itself. If the wallet falls behind, for example because Basecamp was closed, the badge shows **Syncing** with a percentage, and private accounts and balances may be missing until the sync finishes.
 
-The **EXPLORER · NODE OFFLINE** badge means that no Logos Blockchain node is running in Basecamp. Only the **Explorer** tab needs one.
+The **EXPLORER · NODE OFFLINE** badge means that no Logos Blockchain node is running in Basecamp. The wallet, accounts and **Send** work without one; the **Explorer** tab and bridging in both need it.
 
 After you restart Basecamp and open the app again, the welcome screen asks for the password of the wallet you used last. Enter it and click **Unlock**. To use a different wallet, or to create another one, click **Open another wallet**.
 
@@ -112,14 +112,14 @@ A new wallet starts with one public account and one private account, both empty.
 
     1. Open the **Bridge** tab and select **L1 → LEZ**.
     1. Choose the account that receives the tokens.
-    1. Click **Bridge in Blockchain app**. The Blockchain app opens with your account as the recipient. It must be [installed and running a node](../../blockchain/get-started/run-blockchain-node-from-basecamp.md).
+    1. Click **Bridge in Blockchain app**. Basecamp asks **Use this app?**, with **Blockchain** as the app that answers. Click **Open**, and the Blockchain app opens with your account as the recipient. It must be [installed and running a node](../../blockchain/get-started/run-blockchain-node-from-basecamp.md).
     1. Enter the amount and confirm the deposit, as described in [Bridge to the LEZ](../../blockchain/transfer-tokens/bridge-assets-from-logos-blockchain-to-zone-on-basecamp.md#bridge-to-the-lez).
 
     ![The Bridge tab with L1 to LEZ selected](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-in.png)
 
     ![The Use this app? dialogue that opens the Blockchain app](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/bridge-use-this-app.png)
 
-    **Expected result:** the account's balance on the **Accounts** tab grows by the amount, usually within minutes. The deposit is final after about 10 hours.
+    **Expected result:** the account's balance on the **Accounts** tab grows by the amount, usually within minutes. If it doesn't, don't deposit again: the LEZ then credits the deposit once it's final, which can take 7 to 10 hours.
 
 ## Send a public transfer
 
@@ -154,6 +154,8 @@ The **Explorer** tab reads the LEZ chain from the Logos Blockchain node in Basec
 1.  In the **Sent** notice, click **View in explorer**, or paste the transaction hash into the search field on the **Explorer** tab.
 
     The transfer appears a couple of minutes after you send it, once a block includes it. You can also search by block number, block hash, or account.
+
+    - The first time you use the tab, it has to sync first, which can take 20 minutes or more. Until the badge at the top shows **EXPLORER · UP TO DATE**, a transfer that is already in a block can show `Not in a block yet, or doesn't exist`. Wait for the badge, then click **Check again**.
 
     ![The Explorer tab showing the transfer's details](../assets/run-lez-wallet-ui-and-initiate-native-token-transfers/explorer-transaction.png)
 

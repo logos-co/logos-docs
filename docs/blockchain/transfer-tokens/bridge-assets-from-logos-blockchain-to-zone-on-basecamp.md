@@ -40,7 +40,7 @@ This procedure covers how to lock Logos Blockchain wallet [notes](../../get-star
 
 ## Bridge to the LEZ
 
-These steps start in the Blockchain app. You can also start in the LEZ App: open **Bridge**, select **L1 → LEZ**, choose the receiving account, and click **Bridge in Blockchain app**. The **Bridge** form then opens with **To** already filled in.
+These steps start in the Blockchain app. You can also start in the LEZ App: open **Bridge**, select **L1 → LEZ**, choose the receiving account, and click **Bridge in Blockchain app**. Basecamp asks **Use this app?**: click **Open**. The **Bridge** form then opens with **To** already filled in.
 
 1. Click the **Wallet** tab in the Blockchain app, then click **Bridge** in the left menu.
 
@@ -188,7 +188,7 @@ The module rejected the transaction. Common causes are insufficient funds to cov
 
 ### The deposit does not show up in the LEZ App
 
-- The LEZ sequencer has not credited the deposit yet. It does not wait for the block that includes the deposit to be final, so the credit usually arrives within minutes. Wait, then check that the badge at the top of the LEZ App reads **WALLET · SYNCED**.
+- The LEZ sequencer has not credited the deposit yet. The credit usually arrives within minutes, but some deposits are only credited once the block that includes them is final, which can take 7 to 10 hours. Don't deposit again. Wait, then check that the badge at the top of the LEZ App reads **WALLET · SYNCED**.
 - **Metadata** did not hold the account's deposit code. A deposit with an account ID, or with no metadata, can't be decoded, so the LEZ never credits it, and the notes stay locked. The **Bridge** form fills the deposit code for you.
 - The deposit was sent to a channel other than the LEZ testnet's **Blockchain channel** in [Testnet endpoints](../../get-started/testnet-endpoints.md).
 

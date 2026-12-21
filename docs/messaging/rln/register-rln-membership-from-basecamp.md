@@ -71,6 +71,8 @@ The node first asks one of the network's membership allocators, which grants a m
 
    **Expected result:** within about 15 minutes, **Membership** reads `pending` while the registration confirms, then `active`. **Messages left this epoch** reads `600 / 600`, and a **Membership** hash appears below.
 
+   - An epoch on `logos.test` lasts 600 seconds, so the membership allows the node 600 messages every 10 minutes, or one a second on average.
+
    ![The RLN panel of Delivery Demo showing Membership active, 600 / 600 messages left, and the membership hash](../assets/register-rln-membership-from-basecamp/delivery-demo-membership-active.png)
 
 1. If **Membership** reads `active`, you are done. If it still reads `unknown` after 15 minutes, no allocator granted a membership: continue with [Step 4](#step-4-find-the-payer-initial-key) to fund the registration yourself.

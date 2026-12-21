@@ -20,7 +20,7 @@ sidebar_position: 5
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure shows how to publish a signed Logos Basecamp [app](../../get-started/glossary.md#app) in a package repository of your own, so that anyone can add the repository in Basecamp and install the app from it. Basecamp's default [catalogue](../../get-started/glossary.md#catalogue) is curated, so a repository of your own is how you get people to try an app today.
+This procedure shows how to publish a signed Logos Basecamp [app](../../get-started/glossary.md#app) in a package repository of your own, so that anyone can add the repository in Basecamp and install the app from it. Basecamp's default [catalogue](../../get-started/glossary.md#catalogue) is curated, so a repository of your own is how you get people to try an app.
 
 You sign the app's [package](../../get-started/glossary.md#package) with `lgx` from [`logos-package`](https://github.com/logos-co/logos-package), host the `.lgx` file as a GitHub release asset, and list it in an `index.json` that `index.py` from [`logos-modules-release-tool`](https://github.com/logos-co/logos-modules-release-tool/tree/v1.5) builds. A `logos-repo.json` file names the repository and points Basecamp at the index. For every field of the two files, see the [catalogue format specification](https://github.com/logos-co/logos-modules-release-tool/blob/v1.5/docs/catalog-format.md).
 
@@ -28,7 +28,7 @@ You sign the app's [package](../../get-started/glossary.md#package) with `lgx` f
 
 - A portable `.lgx` package of your app, built with `nix build '.#lgx-portable'`, as in [Build a Logos C++ UI module](./build-a-logos-cpp-ui-module.md). Build one on each platform you want to support.
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version 0.4.1 or later.
-- **Nix** with flakes enabled, to build `lgx`. `logos-package` has no release binaries.
+- **Nix** with flakes enabled.
 - Python 3, to run `index.py`.
 - Git, and a public GitHub repository for the package repository. This page uses `https://github.com/<your-user>/<repo>`: replace `<your-user>` with your GitHub user or organisation, and `<repo>` with the repository's name.
 
@@ -44,7 +44,7 @@ You sign the app's [package](../../get-started/glossary.md#package) with `lgx` f
 
 You create the signing key once and sign every release of the app with it, so that installers can tell its releases come from the same publisher.
 
-1. Build `lgx`:
+1. Build `lgx` from source. `logos-package` has no release binaries.
 
    ```bash
    nix build github:logos-co/logos-package#lgx

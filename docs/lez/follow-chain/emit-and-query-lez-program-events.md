@@ -152,16 +152,27 @@ Each indexer decides at ingest which events to store, through the `event_filter`
 The indexer only ingests finalised blocks, so an event becomes available to query once its block finalises.
 :::
 
-1. Query the bridge's `Deposit` events from block 1 onwards:
+1. Get the last block the indexer has ingested, its tip:
+
+   ```bash
+   TIP=$(curl -s -X POST http://localhost:8779 \
+     -H "Content-Type: application/json" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getLastFinalizedBlockId","params":[]}' | jq .result)
+   echo $TIP
+   ```
+
+   **Expected result:** a block number. `null` means that the indexer hasn't ingested a block yet.
+
+1. Query the bridge's `Deposit` events in the last 1,000 blocks:
 
    ```bash
    curl -s -X POST http://localhost:8779 \
      -H "Content-Type: application/json" \
-     -d '{"jsonrpc":"2.0","id":1,"method":"getEvents","params":[{"from_block":0,"to_block":999,"selector":"cd499ae548cdf23d"}]}' | jq .
+     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getEvents\",\"params\":[{\"from_block\":$((TIP > 999 ? TIP - 999 : 0)),\"to_block\":$TIP,\"selector\":\"cd499ae548cdf23d\"}]}" | jq .
    ```
 
    :::warning
-   Always set `to_block`. Omitted, it defaults to the last block the indexer has ingested, which breaks the 1,000-block span cap as soon as the chain passes block 1,000. Read longer histories in windows of 1,000 blocks.
+   A range may span at most 1,000 blocks, and neither end may be past the indexer's tip. Omitted, `to_block` defaults to the tip, which breaks the span cap if `from_block` is further back. Read longer histories in windows of 1,000 blocks.
    :::
 
    **Expected result:** `result` is an array of event records, empty if no deposit has finalised in the range. Each record has these fields:
@@ -180,7 +191,7 @@ The indexer only ingests finalised blocks, so an event becomes available to quer
    | Field | Description |
    | :--- | :--- |
    | `from_block` | First block to search. Required unless `tx_hash` is set. |
-   | `to_block` | Last block to search. Defaults to the indexer's tip. A range may span at most 1,000 blocks. |
+   | `to_block` | Last block to search. Defaults to the indexer's tip, and can't be past it. A range may span at most 1,000 blocks. |
    | `tx_hash` | Return only this transaction's events. Takes precedence over the block range. |
    | `program_account_id` | Return only events from this program. |
    | `selector` | Return only events with this hex selector. |
@@ -238,9 +249,9 @@ The indexer's filter did not keep the events you asked for, for some or all of t
 
 The block holding the transaction has not finalised yet, or the transaction ran privately. Wait for finalisation and check that the program ran on the public execution path.
 
-### A query fails with `from_block ... exceeds the indexed tip` or `block span ... exceeds the maximum`
+### A query fails with `... exceeds the indexed tip` or `block span ... exceeds the maximum`
 
-The requested range is not one the indexer can serve. `from_block` must not be greater than the last block ingested, and the range may span at most 1,000 blocks, counting both ends. An omitted `to_block` defaults to that last block, so it trips the span cap on any chain past block 1,000. Set both bounds and read longer histories in windows of 1,000 blocks.
+The requested range is not one the indexer can serve. Neither `from_block` nor `to_block` may be greater than the last block ingested, and the range may span at most 1,000 blocks, counting both ends. An omitted `to_block` defaults to that last block, so it trips the span cap on any chain past block 1,000. Set both bounds, with `to_block` no later than the result of `getLastFinalizedBlockId`, and read longer histories in windows of 1,000 blocks.
 
 ### A subscription returns an ID but no notifications arrive
 

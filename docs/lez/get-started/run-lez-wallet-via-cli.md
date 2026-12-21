@@ -42,7 +42,14 @@ For a description of all available `wallet` commands, see the [Wallet commands r
   xcode-select --install
   brew install pkg-config openssl
   ```
- - [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
+- **`r0vm` 3.1**, which the wallet uses to run programs locally and to generate privacy proofs. Restart your shell after the first command:
+
+   ```bash
+   curl -L https://risczero.com/install | bash
+   rzup install r0vm 3.1.0
+   ```
+
+- [A running Logos Blockchain node with funds available for bridging to the LEZ](../../blockchain/get-started/run-blockchain-node-from-cli.md#step-4-mine-tokens-to-fund-your-node).
 :::
 
 ## What to expect
@@ -80,7 +87,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 1. Install the wallet CLI:
 
    ```sh
-   cargo install --path lez/wallet --force
+   cargo install --path lez/wallet --locked --force
    ```
 
 1. Point the wallet at the testnet:
@@ -121,7 +128,7 @@ To try the wallet without testnet tokens, run a standalone sequencer on your mac
 
 In this flow, you create an [account](../../get-started/glossary.md#account), claim testnet funds, send a transfer, and confirm resulting balances.
 
-In this task, wallet account and transfer commands interact with the `authenticated-transfer` [program](../../get-started/glossary.md#program), and sequencer processing determines the resulting account state. Public and [private account](../../get-started/glossary.md#private-account) paths share command patterns, while private paths can include local proof generation.
+In this task, wallet account and transfer commands interact with the LEZ's native token [program](../../get-started/glossary.md#program), and sequencer processing determines the resulting account state. Public and [private account](../../get-started/glossary.md#private-account) paths share command patterns, while private paths can include local proof generation.
 
 ### Create and initialise the sender public account
 
@@ -145,7 +152,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    wallet account get --account-id Public/14TYHiuzKiNR1ydETpr9mJMkjY6jf1hQFZ11d3X8Tc7N
    ```
 
-   You should see `Balance 0, nonce 0` in the output. New accounts start empty and not owned, and you don't need to initialise them: the `authenticated-transfer` program can credit native tokens to any account.
+   You should see `Balance 0, nonce 0` in the output. New accounts start empty, and you don't need to initialise them: the native token program can credit native tokens to any account.
 
 ### Bridge tokens from the Logos Blockchain to fund the sender account
 
@@ -219,7 +226,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    - The fee is paid from the funding key's other notes, not from the note you deposit, so the key must hold another note that covers it. If the call returns `tx_fee(...) exceeds max_tx_fee(...)`, set `<MAX_TX_FEE>` above the `tx_fee` value it shows.
    - To deposit several notes in one transaction, list all their IDs in the second argument. The node accepts up to 255 notes in one deposit. The fee grows with the number of notes: in December 2026, the node quoted about 8,200 for one note, 21,700 for 30 and 55,300 for 100.
 
-1. After the transaction is finalised (about 7 hours on testnet), check the sender account balance:
+1. Check the sender account balance. The LEZ usually credits a deposit within minutes, without waiting for the deposit's block to be final. If the balance is still `0` after that, don't deposit again: the LEZ credits the deposit once its block is final, which takes about 7 hours on the testnet:
 
    ```bash
    wallet account get --account-id <sender_public_account_id>
@@ -247,6 +254,7 @@ In this task, wallet account and transfer commands interact with the `authentica
    ```
 
    - Use `--to` with the recipient's account ID instead of `--to-initial-key` when sending to an account that has already been used.
+   - If the command ends with `Transaction not found in preconfigured amount of blocks`, don't send again: the transaction may still be included. Wait a minute or two, then check the balances in the next step. To make the wallet wait longer, raise `seq_tx_poll_max_blocks` in `wallet_config.json`, for example to `60`.
 
 1. Check sender and recipient balances:
 

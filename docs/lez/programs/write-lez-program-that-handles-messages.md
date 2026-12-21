@@ -79,7 +79,7 @@ Before a program sends messages, it needs to know how to name their receivers.
 
 ## Step 3: Send messages to other programs
 
-A program can send messages to other actors by adding them to its `Response`, with `.send_sync(..)`, `.send_async(..)` or `.send(..)`. It can also emit events with `.event(..)`; see [Emit and query LEZ program events](../follow-chain/emit-and-query-lez-program-events.md). A **synchronous** message is handled in the same transaction, after the sender's handler returns. An **asynchronous** message is handled in a separate transaction later.
+A program can send messages to other actors by adding them to its `Response`, with `.send_sync(..)`, `.send_async(..)` or `.send(..)`. It can also emit events with `.event(..)`; see [Emit and query LEZ program events](../follow-chain/emit-and-query-lez-program-events.md). A **synchronous** message is handled in the same transaction, after the sender's handler returns. An **asynchronous** message is handled in the same transaction if its destination is a public actor that the transaction declares. Otherwise, the chain stores it, and the recipient receives it in a later transaction.
 
 1. Open `simple_tail_call.rs`. It keeps its own actor state unchanged and sends a fixed greeting to the actor named in its message:
 
@@ -179,7 +179,7 @@ Each example ships with a runner in `examples/program_deployment/src/bin` that d
    export LEE_WALLET_HOME_DIR=~/lez-wallets/local
    mkdir -p $LEE_WALLET_HOME_DIR
    cp lez/wallet/configs/debug/wallet_config.json $LEE_WALLET_HOME_DIR/
-   cargo install --path lez/wallet --force
+   cargo install --path lez/wallet --locked --force
    ```
 
    - Don't use `wallet change-network local` on a new wallet: it records the testnet's block height as the wallet's sync point, so the wallet never sees the private state the runners create on the local chain.

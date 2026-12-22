@@ -26,10 +26,10 @@ You sign the app's [package](../../get-started/glossary.md#package) with `lgx` f
 
 :::info[Prerequisites]
 
-- A portable `.lgx` package of your app, built with `nix build '.#lgx-portable'`, as in [Build a Logos C++ UI module](./build-a-logos-cpp-ui-module.md). Build one on each platform you want to support.
+- A portable `.lgx` package of your app, built with `nix build '.#lgx-portable'`. A module from [Build a Logos C++ UI module](./build-a-logos-cpp-ui-module.md) exposes that output through `mkLogosQmlModule`; see the [Module builder Nix API reference](../reference/module-builder-nix-api-reference.md). Build one on each platform you want to support.
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version 0.4.1 or later.
 - **Nix** with flakes enabled.
-- Python 3, to run `index.py`.
+- Python 3.10 or later, to run `index.py`.
 - Git, and a public GitHub repository for the package repository. This page uses `https://github.com/<your-user>/<repo>`: replace `<your-user>` with your GitHub user or organisation, and `<repo>` with the repository's name.
 
 :::
@@ -233,6 +233,10 @@ Anyone who wants your app follows these steps in their own Basecamp.
 ### The app is listed, but installing it fails
 
 The package has no variant for this platform. Basecamp still lists the app and offers to install it, then fails at install ([logos-package-manager-ui#125](https://github.com/logos-co/logos-package-manager-ui/issues/125)). Build the package on every platform you want to support, merge the packages, and sign and publish the merged one, as in [Step 2](#step-2-sign-the-package).
+
+### Installing stops with `This can't be installed.`
+
+The dialogue adds `Uses the name of a Logos package but isn't signed by Logos: <app>`. A release build of Basecamp reserves every package name that Logos's own catalogue holds, and the backend name that goes with it (`<app>_backend`), for packages Logos signed, so **Install** stays disabled. Give your package a name that the official catalogue doesn't publish, in its `metadata.json`, then rebuild, sign and publish it again. A development build doesn't reserve those names, so the block first shows up for the people installing your app.
 
 ### The repository shows `Unreachable` in Settings > Package Repositories
 

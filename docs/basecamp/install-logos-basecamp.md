@@ -97,7 +97,7 @@ Follow the steps below to download Basecamp from the [latest release page](https
 
 1. Open the `.dmg` file and drag `LogosBasecamp.app` into the `Applications` folder.
 
-1. Launch **LogosBasecamp** from the `Applications` folder or Launchpad. The app is signed and notarised by Apple, so macOS only asks you to confirm that you want to open an app downloaded from the internet.
+1. Launch **LogosBasecamp** from the `Applications` folder, from Launchpad (the **Apps** view on macOS 26), or by searching for it with Spotlight. The app is signed and notarised by Apple, so macOS only asks you to confirm that you want to open an app downloaded from the internet.
 
 ### Windows
 
@@ -171,13 +171,15 @@ The first time it starts, Basecamp asks where to download apps from: GitHub, the
 
 Basecamp doesn't tell you when a new release is out, so check the [latest release page](https://github.com/logos-co/logos-basecamp/releases/latest) for a version newer than the one you run. After an update, your profile carries over to the new version, including installed apps and settings, and Basecamp opens straight to the home screen.
 
-1. Quit Basecamp from its system tray icon: right-click the icon and choose **Quit**. Closing the window only hides Basecamp in the tray, and while it runs there, starting the new version brings the old one forward instead, and the Windows installer stops with `Logos Basecamp is still running`. On Windows, the icon may be under the arrow that shows hidden icons.
+1. Quit Basecamp. Closing the window only hides Basecamp, and while it runs hidden, starting the new version brings the old one forward instead, and the Windows installer stops with `Logos Basecamp is still running`.
+    - On Linux and Windows, right-click the Basecamp icon in the system tray and choose **Quit**. On Windows, the icon may be under the arrow that shows hidden icons.
+    - On macOS, click the Basecamp icon in the menu bar and choose **Quit**, or press Cmd+Q while the Basecamp window is in front.
 
 1. Download the new release and check it against its checksum, as in the first two steps for your OS in [Install from a prebuilt release](#install-from-a-prebuilt-release).
 
 1. Replace the old version, depending on your OS:
     - On Linux and WSL, the AppImage file name of each release includes its version and commit. Move the new AppImage to the folder that holds the old one, delete the old one, and run `chmod +x` on the new one, since a download never keeps execute permission. Then start it. Starting it points the app menu entry at the new file.
-    - On macOS, open the new `.dmg` and drag `LogosBasecamp.app` into `Applications`. When Finder asks, choose **Replace**.
+    - On macOS, open the new `.dmg` and drag `LogosBasecamp.app` into `Applications`. When Finder asks, choose **Replace**. Finder may then ask for your Mac account password to remove the old copy, for example when it has read-only files; **Cancel** leaves the old version in place.
     - On Windows, run the new `logos-basecamp-<version>-x86_64-setup.exe` and choose **Install (recommended)**. It upgrades the installed copy in place.
 
     **Expected result:** Basecamp opens to its home screen with your apps still installed.

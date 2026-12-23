@@ -833,6 +833,11 @@ The launcher looks for the `view` entry from `metadata.json` under `src/<viewDir
 
 Reloading works only with the development launcher from Step 10. An installed Logos Basecamp loads UI plugins from its own data directory, so it shows your changes only after you rebuild and reinstall the LGX package.
 
+The QML view runs inside the Basecamp process, on the thread that draws Basecamp's window and every other app. JavaScript in the view that runs for a long time therefore freezes all of Basecamp, not only your app. Keep the view to presentation:
+
+- Do hashing, signing, parsing and other heavy work in the backend, which runs in its own process, and send the view the result.
+- When the view has to work through a long list, do a small part on each tick of a `Timer` instead of all of it in one handler.
+
 ## Next steps
 
 - [Build a Logos module that uses the Chat module API](../../messaging/chat-module/build-logos-module-that-uses-chat-module-api.md)

@@ -281,7 +281,7 @@ Do not call `pow_status` or `pow_claimable_rewards` before the node is `Online`.
     ```
 
 :::info
-Your tokens become eligible for consensus after 3.5 hours. Confirm that your node is participating by checking that `mode` remains `Online` and `height` continues to increase.
+Your tokens become eligible for consensus after one to two [epochs](../../get-started/glossary.md#epoch): about three and a half to seven days on the testnet, where an epoch is 300,000 one-second slots. Confirm that your node is participating by checking that `mode` remains `Online` and `height` continues to increase.
 
 Block proposal is probabilistic. Your node will not propose on every [slot](../../get-started/glossary.md#slot); participation depends on your stake relative to total active stake in the network.
 :::

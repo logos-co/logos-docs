@@ -258,6 +258,7 @@ Do not call `pow_status` or `pow_claimable_rewards` before the node is `Online`.
 
     - Mining is off by default and does not persist across restarts. Run `pow_start_mining` again after every restart, or set `pow.mining.start_on_boot` to `true` in `user_config.yaml` to have the node start mining each time it goes `Online`.
     - Auto-claim starts automatically. You do not need to call `pow_start_auto_claim`.
+    - Once every auto-claim target has reached its threshold, auto-claim and mining both stop, and they stay off even if a balance later falls below its threshold, for example after a transfer or a bridge deposit. To turn them back on, run `pow_start_auto_claim` and then `pow_start_mining`.
     - To have auto-claim pay other keys, set `pow.auto_claim.targets` in `user_config.yaml` and restart the Blockchain module, as described in [Fund the node by mining](../../run-a-node/get-started/run-logos-node-blockchain-storage-delivery.md#fund-the-node-by-mining). To claim the current rewards into one key instead, stop auto-claim with `pow_stop_auto_claim`, then run `logosctl call blockchain_module pow_claim <public-key>`. An empty key, `""`, pays the auto-claim target.
 
 1.  Check the mining and auto-claim status:

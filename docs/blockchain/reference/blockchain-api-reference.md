@@ -902,7 +902,7 @@ Stops PoW mining.
 
 Starts auto-claim. At every tick, the node pays the claimable rewards to the configured target that holds the lowest balance among those still below their threshold.
 
-The node ignores this request if PoW rewards are disabled or if no auto-claim targets are configured. Auto-claim stops itself, and stops mining, when every target has reached its threshold.
+The node ignores this request if PoW rewards are disabled or if no auto-claim targets are configured. Auto-claim stops itself, and stops mining, when every target has reached its threshold. It does not start again when a balance later falls below its threshold: send this request and [`PUT /pow/mining/start`](#put-powminingstart) again.
 
 ### `PUT /pow/auto-claim/stop`
 

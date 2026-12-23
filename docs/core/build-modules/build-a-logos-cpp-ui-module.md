@@ -859,6 +859,8 @@ Headless runs use Qt's `offscreen` platform, where Qt Quick can fall back to dra
 
    **Expected result:** the calculator view from [Step 9](#step-9-build-and-run-the-module) opens and shows **Connected** once the backend is ready.
 
+   ![Logos C++ calculator view in the installed Logos Basecamp, showing Connected](../assets/build-a-logos-cpp-ui-module/calc-cpp-basecamp-installed.png)
+
 
 ## Troubleshooting the C++ UI module build
 

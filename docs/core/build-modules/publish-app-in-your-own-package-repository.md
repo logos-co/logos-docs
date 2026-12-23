@@ -79,7 +79,9 @@ You create the signing key once and sign every release of the app with it, so th
    ./result/bin/lgx sign <app>-<version>.lgx --key <key-name> --name "<your name>" --url "<your-url>"
    ```
 
-   **Expected result:** `Package signed: <app>-<version>.lgx`, followed by the key's `did:jwk:` identifier.
+   **Expected result:**
+
+   
 
 1. Check the signature:
 
@@ -193,15 +195,9 @@ You create the signing key once and sign every release of the app with it, so th
 
    **Expected result:** `logos-repo.json: OK`.
 
-1. Commit `logos-repo.json`, `index.json` and, if the build wrote it, the `icons/` folder, and push them to the `main` branch:
+1. Commit `logos-repo.json`, `index.json` and the `icons/` folder, and push them to the `main` branch:
 
-   ```bash
-   git add logos-repo.json index.json
-   git commit -m "Publish <app> <version>"
-   git push origin main
-   ```
-
-   - If `index.py build` wrote an `icons/` folder, run `git add icons` before you commit.
+   
 
    - Keep `index.json` and `icons/` together. Basecamp looks for each icon at a path relative to `index.json`, so an index hosted elsewhere, for example as a release asset, shows no icons.
 
@@ -223,7 +219,7 @@ Anyone who wants your app follows these steps in their own Basecamp.
 
    **Expected result:** the **Install Package?** dialogue says `Not everything here is from a publisher you trust.` and shows the signer's name and key.
 
-1. Click **Trust & install**.
+1. Click **Trust & install**. The dialogue also offers **Install**, which installs the package this once without trusting the key, so the next package you sign asks again.
 
    - Trusting is per person: the first install from your key asks each person to trust it, in their own Basecamp. Listing the key in `trustedSigners` doesn't trust it for them. After that, packages signed with the same key install without asking.
    - To stop trusting a key, delete it in **Settings > Trusted Publishers**.

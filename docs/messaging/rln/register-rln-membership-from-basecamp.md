@@ -29,6 +29,7 @@ The node first asks one of the network's membership allocators, which grants a m
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version [0.4.0](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.0) or later.
 - Network access to the testnet sequencer [`https://testnet.lez.logos.co/`](https://testnet.lez.logos.co/).
 - Approximately 1 GB free disk for the downloaded module packages.
+- On an x86-64 computer, a CPU with ADX and BMI2 support, such as Intel Broadwell or later, or any AMD Zen. On an older CPU, `rln_lez_module` crashes with `signal 4` as it loads, and the apps that depend on it, such as Delivery Demo, fail to load.
 
 **The following are required only if no allocator grants a membership**
 

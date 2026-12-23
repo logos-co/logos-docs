@@ -34,6 +34,7 @@ You write a core module as one plain C++ class: its public methods are the modul
 - Git
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
+   - To install it for your user only, run the same command without `sudo`. On Linux, the script then installs `logosctl` into `~/.local/bin` and says so if that directory is not on your `PATH`.
    - The Linux build is an AppImage and needs FUSE. If `logosctl` reports `No suitable fusermount binary found on the $PATH`, install it with `sudo apt install fuse3`.
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:

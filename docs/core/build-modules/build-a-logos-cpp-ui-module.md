@@ -821,7 +821,12 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
    node tests/ui-tests.mjs
    ```
 
-   - The app serves its QML inspector on port 3768.
+   - The app serves its QML inspector on port 3768. To run two apps at once, for example one per peer, give each its own port with the `QML_INSPECTOR_PORT` environment variable, and set the same value for its tests.
+   - Only builds made for development have the inspector. Tests can't connect to a released Basecamp.
+
+:::note
+Headless runs use Qt's `offscreen` platform, where Qt Quick can fall back to drawing in software. A `ShaderEffect` isn't drawn then, so shader-drawn parts of a view are missing from a screenshot. Layout, text and clicks work as usual. Check shader-drawn parts in a running app window.
+:::
 
 ## Troubleshooting the C++ UI module build
 

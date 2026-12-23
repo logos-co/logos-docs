@@ -34,6 +34,7 @@ You write a core module as one plain C++ class: its public methods are the modul
 - Git
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
+   - To install it for your user only, run the same command without `sudo`. On Linux, the script then installs `logosctl` into `~/.local/bin` and says so if that directory is not on your `PATH`.
    - The Linux build is an AppImage and needs FUSE. If `logosctl` reports `No suitable fusermount binary found on the $PATH`, install it with `sudo apt install fuse3`.
 - **Nix** with flakes enabled.
    - Install from [nixos.org](https://nixos.org/download.html), then enable flakes:
@@ -79,7 +80,7 @@ The `logos-module-builder` provides a template for each kind of module. The defa
    The template is a complete module named `minimal`. `src/minimal_impl.h` declares its API, two methods (`greet` and `getStatus`) and an event (`greeted`), and the build generates the Qt plugin from it. You replace the `minimal` placeholders with your module's name in Step 2.
 
    :::info
-   The `metadata.json` file is the single source of truth for your module. Read [LGX package format and bundling reference](../reference/lgx-package-format-and-bundling-reference.md) for more details.
+   The `metadata.json` file is the single source of truth for your module. The [Module metadata.json reference](../reference/module-metadata-reference.md) lists its fields. For how they end up in a package, read the [LGX package format and bundling reference](../reference/lgx-package-format-and-bundling-reference.md).
    :::
 
 ## Step 2: Adapt the template for your module
@@ -110,7 +111,9 @@ Rename the `minimal` placeholders in the generated files to your module's name, 
 
 1. Replace the example methods and event in `src/<module-name>_impl.h` and `src/<module-name>_impl.cpp` with your own, or keep them for now to follow the examples in this procedure.
    - Every `public` method is part of the module's API. Use the parameter and return types in the table in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-3-configure-the-logos-module), for example `int64_t` and `std::string`, not `int` or `QString`.
+   - To keep files between runs, use the folder that `instancePersistencePath()` returns. `LogosModuleContext` provides it, and it is set from `onContextReady()` on. In Basecamp, it is `module_data/<module-name>/<instance-id>/` in the [base directory](../../build-an-app/scaffold/reference/logos-scaffold-basecamp-configuration-reference.md#base-directory). It is empty when the module runs outside a host. Don't write into the folder that the module is installed in: Basecamp refuses to load a module whose installed files have changed.
    - A `///` comment directly above a method or event becomes its description, which `lm`, `logosctl module show` and Logos Basecamp display.
+   - Return from each method quickly. By default, a module handles one call at a time, and every other call waits. See [Calls to the module wait while another call runs](#calls-to-the-module-wait-while-another-call-runs).
 
 :::tip
 Run `grep -ri "minimal" .` after editing to catch any remaining placeholder references (`minimal`, `Minimal`, `MinimalImpl`) before building.
@@ -281,13 +284,14 @@ The `manifest.json` is auto-generated from your module's `metadata.json` by the 
 
 Windows packages are cross-compiled: Nix runs on Linux and targets `x86_64-windows`. On a Windows machine, that Linux is WSL2. The result installs with the Windows build of `logosctl`.
 
-1. Set up WSL2 with Ubuntu. In PowerShell, run:
+1. Set up WSL2 with Ubuntu. Open PowerShell as administrator (right-click **Windows PowerShell** or **Terminal** in the Start menu, then **Run as administrator**), and run:
 
    ```powershell
    wsl --install -d Ubuntu-24.04
    ```
 
-   - Restart Windows if prompted, then open **Ubuntu 24.04** from the Start menu and create your Linux user.
+   - On a computer without WSL, the first run installs WSL itself and asks you to restart Windows.
+   - After the restart, open **Ubuntu 24.04** from the Start menu and create your Linux user. If it is not in the Start menu, run the same command again in an administrator PowerShell: this run installs the Ubuntu distribution.
    - WSL2 needs hardware virtualisation. If Windows itself runs in a virtual machine, enable nested virtualisation for that VM.
 
 1. In the Ubuntu terminal, install Nix and open a new terminal afterwards:
@@ -486,6 +490,14 @@ Try running the [Blockchain module](../../blockchain/get-started/run-blockchain-
 ### Known constraints
 
 A single `logosctl` daemon instance supports only one instance of a module, so all dependent apps share that state. To run multiple independent instances from the CLI, start separate daemons under separate sessions (`logosctl daemon start --config-dir <dir>` for each), so each gets its own installed modules and state. From Logos Basecamp, start separate instances with their own user directories (`--user-dir`); each one runs its own embedded runtime and module instances in isolation.
+
+### Calls to the module wait while another call runs
+
+By default, a module runs one method at a time on its event loop. A method that takes seconds, for example because it waits for a download or a child process, holds back every other call to the module until it returns. To callers, the module looks as if it has stopped answering.
+
+- Start long work and return at once. Report the result with an event, or let the caller ask for it with a second, quick method.
+- Start a child process without waiting for it to finish.
+- If methods have to overlap, set `"concurrency": "multi"` in `metadata.json`, as [Build a CLI app that uses the Storage API](../../storage/build-app/build-cli-app-that-uses-storage-api.md) does. Calls then run on worker threads, so the class has to be safe for concurrent calls.
 
 ### Nix reports an "experimental features" error
 

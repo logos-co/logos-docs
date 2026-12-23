@@ -172,6 +172,9 @@ Add `onContextReady()` to the backend the template scaffolded, and arm the deliv
 
        delivery.onConnectionStateChanged([](QString status, qint64 timestamp) {});
 
+       // start() only dispatches the start. This event carries the outcome.
+       delivery.onNodeStarted([](bool success, QString message, qint64 timestamp) {});
+
        delivery.onMessageReceived(
            [this](QString messageHash, QString contentTopic, QByteArray payload,
                   QString source, qint64 timestamp) {
@@ -202,10 +205,10 @@ Add `onContextReady()` to the backend the template scaffolded, and arm the deliv
 
 ## Step 4: Create and start the node
 
-`createNode` builds the node from a JSON configuration and `start()` connects it to the network. Both are synchronous and return a `LogosResult`—always check `success` before continuing and surface `getError()` on failure.
+`createNode` builds the node from a JSON configuration and `start()` connects it to the network. Both return a `LogosResult`—always check `success` before continuing and surface `getError()` on failure. `createNode` returns once the node is built. `start()` returns as soon as the start is dispatched, and the `nodeStarted` event reports whether it worked.
 
 :::info
-The node is a singleton per Logos Core instance: call `createNode` exactly once per context, and expect the node to already exist when another module created it first.
+The node is a singleton per Logos Core instance, so another module may have created it first. `createNode` then fails with `Context already initialized`. Treat that error as "use the node that exists": call `getNodeInfo("IsRunning")`, and call `start()` only if it doesn't return `true`. The node keeps the configuration it was created with, so it can be on another network than the preset you passed.
 :::
 
 1. Initialise the node with `createNode`. For a complete list of node configuration keys, see [`createNode`](../reference/delivery-module-api-reference.md#createNode) in the Delivery module API reference. The snippet continues `onContextReady()` after the Step 3 subscriptions, so it reuses the `delivery` reference declared there.
@@ -234,7 +237,7 @@ The node is a singleton per Logos Core instance: call `createNode` exactly once 
    }
    ```
 
-   The node is not connected the moment `start()` returns. Wait for `connectionStateChanged` before sending on either API.
+   The node is neither started nor connected the moment `start()` returns. Wait for `nodeStarted` with `success` set to `true` before you call `subscribe()`, and for `connectionStateChanged` before sending on either API.
 
    - On `logos.test`, `createNode` also brings up RLN in the background and returns without waiting. Follow it with `delivery.rlnState()`, or arm the event alongside the other subscriptions in [Step 3](#step-3-subscribe-to-events-in-your-backend) with `delivery.onRlnStateChanged([](QString state, QString message, qint64 timestamp) {});`. The state moves from `Disabled` through `Initializing` to `Ready` or `Failed`.
    - The `logos.test` preset also routes sends through the [mix](../../get-started/glossary.md#mix) network when it can, and Mix proves with RLN too. Wait for `Ready` before the first `start()` there, or the start can fail.
@@ -255,7 +258,7 @@ The Messaging API is publish/subscribe on a [content topic](../../get-started/gl
    ```
 
    :::note
-   The topic doesn't have to be known up front. You can subscribe at any point after `start()`, for example to a per-session topic your module derives from an on-chain event. Live relay only delivers messages published after the subscription takes effect. However, note that historical messages from topics subscribed to during a Delivery node's initial Store "catch-up" period are also delivered as part of the catch-up process.
+   The topic doesn't have to be known up front. You can subscribe at any point after `nodeStarted`, for example to a per-session topic your module derives from an on-chain event. Live relay only delivers messages published after the subscription takes effect. However, note that historical messages from topics subscribed to during a Delivery node's initial Store "catch-up" period are also delivered as part of the catch-up process.
    :::
 
    Calling `subscribe()` on a topic the node already subscribes to succeeds and changes nothing, so you can repeat the call—after a module reload, for example—without tracking subscriptions yourself.
@@ -459,6 +462,10 @@ On `logos.test`, check RLN too:
 
 `delivery_module` requires `rln_module`, `rln_lez_module` and `membership_allocation_client_module`, on every network. A build made as in [Step 2](#step-2-declare-delivery_module-as-a-dependency) bundles them. A host you install packages into yourself needs all three installed next to `delivery_module`.
 
+### `subscribe()` returns `node is not started`?
+
+`start()` was dispatched, but the node is still starting, which can take several seconds. Wait for `nodeStarted`, then subscribe. If another module started the node before yours loaded, you don't receive that event, so check `getNodeInfo("IsRunning")` instead.
+
 ### `messageReceived` never fires?
 
 `subscribe()` was not called before messages were sent, or the payload was sent on a different content topic. It also never fires on the node that sent the message, and `send()` doesn't subscribe the node to the topic. Call `subscribe(topic)` before any messages are sent on that topic. Live relay doesn't replay messages published before you subscribed, which matters most for topics your module subscribes to at runtime (see [Step 5](#step-5-use-the-messaging-api)).
@@ -485,6 +492,6 @@ The node was created as kernel-only (`"entryLayer": "kernel"`). Reliable channel
 
 Both instances bound the same port. With the layered config (`mode`, `preset`, and the `*Overrides` objects only), ports default to `0` and the OS assigns a free one per instance. Adding any other top-level key switches the config to the legacy flat shape, whose kernel defaults pin port `60000`. Keep the config layered, or assign distinct explicit port values per instance.
 
-### `createNode` succeeds but a second call without `stop()` causes undefined behaviour?
+### `createNode` returns `Context already initialized`?
 
-`createNode` must be called exactly once per context. Call `stop()` and destroy the context before calling `createNode` again.
+The node already exists, created by your module or by another one. Use it as [Step 4](#step-4-create-and-start-the-node) describes.

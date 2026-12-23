@@ -44,6 +44,8 @@ Sections follow the development loop: setup, capturing modules, building and ins
 | `file '…/logos_…' has an unsupported type` during a build | [Builds fail after the first launch](#builds-fail-after-the-first-launch) |
 | A rebuilt module behaves as if nothing changed | [Your change is not visible after a rebuild](#your-change-is-not-visible-after-a-rebuild) |
 | A module you installed is missing from Basecamp | [An installed module is missing](#an-installed-module-is-missing) |
+| `Refusing to load <module> - its files were modified or damaged since it was installed` | [Basecamp refuses to load an installed module](#basecamp-refuses-to-load-an-installed-module) |
+| `Refusing to load <module> - its manifest carries no content hashes` | [Basecamp refuses to load an installed module](#basecamp-refuses-to-load-an-installed-module) |
 | `Invalid null URL`, or a QML singleton holding the wrong values | [A QML type or singleton resolves to the wrong module](#a-qml-type-or-singleton-resolves-to-the-wrong-module) |
 | Two instances share identity or crash together | [Two instances collide](#two-instances-collide) |
 | Two macOS profiles share modules and identity despite isolation | [Profiles share state on macOS](#profiles-share-state-on-macos) |
@@ -306,6 +308,26 @@ lgs basecamp paths alice --json
 ```
 
 Also check that the module was captured at all. `lgs basecamp modules --show` prints the set that `install` and `launch` act on; a module missing from that table is never installed.
+
+## Basecamp refuses to load an installed module
+
+**Symptom.** The module is installed and listed, but it does not open. The Basecamp log shows one of these lines:
+
+```text
+Refusing to load <module> - its files were modified or damaged since it was installed
+Refusing to load <module> - its manifest carries no content hashes
+```
+
+**Cause.** Before Basecamp loads a module, it checks the files in the module's install directory against the content hashes in the `manifest.json` beside them.
+
+- `its files were modified or damaged since it was installed` means that a file in the install directory was changed, added, or removed after the install. During development, the usual causes are an installed file that you edited in place, for example a QML file under `plugins/<module>/`, and a module that writes a cache or settings file into its own install directory. Such a module loads once, writes the file, and is refused on the next load.
+- `its manifest carries no content hashes` means that the directory does not come from an installed `.lgx` package, for example because you copied the files in by hand.
+
+**Fix.** Reinstall the package, then remove the cause:
+
+- To try a change, rebuild and reinstall the `.lgx`, or use a loop that needs no install. See [Iterate on a source change](../get-started/develop-a-logos-module-with-logos-scaffold.md#step-5-iterate-on-a-source-change).
+- Never write into `plugins/<module>/` or `modules/<module>/`. Basecamp gives each module a data folder of its own under `module_data/` in the [base directory](../reference/logos-scaffold-basecamp-configuration-reference.md#base-directory).
+- Install only `.lgx` packages, as in [Build and install the module](../get-started/develop-a-logos-module-with-logos-scaffold.md#step-3-build-and-install-the-module). A package without hashes already fails at install time. See [Install fails with `Missing content hashes in manifest`](#install-fails-with-missing-content-hashes-in-manifest).
 
 ## A QML type or singleton resolves to the wrong module
 

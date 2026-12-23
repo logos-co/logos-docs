@@ -4,8 +4,9 @@
 # Downloads a pinned logosctl release for the host OS/arch and installs it.
 # Works on Linux (x86_64/aarch64) and macOS (Apple Silicon); on Windows, use
 # install-logosctl.ps1. To move to a newer build, bump LOGOSCTL_TAG below.
-#   Linux: installed to /usr/local/bin/logosctl (needs write access there,
-#          e.g. run as root or via sudo — the same assumption the doc makes).
+#   Linux: installed to /usr/local/bin/logosctl when that is writable (run as
+#          root or via sudo), otherwise to ~/.local/bin/logosctl. Set
+#          LOGOSCTL_BIN_DIR to choose another directory.
 #   macOS: installed to ~/.local/logosctl, and PATH is updated in ~/.zshrc.
 set -eu
 
@@ -32,10 +33,22 @@ tar -xzf "$tmp/logosctl-$platform.tar.gz" -C "$tmp"
 
 case "$platform" in
   *-linux)
-    echo "Installing to /usr/local/bin/logosctl ..."
+    if [ -n "${LOGOSCTL_BIN_DIR:-}" ]; then
+      bindir=$LOGOSCTL_BIN_DIR
+    elif [ -w /usr/local/bin ]; then
+      bindir=/usr/local/bin
+    else
+      bindir=$HOME/.local/bin
+    fi
+    mkdir -p "$bindir"
+    echo "Installing to $bindir/logosctl ..."
     appimage=$(ls "$tmp"/logosctl-*.AppImage)
-    install -m755 "$appimage" /usr/local/bin/logosctl
-    echo "Done. logosctl is on PATH via /usr/local/bin."
+    install -m755 "$appimage" "$bindir/logosctl"
+    case ":$PATH:" in
+      *":$bindir:"*) echo "Done. logosctl is on PATH via $bindir." ;;
+      *) echo "Done. $bindir is not on PATH: add it, for example with"
+         echo "  echo 'export PATH=\"$bindir:\$PATH\"' >> ~/.bashrc" ;;
+    esac
     ;;
   *-macos)
     dest="$HOME/.local/logosctl"

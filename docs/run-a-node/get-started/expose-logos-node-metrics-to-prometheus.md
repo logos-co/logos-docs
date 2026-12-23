@@ -204,7 +204,18 @@ The metrics server listens on all network interfaces, not only on `127.0.0.1`. T
 
 1. Add a scrape job for the node to your Prometheus configuration (`prometheus.yml`). Add it as a new item under the existing `scrape_configs:` key. A second `scrape_configs:` key makes Prometheus reject the file. Replace `<node-address>` with `127.0.0.1` if Prometheus runs on the node, or with the node's private address otherwise:
 
-   
+   ```yaml
+   scrape_configs:
+     # ...your existing jobs...
+     - job_name: logos-node
+       scrape_interval: 15s
+       metrics_path: /metrics
+       static_configs:
+         - targets: ["<node-address>:9464"]
+   ```
+
+   - `job_name` is the `job` label on every series from the node. The queries below use `logos-node`.
+   - `metrics_path` is the Prometheus default, shown because the endpoint also serves `/health`.
 
 1. Reload or restart Prometheus so it reads the new job.
 

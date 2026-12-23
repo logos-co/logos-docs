@@ -51,6 +51,10 @@ You write two things: a `.rep` file, the contract between the view and the backe
    - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
 :::
 
+:::note[Windows]
+To build a core module on Windows, see [Build a Windows package](build-and-run-a-logos-core-module.md#build-a-windows-package).
+:::
+
 ## What to expect
 
 - You can build a `calc_ui_cpp` module whose C++ backend runs in its own process, and run it in Logos Basecamp's standalone mode with `nix run`.
@@ -818,7 +822,12 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
    node tests/ui-tests.mjs
    ```
 
-   - The app serves its QML inspector on port 3768.
+   - The app serves its QML inspector on port 3768. To run two apps at once, for example one per peer, give each its own port with the `QML_INSPECTOR_PORT` environment variable, and set the same value for its tests.
+   - Only builds made for development have the inspector. Tests can't connect to a released Basecamp.
+
+:::note
+Headless runs use Qt's `offscreen` platform, where Qt Quick can fall back to drawing in software. A `ShaderEffect` isn't drawn then, so shader-drawn parts of a view are missing from a screenshot. Layout, text and clicks work as usual. Check shader-drawn parts in a running app window.
+:::
 
 ## Step 12: Install the module in Logos Basecamp
 
@@ -857,13 +866,68 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
 
 Confirm that `../logos-calc-module/lib/libcalc.so` (Linux) or `../logos-calc-module/lib/libcalc.dylib` (macOS) exists, and that `flake.lock` was updated with `nix flake update --override-input calc_module path:../logos-calc-module`. A missing library or a lock that still holds the placeholder path is the most common cause.
 
+### An `import` fails with `module "…" is not installed`
+
+Basecamp runs the view in a sandboxed QML engine. In Basecamp 0.4.2, which ships Qt 6.9.2, a view can import only these Qt modules and their submodules:
+
+| Module | Examples of what it offers |
+|:---|:---|
+| `QtQuick` | `QtQuick.Controls`, `QtQuick.Layouts`, `QtQuick.Effects`, `QtQuick.Shapes`, `QtQuick.Particles`, and types such as `Canvas`, `ShaderEffect` and `AnimatedImage` |
+| `QtQml` | `Timer`, `Connections`, `QtQml.Models` |
+| `QtCore` | `Settings`, `StandardPaths` |
+| `Qt.labs.folderlistmodel` | `FolderListModel` |
+| `Qt.labs.qmlmodels` | `TableModel`, `DelegateChooser` |
+
+The view can also import the Logos Design System modules from [Step 7](#step-7-use-the-logos-design-system-in-your-qml-optional), and the QML and JavaScript files in its own folder.
+
+Every other Qt module fails with `module "<name>" is not installed`, even if it is installed on your computer. That includes `QtQuick3D`, `QtMultimedia`, `QtWebEngine`, `QtWebView`, `Qt.labs.settings` and `Qt.labs.platform`. Plan the view around it:
+
+- **3D scenes:** draw with a `ShaderEffect`, `Canvas` or `QtQuick.Shapes`. A `ShaderEffect` loads compiled `.qsb` files. Make them with the `qsb` tool of the Qt version that Basecamp ships, and package them with the view.
+- **Sound and video:** the view can't play them. Play sound from the backend. `AnimatedImage` and `AnimatedSprite` show frame animations.
+- **Native code:** a `qmldir` with a `plugin` line in the module is rejected. Put C++ code in the backend.
+
 ### The development launcher doesn't find your QML
 
 The launcher looks for the `view` entry from `metadata.json` under `src/<viewDir>/`, then under `<viewDir>/`. If your project is laid out differently, set `DEV_QML_PATH` to the directory that contains the entry file itself, here `Main.qml`, not a parent directory.
 
+### An image from the backend does not show in the view
+
+A view can load images only from its own install folder. An `Image` whose `source` is a `file:` path elsewhere, an `http:` address or a `data:` URL stays empty. Don't save the picture into the install folder instead: its files then no longer match the installed package, and Basecamp refuses to load the module.
+
+To show a picture that doesn't ship with the module, such as a cover or an avatar, let the backend return it as a `data:image/png;base64,…` or `data:image/jpeg;base64,…` string. Basecamp 0.4.1 and later give each view a `SandboxImages` object, which turns that string into a source that an `Image` accepts:
+
+```qml
+Image {
+    id: photo
+
+    property string dataUrl: ""
+    property string held: ""
+
+    onDataUrlChanged: {
+        const next = dataUrl ? SandboxImages.sourceFor(dataUrl) : ""
+        if (held && held !== next)
+            SandboxImages.release(held)
+        held = next
+        source = next
+    }
+    Component.onDestruction: if (held) SandboxImages.release(held)
+}
+```
+
+- `sourceFor()` returns an empty string when it refuses the picture: another format, a picture that is too large, or a budget that is used up. It doesn't decode the picture, so a damaged one fails later, with `status` set to `Image.Error`.
+- The same `data:` URL always gives the same source, and one `release()` frees it for every `Image` that uses it. If several items show one picture, release it after the last one is gone.
+- Only the view that asked for a source can use it.
+
+In Basecamp 0.4.2, one picture can have up to 6 MB compressed, 4096 pixels per side and 16 megapixels. One app can hold 4096 pictures, with 64 MB compressed and 64 MB decoded.
+
 ### Known constraints
 
 Reloading works only with the development launcher from Step 10. An installed Logos Basecamp loads UI plugins from its own data directory, so it shows your changes only after you rebuild and reinstall the LGX package.
+
+The QML view runs inside the Basecamp process, on the thread that draws Basecamp's window and every other app. JavaScript in the view that runs for a long time therefore freezes all of Basecamp, not only your app. Keep the view to presentation:
+
+- Do hashing, signing, parsing and other heavy work in the backend, which runs in its own process, and send the view the result.
+- When the view has to work through a long list, do a small part on each tick of a `Timer` instead of all of it in one handler.
 
 ## Next steps
 

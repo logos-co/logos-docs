@@ -132,6 +132,8 @@ Scaffold creates the directory with mode `0700` before it touches the profile, a
 
 Basecamp keeps its installed modules, UI plugins, per-module state, and logs in one base directory, with `modules/`, `plugins/`, `module_data/`, and `logs/` inside it. `logs/` holds one file per launch plus a `basecamp.log` link to the newest.
 
+Inside `module_data/`, each module instance has a folder of its own, `module_data/<module-name>/<instance-id>/`. This is the folder that a module gets from `instancePersistencePath()`. For example, the Storage module keeps its `config.json` in `module_data/storage_module/<instance-id>/`.
+
 | How Basecamp runs | Base directory |
 |:---|:---|
 | Through `lgs basecamp launch` | `<profile-dir>/xdg-data/Logos/LogosBasecamp`, with `Dev` appended for a development build |

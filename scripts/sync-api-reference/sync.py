@@ -120,6 +120,15 @@ SOURCES = {
         'title': 'Module builder Nix API reference',
         'subtitle': 'Look up the Nix functions logos-module-builder provides for building modules.',
     },
+    'module-builder-metadata': {
+        'kind': 'markdown',
+        'repo': 'logos-co/logos-module-builder',
+        'page': 'docs/configuration.md',
+        'product': 'core',
+        'out': 'docs/core/reference/module-metadata-reference.md',
+        'title': 'Module metadata.json reference',
+        'subtitle': 'Look up the fields of a module\'s metadata.json and what the build does with them.',
+    },
     'lez-sequencer-rpc': {
         'kind': 'jsonrpsee',
         'repo': 'logos-blockchain/logos-execution-zone',

@@ -102,7 +102,7 @@ module.exports = [
     id: 'mixnet',
     title: 'Mixnet',
     description: 'The Logos mix network, which hides who talks to whom from network observers.',
-    use_cases: ['send anonymised messages over the mix network'],
+    use_cases: ['run a local Mix network of Storage nodes and download a file through it'],
   },
   {
     id: 'peer-discovery',

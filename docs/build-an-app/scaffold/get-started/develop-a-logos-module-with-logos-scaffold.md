@@ -45,6 +45,10 @@ This document is accurate for **Testnet v0.4.0**.
 - A graphical environment. Basecamp is a desktop application.
 :::
 
+:::note[Windows]
+To build a core module on Windows, follow [Build a Windows package](../../../core/build-modules/build-and-run-a-logos-core-module.md#build-a-windows-package) instead.
+:::
+
 ## What to expect
 
 - You can build your module and run it in isolated Basecamp profiles.

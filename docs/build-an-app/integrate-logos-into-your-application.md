@@ -110,7 +110,8 @@ Storage and Delivery follow the same pattern without a wallet: an application ca
 | :----------------------------------- | :---------- |
 | Linux and macOS desktop, in Basecamp | Available   |
 | Linux server, with `logosctl`        | Available   |
-| Windows                              | In progress |
+| Windows desktop, in Basecamp         | Partly available: not every module has a Windows build yet. See [Apps available on Windows](../basecamp/install-logos-basecamp.md#windows) |
+| Building modules on Windows          | Core modules, cross-compiled in WSL2. See [Build a Windows package](../core/build-modules/build-and-run-a-logos-core-module.md#build-a-windows-package) |
 | Android and iOS, in Basecamp         | In progress |
 
 ### Start building

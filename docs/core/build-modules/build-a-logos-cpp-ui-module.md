@@ -829,6 +829,36 @@ Confirm that `../logos-calc-module/lib/libcalc.so` (Linux) or `../logos-calc-mod
 
 The launcher looks for the `view` entry from `metadata.json` under `src/<viewDir>/`, then under `<viewDir>/`. If your project is laid out differently, set `DEV_QML_PATH` to the directory that contains the entry file itself, here `Main.qml`, not a parent directory.
 
+### An image from the backend does not show in the view
+
+A view can load images only from its own install folder. An `Image` whose `source` is a `file:` path elsewhere, an `http:` address or a `data:` URL stays empty. Don't save the picture into the install folder instead: its files then no longer match the installed package, and Basecamp refuses to load the module.
+
+To show a picture that doesn't ship with the module, such as a cover or an avatar, let the backend return it as a `data:image/png;base64,…` or `data:image/jpeg;base64,…` string. Basecamp 0.4.1 and later give each view a `SandboxImages` object, which turns that string into a source that an `Image` accepts:
+
+```qml
+Image {
+    id: photo
+
+    property string dataUrl: ""
+    property string held: ""
+
+    onDataUrlChanged: {
+        const next = dataUrl ? SandboxImages.sourceFor(dataUrl) : ""
+        if (held && held !== next)
+            SandboxImages.release(held)
+        held = next
+        source = next
+    }
+    Component.onDestruction: if (held) SandboxImages.release(held)
+}
+```
+
+- `sourceFor()` returns an empty string when it refuses the picture: another format, a picture that is too large, or a budget that is used up. It doesn't decode the picture, so a damaged one fails later, with `status` set to `Image.Error`.
+- The same `data:` URL always gives the same source, and one `release()` frees it for every `Image` that uses it. If several items show one picture, release it after the last one is gone.
+- Only the view that asked for a source can use it.
+
+In Basecamp 0.4.2, one picture can have up to 6 MB compressed, 4096 pixels per side and 16 megapixels. One app can hold 4096 pictures, with 64 MB compressed and 64 MB decoded.
+
 ### Known constraints
 
 Reloading works only with the development launcher from Step 10. An installed Logos Basecamp loads UI plugins from its own data directory, so it shows your changes only after you rebuild and reinstall the LGX package.

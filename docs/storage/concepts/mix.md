@@ -70,3 +70,12 @@ When using `nat:auto`, the node first needs to get a reachability status,
 `Reachable` or `Unreachable`, before it can do private downloads. See
 [Connectivity](./connectivity.md) for details.
 :::
+
+## What to expect from a private download
+
+A private download travels through several relays, so it behaves differently from a normal one:
+
+- **It takes longer.** A small file can take tens of seconds instead of a few, and a larger one several minutes. Show progress, and don't treat a quiet minute as a failure.
+- **It isn't available right after the node starts.** Until the node has connected to enough relays, the call can fail with `Failed to start download.`, sometimes only after 30 seconds. Wait, then try again. The same error also covers other causes, for example a CID that no node provides, so give up after a few tries.
+- **It doesn't turn into a normal download.** With Mix off, a private download fails. If your app then offers a normal download, tell the user that it reveals who is asking.
+- **You can ask again.** If a download stops before the end, `storageDownloadDone` carries `"success": false`. Call the download again with the same CID, still with `isPrivate=true` and `advertise=false`.

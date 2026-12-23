@@ -387,6 +387,8 @@ Because the node is shared by every module on the host, `stop()` also ends the t
    nix run
    ```
 
+   `nix run` starts Basecamp from its `master` branch (`github:logos-co/logos-basecamp#dev`), because `logos-module-builder` doesn't pin a Basecamp. To run a release instead, set `LOGOS_BASECAMP`, for example `LOGOS_BASECAMP=github:logos-co/logos-basecamp/0.4.2 nix run`.
+
 1. Package as `.lgx` for installation into a released `logos-basecamp`:
 
    ```sh

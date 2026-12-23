@@ -391,6 +391,8 @@ A group conversation starts with its creator as the only member. Unlike a [direc
    nix build '.#lgx-portable'    # package as .lgx for installation into a released logos-basecamp
    ```
 
+   `nix run` starts Basecamp from its `master` branch (`github:logos-co/logos-basecamp#dev`), because `logos-module-builder` doesn't pin a Basecamp. To run a release instead, set `LOGOS_BASECAMP`, for example `LOGOS_BASECAMP=github:logos-co/logos-basecamp/0.4.2 nix run`.
+
    `nix build .#lgx` builds the development variant (for example `linux-amd64-dev`), which only a development build of Basecamp accepts.
 
 ## Step 9: Verify a two-instance direct exchange

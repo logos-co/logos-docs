@@ -29,7 +29,6 @@ You write two things: a `.rep` file, the contract between the view and the backe
 - A supported OS:
    - Linux x86_64 or aarch64
    - macOS arm64 (Apple Silicon)
-   - This guide hasn't been checked on Windows or in WSL2.
 - The `logos-calc-module` project from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md), with its shared library built in `logos-calc-module/lib/`. You create this guide's project next to it.
 - Basic familiarity with [QML](https://doc.qt.io/qt-6/qmlapplications.html).
 - **Nix** with flakes enabled.

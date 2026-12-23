@@ -24,7 +24,7 @@ This document is accurate for **Testnet v0.4.0**.
 
 :::info[Prerequisites]
 
-- Linux (x86_64 or aarch64) or macOS (arm64 or x86_64). Scaffold is Unix-only: it doesn't run on Windows itself, and this guide hasn't been checked in WSL2.
+- Linux (x86_64 or aarch64) or macOS (arm64 or x86_64). Scaffold is Unix-only.
 - [Nix](https://nixos.org/download.html) with flakes enabled. Required by every `basecamp` subcommand.
 - `git`, and Rust 1.85 or newer with `cargo`, to install scaffold.
 - The Unix process helpers `lsof`, `ps`, and `kill`, which scaffold uses to track the processes it starts.

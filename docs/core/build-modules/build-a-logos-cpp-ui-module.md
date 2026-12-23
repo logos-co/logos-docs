@@ -51,6 +51,10 @@ You write two things: a `.rep` file, the contract between the view and the backe
    - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
 :::
 
+:::note[Windows]
+To build a core module on Windows, see [Build a Windows package](build-and-run-a-logos-core-module.md#build-a-windows-package).
+:::
+
 ## What to expect
 
 - You can build a `calc_ui_cpp` module whose C++ backend runs in its own process, and run it in Logos Basecamp's standalone mode with `nix run`.

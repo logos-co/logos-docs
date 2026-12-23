@@ -282,13 +282,14 @@ The `manifest.json` is auto-generated from your module's `metadata.json` by the 
 
 Windows packages are cross-compiled: Nix runs on Linux and targets `x86_64-windows`. On a Windows machine, that Linux is WSL2. The result installs with the Windows build of `logosctl`.
 
-1. Set up WSL2 with Ubuntu. In PowerShell, run:
+1. Set up WSL2 with Ubuntu. Open PowerShell as administrator (right-click **Windows PowerShell** or **Terminal** in the Start menu, then **Run as administrator**), and run:
 
    ```powershell
    wsl --install -d Ubuntu-24.04
    ```
 
-   - Restart Windows if prompted, then open **Ubuntu 24.04** from the Start menu and create your Linux user.
+   - On a computer without WSL, the first run installs WSL itself and asks you to restart Windows.
+   - After the restart, open **Ubuntu 24.04** from the Start menu and create your Linux user. If it is not in the Start menu, run the same command again in an administrator PowerShell: this run installs the Ubuntu distribution.
    - WSL2 needs hardware virtualisation. If Windows itself runs in a virtual machine, enable nested virtualisation for that VM.
 
 1. In the Ubuntu terminal, install Nix and open a new terminal afterwards:

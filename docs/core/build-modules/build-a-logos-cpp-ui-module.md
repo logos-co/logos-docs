@@ -829,6 +829,26 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
 
 Confirm that `../logos-calc-module/lib/libcalc.so` (Linux) or `../logos-calc-module/lib/libcalc.dylib` (macOS) exists, and that `flake.lock` was updated with `nix flake update --override-input calc_module path:../logos-calc-module`. A missing library or a lock that still holds the placeholder path is the most common cause.
 
+### An `import` fails with `module "…" is not installed`
+
+Basecamp runs the view in a sandboxed QML engine. In Basecamp 0.4.2, which ships Qt 6.9.2, a view can import only these Qt modules and their submodules:
+
+| Module | Examples of what it offers |
+|:---|:---|
+| `QtQuick` | `QtQuick.Controls`, `QtQuick.Layouts`, `QtQuick.Effects`, `QtQuick.Shapes`, `QtQuick.Particles`, and types such as `Canvas`, `ShaderEffect` and `AnimatedImage` |
+| `QtQml` | `Timer`, `Connections`, `QtQml.Models` |
+| `QtCore` | `Settings`, `StandardPaths` |
+| `Qt.labs.folderlistmodel` | `FolderListModel` |
+| `Qt.labs.qmlmodels` | `TableModel`, `DelegateChooser` |
+
+The view can also import the Logos Design System modules from [Step 7](#step-7-use-the-logos-design-system-in-your-qml-optional), and the QML and JavaScript files in its own folder.
+
+Every other Qt module fails with `module "<name>" is not installed`, even if it is installed on your computer. That includes `QtQuick3D`, `QtMultimedia`, `QtWebEngine`, `QtWebView`, `Qt.labs.settings` and `Qt.labs.platform`. Plan the view around it:
+
+- **3D scenes:** draw with a `ShaderEffect`, `Canvas` or `QtQuick.Shapes`. A `ShaderEffect` loads compiled `.qsb` files. Make them with the `qsb` tool of the Qt version that Basecamp ships, and package them with the view.
+- **Sound and video:** the view can't play them. Play sound from the backend. `AnimatedImage` and `AnimatedSprite` show frame animations.
+- **Native code:** a `qmldir` with a `plugin` line in the module is rejected. Put C++ code in the backend.
+
 ### The development launcher doesn't find your QML
 
 The launcher looks for the `view` entry from `metadata.json` under `src/<viewDir>/`, then under `<viewDir>/`. If your project is laid out differently, set `DEV_QML_PATH` to the directory that contains the entry file itself, here `Main.qml`, not a parent directory.

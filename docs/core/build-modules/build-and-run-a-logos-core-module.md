@@ -111,6 +111,7 @@ Rename the `minimal` placeholders in the generated files to your module's name, 
 1. Replace the example methods and event in `src/<module-name>_impl.h` and `src/<module-name>_impl.cpp` with your own, or keep them for now to follow the examples in this procedure.
    - Every `public` method is part of the module's API. Use the parameter and return types in the table in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-3-configure-the-logos-module), for example `int64_t` and `std::string`, not `int` or `QString`.
    - A `///` comment directly above a method or event becomes its description, which `lm`, `logosctl module show` and Logos Basecamp display.
+   - Return from each method quickly. By default, a module handles one call at a time, and every other call waits. See [Calls to the module wait while another call runs](#calls-to-the-module-wait-while-another-call-runs).
 
 :::tip
 Run `grep -ri "minimal" .` after editing to catch any remaining placeholder references (`minimal`, `Minimal`, `MinimalImpl`) before building.
@@ -486,6 +487,14 @@ Try running the [Blockchain module](../../blockchain/get-started/run-blockchain-
 ### Known constraints
 
 A single `logosctl` daemon instance supports only one instance of a module, so all dependent apps share that state. To run multiple independent instances from the CLI, start separate daemons under separate sessions (`logosctl daemon start --config-dir <dir>` for each), so each gets its own installed modules and state. From Logos Basecamp, start separate instances with their own user directories (`--user-dir`); each one runs its own embedded runtime and module instances in isolation.
+
+### Calls to the module wait while another call runs
+
+By default, a module runs one method at a time on its event loop. A method that takes seconds, for example because it waits for a download or a child process, holds back every other call to the module until it returns. To callers, the module looks as if it has stopped answering.
+
+- Start long work and return at once. Report the result with an event, or let the caller ask for it with a second, quick method.
+- Start a child process without waiting for it to finish.
+- If methods have to overlap, set `"concurrency": "multi"` in `metadata.json`, as [Build a CLI app that uses the Storage API](../../storage/build-app/build-cli-app-that-uses-storage-api.md) does. Calls then run on worker threads, so the class has to be safe for concurrent calls.
 
 ### Nix reports an "experimental features" error
 

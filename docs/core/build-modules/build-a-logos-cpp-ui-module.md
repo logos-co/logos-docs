@@ -29,7 +29,7 @@ You write two things: a `.rep` file, the contract between the view and the backe
 - A supported OS:
    - Linux x86_64 or aarch64
    - macOS arm64 (Apple Silicon)
-   - This guide hasn't been checked on Windows or in WSL2. To build a core module on Windows, see [Build a Windows package](build-and-run-a-logos-core-module.md#build-a-windows-package).
+   - This guide hasn't been checked on Windows or in WSL2.
 - The `logos-calc-module` project from [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md), with its shared library built in `logos-calc-module/lib/`. You create this guide's project next to it.
 - Basic familiarity with [QML](https://doc.qt.io/qt-6/qmlapplications.html).
 - **Nix** with flakes enabled.
@@ -50,6 +50,10 @@ You write two things: a `.rep` file, the contract between the view and the backe
    ```
 
    - Then restart the daemon: `sudo systemctl restart nix-daemon` on Linux, or `sudo launchctl kickstart -k system/org.nixos.nix-daemon` on macOS. If `nix.conf` already lists an older `public:` key, put the new key before it: Nix uses only the first trusted key with a given name.
+:::
+
+:::note[Windows]
+To build a core module on Windows, see [Build a Windows package](build-and-run-a-logos-core-module.md#build-a-windows-package).
 :::
 
 ## What to expect

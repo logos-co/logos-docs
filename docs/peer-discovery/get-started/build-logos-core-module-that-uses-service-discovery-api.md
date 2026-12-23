@@ -37,6 +37,7 @@ Applications on the Logos network need a protocol-agnostic way to find peers off
    ```
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) installed.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
+   - To install it for your user only, run the same command without `sudo`. On Linux, the script then installs `logosctl` into `~/.local/bin` and says so if that directory is not on your `PATH`.
 :::
 
 ## What to expect

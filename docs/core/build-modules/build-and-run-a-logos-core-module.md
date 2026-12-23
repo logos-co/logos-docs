@@ -110,6 +110,7 @@ Rename the `minimal` placeholders in the generated files to your module's name, 
 
 1. Replace the example methods and event in `src/<module-name>_impl.h` and `src/<module-name>_impl.cpp` with your own, or keep them for now to follow the examples in this procedure.
    - Every `public` method is part of the module's API. Use the parameter and return types in the table in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-3-configure-the-logos-module), for example `int64_t` and `std::string`, not `int` or `QString`.
+   - To keep files between runs, use the folder that `instancePersistencePath()` returns. `LogosModuleContext` provides it, and it is set from `onContextReady()` on. In Basecamp, it is `module_data/<module-name>/<instance-id>/` in the [base directory](../../build-an-app/scaffold/reference/logos-scaffold-basecamp-configuration-reference.md#base-directory). It is empty when the module runs outside a host. Don't write into the folder that the module is installed in: Basecamp refuses to load a module whose installed files have changed.
    - A `///` comment directly above a method or event becomes its description, which `lm`, `logosctl module show` and Logos Basecamp display.
 
 :::tip

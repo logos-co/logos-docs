@@ -16,7 +16,7 @@ on:
       source:
         description: Source to sync
         type: choice
-        options: [all, delivery, chat, storage, logosctl, scaffold, module-builder-cmake, module-builder-nix, lez-sequencer-rpc, lez-indexer-rpc, spel-cli, spel-idl]
+        options: [all, delivery, chat, storage, logosctl, scaffold, module-builder-cmake, module-builder-nix, module-builder-metadata, lez-sequencer-rpc, lez-indexer-rpc, spel-cli, spel-idl]
         default: all
       tag:
         description: Release tag to sync instead of the latest (one source only), e.g. v0.3.3
@@ -106,6 +106,7 @@ jobs:
             docs/build-an-app/scaffold/reference/logos-scaffold-command-reference.md
             docs/core/reference/module-builder-cmake-reference.md
             docs/core/reference/module-builder-nix-api-reference.md
+            docs/core/reference/module-metadata-reference.md
             docs/lez/reference/lez-sequencer-rpc-reference.md
             docs/lez/reference/lez-indexer-rpc-reference.md
             docs/lez/reference/spel-cli-reference.md
@@ -137,6 +138,7 @@ jobs:
             | Logos Scaffold command reference | [`scaffold`](https://github.com/logos-co/scaffold/releases) | ${{ steps.sync.outputs.scaffold || 'not synced' }} |
             | Module builder CMake reference | [`logos-module-builder`](https://github.com/logos-co/logos-module-builder/releases) | ${{ steps.sync.outputs.module_builder_cmake || 'not synced' }} |
             | Module builder Nix API reference | [`logos-module-builder`](https://github.com/logos-co/logos-module-builder/releases) | ${{ steps.sync.outputs.module_builder_nix || 'not synced' }} |
+            | Module metadata.json reference | [`logos-module-builder`](https://github.com/logos-co/logos-module-builder/releases) | ${{ steps.sync.outputs.module_builder_metadata || 'not synced' }} |
             | LEZ sequencer RPC reference | [`logos-execution-zone`](https://github.com/logos-blockchain/logos-execution-zone/releases) | ${{ steps.sync.outputs.lez_sequencer_rpc || 'not synced' }} |
             | LEZ indexer RPC reference | [`logos-execution-zone`](https://github.com/logos-blockchain/logos-execution-zone/releases) | ${{ steps.sync.outputs.lez_indexer_rpc || 'not synced' }} |
             | SPEL CLI reference | [`spel`](https://github.com/logos-co/spel/releases) | ${{ steps.sync.outputs.spel_cli || 'not synced' }} |

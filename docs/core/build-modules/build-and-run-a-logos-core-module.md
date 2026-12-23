@@ -80,7 +80,7 @@ The `logos-module-builder` provides a template for each kind of module. The defa
    The template is a complete module named `minimal`. `src/minimal_impl.h` declares its API, two methods (`greet` and `getStatus`) and an event (`greeted`), and the build generates the Qt plugin from it. You replace the `minimal` placeholders with your module's name in Step 2.
 
    :::info
-   The `metadata.json` file is the single source of truth for your module. Read [LGX package format and bundling reference](../reference/lgx-package-format-and-bundling-reference.md) for more details.
+   The `metadata.json` file is the single source of truth for your module. The [Module metadata.json reference](../reference/module-metadata-reference.md) lists its fields. For how they end up in a package, read the [LGX package format and bundling reference](../reference/lgx-package-format-and-bundling-reference.md).
    :::
 
 ## Step 2: Adapt the template for your module

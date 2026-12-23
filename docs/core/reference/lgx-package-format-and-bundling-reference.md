@@ -59,7 +59,23 @@ A module built with `logos-module-builder` has these package outputs:
 | `nix build .#lgx-portable` | The portable variant for the build machine |
 | `nix build '.#packages.x86_64-windows.lgx-portable'` | The `windows-x86_64` variant, cross-built on Linux, since Nix does not run on Windows |
 
-The outputs are made with [`nix-bundle-lgx`](https://github.com/logos-co/nix-bundle-lgx), which can package the `lib/` output of any Nix build: `#default` makes the development variant, `#portable` the portable one, and `#dual` a package carrying both. To ship one package for several platforms, build a variant on each and combine them with `lgx merge`.
+The outputs are made with [`nix-bundle-lgx`](https://github.com/logos-co/nix-bundle-lgx), which can package the `lib/` output of any Nix build: `#default` makes the development variant, `#portable` the portable one, and `#dual` a package carrying both.
+
+### One package for several platforms
+
+Each build makes a package with one variant, for the platform it runs on. To ship one package for several platforms, run `nix build .#lgx-portable` on each platform, for example on Linux and on an Apple silicon Mac, and copy the packages to one machine. Combine them with `lgx merge`, then check the result:
+
+```bash
+lgx merge linux.lgx darwin.lgx -o mymodule.lgx
+lgx verify mymodule.lgx
+lgx manifest mymodule.lgx
+```
+
+- The input packages must have identical manifests, apart from the variant-specific `main` field, so build them from the same commit.
+- `lgx merge` fails when two inputs carry the same variant. Pass `--skip-duplicates` to keep the first one instead.
+- `lgx manifest` lists the variants of the merged package, for example `linux-amd64` and `darwin-arm64`.
+- The merged package carries no signature, even when the inputs were signed. Sign the merged package with `lgx sign`, not the inputs.
+- The Windows variant comes from `nix build '.#packages.x86_64-windows.lgx-portable'` on Linux, so a Linux machine can build both the Linux and the Windows packages.
 
 `lgx` has no release binaries; build it with `nix build github:logos-co/logos-package#lgx`.
 

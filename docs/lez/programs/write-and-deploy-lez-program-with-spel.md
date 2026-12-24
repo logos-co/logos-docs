@@ -10,7 +10,7 @@ topics:
 steps_layout: sectioned
 authors: kashepavadan
 owner: logos
-doc_version: 1
+doc_version: 2
 slug: write-and-deploy-lez-program-with-spel
 sidebar_position: 1
 ---
@@ -329,3 +329,4 @@ Then deploy again. The new deployment creates new header and segment accounts, s
 ## Next steps
 
 - [Write an LEZ program that handles messages](./write-lez-program-that-handles-messages.md)
+- [Gate an LEZ program on time](./gate-lez-program-on-time.md)

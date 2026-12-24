@@ -39,6 +39,8 @@ This procedure covers how to send funds from one of your wallet accounts to a re
 
 Every tab in the app is open whether or not the node is running, but the **Send** button stays disabled until the node is running. Start the node first, then open the form.
 
+1. Open the Blockchain app: open [`basecamp://app/blockchain_ui`](basecamp://app/blockchain_ui), or click its icon in the Basecamp sidebar.
+
 1. If the node is not running, click **Start Node** in the header. Wait until the headline on the **Node** tab reads **Online**.
 
 1. Click the **Wallet** tab, then click **Transfer** in the left menu.

@@ -38,6 +38,8 @@ This procedure covers how to claim rewards for participating in the consensus pr
 
 Check what is ready to claim, submit a claim, then follow it until it settles.
 
+1. Open the Blockchain app: open [`basecamp://app/blockchain_ui`](basecamp://app/blockchain_ui), or click its icon in the Basecamp sidebar.
+
 1. Click the **Rewards** tab.
 
    - The **Ready to claim** card shows how many vouchers your wallet can claim now, with their approximate value before fees beneath.

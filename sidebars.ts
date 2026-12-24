@@ -74,8 +74,8 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'link',
-          label: 'Publish your app in your own package repository',
-          href: '/core/build-modules/publish-app-in-your-own-package-repository',
+          label: 'Publish your app in your own catalogue',
+          href: '/core/build-modules/publish-app-in-your-own-catalogue',
         },
       ],
     },

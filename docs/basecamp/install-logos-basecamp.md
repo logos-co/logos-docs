@@ -231,4 +231,4 @@ sudo apt-get install -y libegl1 libglx0 libopengl0 libvulkan1 libx11-xcb1 libfon
 - [Send 1:1 messages with the Logos Chat app](../messaging/get-started/send-1-1-messages-logos-chat.md)
 - [Send group messages with the Logos Chat app](../messaging/get-started/send-group-messages-logos-chat.md)
 - [Run a Storage Node from Basecamp](../storage/get-started/run-storage-node-from-basecamp.md)
-- [Publish your app in your own package repository](../core/build-modules/publish-app-in-your-own-package-repository.md)
+- [Publish your app in your own catalogue](../core/build-modules/publish-app-in-your-own-catalogue.md)

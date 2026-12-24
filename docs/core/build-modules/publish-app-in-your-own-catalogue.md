@@ -1,5 +1,5 @@
 ---
-title: Publish your app in your own package repository
+title: Publish your app in your own catalogue
 doc_type: procedure
 user_type: developer
 product: core
@@ -8,19 +8,19 @@ steps_layout: sectioned
 authors: kashepavadan
 owner: logos
 doc_version: 1
-slug: publish-app-in-your-own-package-repository
+slug: publish-app-in-your-own-catalogue
 sidebar_position: 5
 ---
 
-# Publish your app in your own package repository
+# Publish your app in your own catalogue
 
-#### Sign your Basecamp app, list it in a package repository you host on GitHub, and install it from Logos Basecamp.
+#### Sign your Basecamp app, list it in a catalogue you host on GitHub, and install it from Logos Basecamp.
 
 :::tip[Version]
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure shows how to publish a signed Logos Basecamp [app](../../get-started/glossary.md#app) in a package repository of your own, so that anyone can add the repository in Basecamp and install the app from it. Basecamp's default [catalogue](../../get-started/glossary.md#catalogue) is curated, so a repository of your own is how you get people to try an app.
+This procedure shows how to publish a signed Logos Basecamp [app](../../get-started/glossary.md#app) in a [catalogue](../../get-started/glossary.md#catalogue) of your own, so that anyone can add it in Basecamp and install the app from it. Basecamp's default catalogue is curated, so a catalogue of your own is how you get people to try an app.
 
 You sign the app's [package](../../get-started/glossary.md#package) with `lgx` from [`logos-package`](https://github.com/logos-co/logos-package), host the `.lgx` file as a GitHub release asset, and list it in an `index.json` that `index.py` from [`logos-modules-release-tool`](https://github.com/logos-co/logos-modules-release-tool/tree/v1.5) builds. A `logos-repo.json` file names the repository and points Basecamp at the index. For every field of the two files, see the [catalogue format specification](https://github.com/logos-co/logos-modules-release-tool/blob/v1.5/docs/catalog-format.md).
 
@@ -30,13 +30,13 @@ You sign the app's [package](../../get-started/glossary.md#package) with `lgx` f
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version 0.4.1 or later.
 - **Nix** with flakes enabled.
 - Python 3.10 or later, to run `index.py`.
-- Git, and a public GitHub repository for the package repository. This page uses `https://github.com/<your-user>/<repo>`: replace `<your-user>` with your GitHub user or organisation, and `<repo>` with the repository's name.
+- Git, and a public GitHub repository for the catalogue. This page uses `https://github.com/<your-user>/<repo>`: replace `<your-user>` with your GitHub user or organisation, and `<repo>` with the repository's name.
 
 :::
 
 ## What to expect
 
-- You can install your app in Basecamp from a package repository that you host yourself.
+- You can install your app in Basecamp from a catalogue that you host yourself.
 - You can sign the app so that Basecamp shows who published it before anyone installs it.
 - You can build and validate the repository's files with the same tool that builds the official catalogue.
 
@@ -205,7 +205,7 @@ You create the signing key once and sign every release of the app with it, so th
 
 Anyone who wants your app follows these steps in their own Basecamp.
 
-1. At the bottom of the sidebar, click **Package Manager**, then click **Manage Repositories**. Basecamp opens **Settings > Package Repositories**.
+1. At the bottom of the sidebar, click **Package Manager**, then click **Manage Repositories**. Basecamp opens **Settings > Package Repositories**. Basecamp 0.4 calls catalogues package repositories.
 1. Under **Add a repository**, paste the raw URL of `logos-repo.json`, then click **Add**:
 
    ```text

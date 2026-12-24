@@ -186,7 +186,7 @@ A synced node validates the chain but does not propose blocks until its wallet h
 
    ![Wallet > Accounts with a funded PoWClaim account](../assets/run-a-logos-blockchain-node-from-basecamp/wallet-accounts.png)
 
-1. Once the wallet is funded, the **Stake** tile on the **Node** tab shows the value of the notes that have aged into the leadership lottery. Tokens can take up to two [epochs](../../get-started/glossary.md#epoch) (3.5 hours) to become eligible for consensus. After that, the node takes part in the consensus lottery automatically and starts proposing blocks. Confirm that your node is participating by checking that the headline has reached **Aged** and **Proposing**
+1. Once the wallet is funded, the **Stake** tile on the **Node** tab shows the value of the notes that have aged into the leadership lottery. Tokens can take up to two [epochs](../../get-started/glossary.md#epoch) to become eligible for consensus, which is about seven days on the testnet, where an epoch is 300,000 one-second slots. After that, the node takes part in the consensus lottery automatically and starts proposing blocks. Confirm that your node is participating by checking that the headline has reached **Aged** and **Proposing**
    
    :::info
    Block proposal is probabilistic. Your node will not propose on every slot; participation depends on your stake relative to total active stake in the network.

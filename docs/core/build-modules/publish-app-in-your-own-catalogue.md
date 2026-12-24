@@ -28,7 +28,7 @@ You sign the app's [package](../../get-started/glossary.md#package) with `lgx` f
 
 - A portable `.lgx` package of your app, built with `nix build '.#lgx-portable'`. A module from [Build a Logos C++ UI module](./build-a-logos-cpp-ui-module.md) exposes that output through `mkLogosQmlModule`; see the [Module builder Nix API reference](../reference/module-builder-nix-api-reference.md). Build one on each platform you want to support.
 - [Logos Basecamp installed](../../basecamp/install-logos-basecamp.md), version 0.4.1 or later.
-- **Nix** with flakes enabled.
+- **Nix** with flakes enabled. Nix does not run on Windows itself, so on Windows, run this page's commands inside WSL2.
 - Python 3.10 or later, to run `index.py`.
 - Git, and a public GitHub repository for the catalogue. This page uses `https://github.com/<your-user>/<repo>`: replace `<your-user>` with your GitHub user or organisation, and `<repo>` with the repository's name.
 

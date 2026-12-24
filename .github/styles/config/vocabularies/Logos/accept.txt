@@ -274,3 +274,7 @@ SDP
 SRDP
 [Uu]nstake
 Wayland
+[Aa]pprovers?
+[Bb]ackends
+Hoodi
+[Ll]ockfile

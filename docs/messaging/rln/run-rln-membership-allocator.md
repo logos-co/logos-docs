@@ -26,7 +26,7 @@ Delivery nodes on the testnet find allocators through service discovery and ask 
 
 :::info[Prerequisites]
 
-- Linux (x86-64).
+- Linux (x86-64), on a CPU with ADX and BMI2 support, such as Intel Broadwell or later, or any AMD Zen. On an older CPU, or in a virtual machine whose CPU model hides these features, `rln_lez_module` crashes with `signal 4` as it loads. Check with `grep -o -w -E 'adx|bmi2' /proc/cpuinfo | sort -u`, which prints both `adx` and `bmi2` on a supported CPU.
 - [`logosctl`](https://github.com/logos-co/logos-logoscore-cli/releases/tag/0.4.0) 0.4.0 or later.
    - Install it by running `curl -fsSL https://raw.githubusercontent.com/logos-co/logos-docs/main/resources/scripts/install-logosctl.sh | sudo sh`
 - `jq` and `openssl`.

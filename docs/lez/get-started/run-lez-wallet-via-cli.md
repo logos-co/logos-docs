@@ -102,6 +102,12 @@ For a description of all available `wallet` commands, see the [Wallet commands r
 
    - The phrase restores only the accounts the wallet generates from it, with `wallet restore-keys`. It doesn't restore imported accounts, groups, or labels. Keep the secret of each imported account and each group separately.
 
+1. Make the wallet wait longer for a transaction to be included. The testnet makes a block about once a minute, but by default the wallet stops waiting after about 48 seconds:
+
+   ```sh
+   wallet config set seq_tx_poll_max_blocks 60
+   ```
+
 :::note
 Every later `wallet` command asks for the password at `Wallet password:`. To skip the prompt, for example in a script, set it in the `LEE_WALLET_PASSWORD` environment variable. To change the password later, run `wallet set-password`.
 :::

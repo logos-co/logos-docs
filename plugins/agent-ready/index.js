@@ -194,7 +194,7 @@ module.exports = function agentReadyPlugin(context, options = {}) {
         write(`${s.id}/llms-full.txt`, s.pages.map((p) => `${header(p)}${p.markdown}`).join('\n---\n\n'));
       }
 
-      // Generated-index category pages (/run-an-app, /basecamp, ...) have no
+      // Generated-index category pages, if a sidebar adds one, have no
       // source file; give them a Markdown listing of what they link to.
       const docByid = new Map(version.docs.map((d) => [d.id, d]));
       for (const sidebar of Object.values(version.sidebars)) {

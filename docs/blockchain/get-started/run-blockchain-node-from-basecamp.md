@@ -130,7 +130,7 @@ The welcome screen offers **Quick start** and **Advanced**. [**Quick start**](#q
 
 1. To participate in consensus, your node needs some testnet notes. Notes can be obtained by engaging in PoW mining. On **4. Fund**, choose whether the node claims mined rewards automatically:
 
-   - Leave **Claim mined rewards automatically** on. With this approach, your node will repeatedly claim more notes until the target accounts reach their cap. **Pays into** already lists the target from your generated config: your **PoWClaim** account, with **No cap**. To pay into another account as well, choose it, set a threshold or switch on **No cap**, and click **Add**.
+   - Leave **Claim mined rewards automatically** on. With this approach, your node will repeatedly claim more notes until the target accounts reach their cap. **Pays into** already lists the target from your generated config: your **PoWClaim** account, with a cap of 2 TestToken. When every account listed has reached its cap, the node stops claiming and stops mining. To pay into another account as well, choose it, set a threshold or switch on **No cap**, and click **Add**.
    - Alternatively, switch it off. You can still mine with the **Fund** button and claim rewards yourself from the **Mining** tab.
 
    ![Choose a way to fund your node](../assets/run-a-logos-blockchain-node-from-basecamp/advanced-fund.png)
@@ -171,7 +171,7 @@ A synced node validates the chain but does not propose blocks until its wallet h
 1. Click **Fund**. The node starts mining in the background and the button changes to **Stop Mining**.
 
    :::warning
-   Mining uses CPU for as long as it runs. It does not stop by itself: click **Stop Mining** when you have enough funds.
+   Mining uses CPU for as long as it runs. With the default settings, it stops once your **PoWClaim** account holds 2 TestToken. To stop it sooner, or if you chose **No cap** or switched automatic claiming off, click **Stop Mining**.
    :::
 
 1. Open the **Mining** tab to follow mined tickets. A ticket pays nothing until it is claimed, and expires if it never is claimed.

@@ -45,7 +45,7 @@ The app creates an account on its first launch and keeps it, so your address and
 
 One Basecamp instance is one chat identity, so use this option when the three participants are on separate machines.
 
-:::tip[Install in one click]
+:::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecamp://app/chat_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Chat at its newest version. Basecamp also shows `Couldn't Load App`, because Chat isn't installed yet: click **OK** to close it.
 :::
 

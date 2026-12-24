@@ -47,7 +47,7 @@ The node first asks one of the network's membership allocators, which grants a m
 
 ## Step 1: Install the Delivery Demo app
 
-:::tip[Install in one click]
+:::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/delivery_demo`](basecamp://app/delivery_demo) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Delivery Demo at its newest version. Basecamp also shows `Couldn't Load App`, because Delivery Demo isn't installed yet: click **OK** to close it.
 :::
 

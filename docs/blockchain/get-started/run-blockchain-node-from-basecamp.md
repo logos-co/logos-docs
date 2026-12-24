@@ -52,6 +52,10 @@ By the end of this procedure:
 
 ## Step 1: Install and launch the blockchain app
 
+:::tip[Quick install]
+If you've opened Basecamp at least once, open [`basecamp://app/blockchain_ui`](basecamp://app/blockchain_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Blockchain at its newest version. Basecamp also shows `Couldn't Load App`, because Blockchain isn't installed yet: click **OK** to close it.
+:::
+
 1. In Basecamp, press **Discover Applications** on the home screen or the top button of the group at the bottom of the sidebar on the left to open the **Applications** section.
 
    ![Basecamp landing](../assets/run-a-logos-blockchain-node-from-basecamp/basecamp-landing.png)

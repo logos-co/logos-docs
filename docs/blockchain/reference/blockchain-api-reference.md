@@ -284,6 +284,24 @@ Returns `404` if the node doesn't store the transaction.
 | `mantle_tx.ops` | array of objects | The operations in the transaction. Each has a numeric `opcode` and a `payload` object whose fields depend on the operation. |
 | `ops_proofs` | array of objects | The proofs that authorise each operation, in the same order as `mantle_tx.ops`. Each entry is an object with a single key that names the proof type, such as `ZkSig`. An operation that needs no proof has the entry `{"None": null}`. |
 
+The `opcode` of each operation is one of these numbers:
+
+| `opcode` | Operation |
+| --- | --- |
+| `0` (`0x00`) | `Transfer` |
+| `16` (`0x10`) | `ChannelConfig` |
+| `17` (`0x11`) | `ChannelInscribe` |
+| `18` (`0x12`) | `ChannelDeposit` |
+| `19` (`0x13`) | `ChannelWithdraw` |
+| `20` (`0x14`) | `ChannelTransfer` |
+| `32` (`0x20`) | `SDPDeclare` |
+| `33` (`0x21`) | `SDPWithdraw` |
+| `34` (`0x22`) | `SDPActive` |
+| `48` (`0x30`) | `LeaderClaim` |
+| `64` (`0x40`) | `ClaimPowReward` |
+
+One transaction can hold several operations. A Zone's atomic withdrawal, for example, holds a `ChannelInscribe` followed by a `ChannelTransfer` and a `ChannelWithdraw`, and a transaction the node funded ends with the `Transfer` that pays its fee. Code that reads a channel's inscriptions should pick out the `ChannelInscribe` operations rather than expect one operation per transaction.
+
 ## Mantle and mempool
 
 ### `GET /mantle/metrics`

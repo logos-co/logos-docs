@@ -132,9 +132,9 @@ Make sure to use the current bootstrap peer addresses in the [Logos Blockchain N
 
     ```yaml
     network:
-        backend:
+      backend:
         swarm:
-            port: 3000
+          port: 3000
     ```
     
     | Field | Purpose | Default and guidance |

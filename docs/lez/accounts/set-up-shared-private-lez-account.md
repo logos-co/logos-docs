@@ -94,7 +94,7 @@ The group owner creates a local group with a fresh random GMS, then derives a sh
 
 ## Step 3: Invite a new member by sealing the GMS
 
-The owner seals the GMS to each new member's sealing public key using ML-KEM-768. The sealed GMS is safe to transmit over any channel.
+The owner seals the GMS to each new member's sealing public key using ML-KEM-768. Nobody else can read the sealed GMS, but nothing in it proves who sent it, and an owner who seals to a swapped public key gives the GMS to someone else. Exchange the public key and the sealed GMS over a channel where you know who you're talking to.
 
 1. Seal the group's GMS for the new member using their sealing public key:
 
@@ -102,7 +102,7 @@ The owner seals the GMS to each new member's sealing public key using ML-KEM-768
    wallet group invite test-group --key <joining-member-sealing-pubkey-hex>
    ```
 
-   - Share this hex string with the new member over any channel. Repeat this step for each additional member.
+   - Share this hex string with the new member over that channel. Repeat this step for each additional member.
 
 ## Step 4: Join the group and derive the shared account
 

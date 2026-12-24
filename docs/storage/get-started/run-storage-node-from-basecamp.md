@@ -166,7 +166,15 @@ After you click `Save`, the message changes to:
 The new configuration is saved to disk only when the node restarts. Close the settings and click `Stop` then `Start` to restart the node.
 
 :::info
-The active configuration is saved to `${HOME}/.logos_storage/config.json`. This file should not be edited manually. The settings UI should be used to change the configuration instead. If your configuration is messed up, you can delete this file and restart the node to reset it to the default configuration.
+The active configuration is saved to `config.json` in the Storage module's folder in your Basecamp profile, where `<id>` is the ID of the module instance:
+
+- Linux: `~/.local/share/Logos/LogosBasecamp/module_data/storage_module/<id>/config.json`
+- macOS: `~/Library/Application Support/Logos/LogosBasecamp/module_data/storage_module/<id>/config.json`
+- Windows: `%APPDATA%\Logos\LogosBasecamp\module_data\storage_module\<id>\config.json`
+
+If you started Basecamp with `--user-dir <path>`, the folder is under that path instead. Earlier releases of the Storage module saved the configuration to `~/.logos_storage/config.json`; the current module moves it into the profile the first time it starts.
+
+This file should not be edited manually. The settings UI should be used to change the configuration instead. If your configuration is messed up, you can delete this file and restart the node to reset it to the default configuration.
 :::
 
 ## Step 7: Debug

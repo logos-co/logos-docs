@@ -853,7 +853,7 @@ Headless runs use Qt's `offscreen` platform, where Qt Quick can fall back to dra
 
 1. In Logos Basecamp, install the `calc_module` package from `../logos-calc-module/result-lgx-portable/`, then the package from `result-lgx-portable/`, as in [Install from a local `.lgx` file](../../basecamp/install-and-load-module-in-basecamp.md#install-from-a-local-lgx-file).
 
-   - Install `calc_module` first. It is in no catalogue, so Basecamp cannot download it as a dependency.
+   - Basecamp can't download `calc_module` as a dependency, because it is in no catalogue. If you install this package first, clicking its icon shows **Missing Dependencies** and lists `calc_module`: install `calc_module`, then click the icon again.
 
 1. Click the module's icon in the sidebar.
 

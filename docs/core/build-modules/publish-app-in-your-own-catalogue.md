@@ -81,7 +81,10 @@ You create the signing key once and sign every release of the app with it, so th
 
    **Expected result:**
 
-   
+   ```text
+   Package signed: <app>-<version>.lgx
+   Signer DID: did:jwk:…
+   ```
 
 1. Check the signature:
 
@@ -197,8 +200,13 @@ You create the signing key once and sign every release of the app with it, so th
 
 1. Commit `logos-repo.json`, `index.json` and the `icons/` folder, and push them to the `main` branch:
 
-   
+   ```bash
+   git add logos-repo.json index.json icons
+   git commit -m "Publish <app> <version>"
+   git push origin main
+   ```
 
+   - `index.py build` always writes `icons/` for an app, because `lgx` requires an icon for a `ui_qml` package at manifest version 0.4.0 or later.
    - Keep `index.json` and `icons/` together. Basecamp looks for each icon at a path relative to `index.json`, so an index hosted elsewhere, for example as a release asset, shows no icons.
 
 ## Step 6: Install the app from your repository

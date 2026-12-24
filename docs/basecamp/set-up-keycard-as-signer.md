@@ -41,7 +41,12 @@ A card in a reader has no screen of its own, so check every request in the Signe
 
 1. At the bottom of the sidebar, click **Applications**.
 1. Find **Keycard**, click it, then click **Install** in its **Details** panel. Check who signed it in the **Install App?** dialogue, then confirm. It brings the modules for readers and for the Keycard Shell with it.
+
+   ![The Install App? dialogue for Keycard and the modules it brings](./assets/set-up-keycard-as-signer/keycard-install-dialog.png)
+
 1. Install **Signer** the same way.
+
+   ![The Install App? dialogue for Signer, with its optional packages](./assets/set-up-keycard-as-signer/signer-install-dialog.png)
 
    **Expected result:** **Keycard** and **Signer** have icons in the sidebar.
 
@@ -52,7 +57,9 @@ A card in a reader has no screen of its own, so check every request in the Signe
 
    **Expected result:** the reader or Shell is offered when you choose a connection, for example in **Card administration…** or **Add accounts**.
 
-   - If no reader is found on Linux, see [Troubleshooting](#no-card-readers-are-found-on-linux).
+   - If no reader is found on Linux, see [Troubleshooting](#no-card-readers-are-found-on-linux). Keycard then shows **No reader**:
+
+     ![Keycard with no reader connected](./assets/set-up-keycard-as-signer/keycard-no-reader.png)
 
 ## Step 3: Get a new card ready
 
@@ -60,6 +67,9 @@ Skip this step if your card already holds a wallet.
 
 1. Click **Card administration…** in the toolbar, then choose the card.
    - A card in a Keycard Shell can't be administered over USB: move it to a reader for this step.
+
+   ![The Administration tab in Keycard, with no card connected](./assets/set-up-keycard-as-signer/keycard-administration-tab.png)
+
 1. Initialise the card. Set a **PIN** and a **PUK**, typing each twice.
    - The PIN approves every signature. Entering it wrongly too many times blocks it.
    - The PUK unblocks a blocked PIN. Entering it wrongly too many times makes the card unusable until it is reset, which erases its keys.
@@ -96,6 +106,9 @@ A Keycard wallet shows as **Locked**, with no accounts, until you unlock it in t
 Use an app that asks for a signature, such as the Ethereum Wallet, with an account from the card.
 
 1. When the app asks for a signature, open **Signer** from the sidebar, on its **Requests** tab.
+
+   ![The Requests tab in Signer, with no requests yet](./assets/set-up-keycard-as-signer/signer-requests.png)
+
 1. Check the request: who asked, what it does and which account signs. The Signer says the request `asks for the card's PIN`.
 1. Enter the card's PIN, then click **Approve**. With a Keycard Shell, confirm on the device when it asks.
 

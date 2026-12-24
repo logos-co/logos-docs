@@ -247,6 +247,7 @@ sudo apt-get install -y libegl1 libglx0 libopengl0 libvulkan1 libx11-xcb1 libfon
 ## Next steps
 
 - [Install and load a module in Basecamp](./install-and-load-module-in-basecamp.md)
+- [Install apps from another catalogue in Basecamp](./install-apps-from-another-catalogue.md)
 - [Run a Blockchain node from Basecamp](../blockchain/get-started/run-blockchain-node-from-basecamp.md)
 - [Run the LEZ App and initiate native token transfers](../lez/get-started/run-lez-app-initiate-native-token-transfers.md)
 - [Register an RLN membership from Basecamp](../messaging/rln/register-rln-membership-from-basecamp.md)

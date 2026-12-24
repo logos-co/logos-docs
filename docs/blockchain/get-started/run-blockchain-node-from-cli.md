@@ -213,7 +213,7 @@ Wait for your node to finish syncing and reach `Online` mode before mining. Pipe
 
     - If the `logosctl` command prints only `null`, the call failed: run it without the `jq` filters to see the error.
     - The status field (`mode` from the `logosctl` call, `state` from the HTTP endpoint) starts as `Bootstrapping` while syncing and transitions to `Online` once caught up.
-    - Confirm `slot` and `height` are increasing. `height` counts confirmed blocks; `slot` counts elapsed time intervals, with a new block expected roughly every 10 seconds.
+    - Confirm `slot` and `height` are increasing. `height` counts confirmed blocks; `slot` counts elapsed time intervals, with a new block expected roughly every 30 seconds.
 
 1.  Check peer connectivity:
 

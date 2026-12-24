@@ -155,7 +155,7 @@ The **Node** tab shows the node's consensus status as a headline, with a lifecyc
 
 1.  Check the **Peers** tile. It shows the number of connected peers, and should be greater than `0`.
 
-1.  Check the **Height** tile. Expect it to increase by about one block every 10 seconds once the node is **Online**. The timing is probabilistic, so some variance is normal.
+1.  Check the **Height** tile. Expect it to increase by about one block every 30 seconds once the node is **Online**. The timing is probabilistic, so some variance is normal.
 
    - You can compare the height with the [testnet block explorer](https://testnet.blockchain.logos.co/web/explorer/).
    - The **Explorer** tab lists each new block that this node sees from now on.

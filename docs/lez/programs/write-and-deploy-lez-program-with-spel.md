@@ -241,7 +241,7 @@ A [Logos Execution Zone (LEZ)](../../get-started/glossary.md#logos-execution-zon
 
    ```bash
    GREETING="Hola mundo!"
-   MESSAGE=$(printf '%08x' ${#GREETING} | fold -w2 | tac | tr -d '\n'; printf '%s' "$GREETING" | xxd -p | tr -d '\n')
+   MESSAGE=$(printf '%08x' ${#GREETING} | sed -E 's/(..)(..)(..)(..)/\4\3\2\1/' | tr -d '\n'; printf '%s' "$GREETING" | xxd -p | tr -d '\n')
    echo $MESSAGE
    ```
 

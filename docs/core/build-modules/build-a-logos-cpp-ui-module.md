@@ -934,3 +934,4 @@ The QML view runs inside the Basecamp process, on the thread that draws Basecamp
 ## Next steps
 
 - [Build a Logos module that uses the Chat module API](../../messaging/chat-module/build-logos-module-that-uses-chat-module-api.md)
+- [Publish your app in your own catalogue](./publish-app-in-your-own-catalogue.md)

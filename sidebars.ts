@@ -72,6 +72,11 @@ const sidebars: SidebarsConfig = {
           label: 'Install and load a module in Basecamp',
           href: '/basecamp/install-and-load-module-in-basecamp',
         },
+        {
+          type: 'link',
+          label: 'Publish your app in your own catalogue',
+          href: '/core/build-modules/publish-app-in-your-own-catalogue',
+        },
       ],
     },
     {

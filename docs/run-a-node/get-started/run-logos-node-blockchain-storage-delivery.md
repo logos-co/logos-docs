@@ -30,6 +30,13 @@ This document describes how to run a Logos node with the Blockchain, Storage, an
 
 This procedure covers installing and running a single [Logos node](../../get-started/glossary.md#logos-node) via one `logosctl` session. `logosctl` starts and controls the node and manages the `blockchain_module`, `storage_module`, and `delivery_module` from within that session. It is intended for node operators who want to join the testnet and contribute to the Logos network. The steps assume a Linux host.
 
+:::note[Windows]
+`blockchain_module` has no Windows build, so on Windows, run this procedure inside WSL2 with Ubuntu 24.04. Set up WSL2 as in the first step of [Build a Windows package](../../core/build-modules/build-and-run-a-logos-core-module.md#build-a-windows-package), then:
+
+- Check that systemd runs in WSL, which the service in this procedure needs: `/etc/wsl.conf` must contain `systemd=true` under `[boot]`. Ubuntu 24.04 installed with `wsl --install` has it.
+- By default, WSL2 sits behind a NAT on the Windows host, so other nodes can't reach the ports below. On Windows 11 22H2 or later, turn on mirrored networking: add `networkingMode=mirrored` under `[wsl2]` in `%UserProfile%\.wslconfig`, run `wsl --shutdown`, and open the same ports in Windows Defender Firewall.
+:::
+
 :::note
 Individual module [package](../../get-started/glossary.md#package) versions are pinned independently and do not necessarily match the testnet version number.
 :::

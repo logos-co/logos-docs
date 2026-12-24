@@ -18,7 +18,7 @@ sidebar_position: 5
 This document is accurate for **Testnet v0.4.0**. It describes Logos Basecamp [0.4.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.2).
 :::
 
-A `basecamp://` link turns into an [intent](#intents-a-link-can-reach): a request that Logos [Basecamp](../get-started/glossary.md#basecamp) resolves to an app and confirms with the person before anything happens. For what someone sees when they click one, see [Open basecamp links in Basecamp](./open-basecamp-links.md).
+A `basecamp://` link turns into an [intent](#intents-a-link-can-reach): a request that Logos [Basecamp](../get-started/glossary.md#basecamp) resolves to an app and confirms with the person before anything happens.
 
 ## Link forms
 

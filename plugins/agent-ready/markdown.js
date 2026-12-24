@@ -104,6 +104,8 @@ function toAgentMarkdown({source, sourcePath, siteUrl, title, resolveDoc, rawBas
   const rewriteLink = (target) => {
     if (/^(https?:|mailto:|#)/.test(target)) return target;
     if (target.startsWith('pathname://')) return `${siteUrl}${target.slice('pathname://'.length)}`;
+    // Any other URL scheme, such as basecamp://, is not a path in this repo.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return target;
     const [file, hash] = target.split('#');
     const abs = path.resolve(dir, decodeURIComponent(file));
     if (/\.mdx?$/.test(file)) {

@@ -45,6 +45,10 @@ The app creates an account on its first launch and keeps it, so your address and
 
 One Basecamp instance is one chat identity, so use this option when the three participants are on separate machines.
 
+:::tip[Install in one click]
+If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecamp://app/chat_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Chat at its newest version. Basecamp also shows `Couldn't Load App`, because Chat isn't installed yet: click **OK** to close it.
+:::
+
 1. In the left bar, select **Package Manager**.
 1. Find **Chat** in the [package](../../get-started/glossary.md#package) list and click **INSTALL** in its row. Click **Install anyway** in the **Install Package?** dialogue to confirm, along with the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs.
 1. Wait until the **Action** column reads **INSTALLED** for both **Chat** and **Chat Module**.

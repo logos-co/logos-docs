@@ -44,6 +44,10 @@ The app creates an account on its first launch and keeps it, so your address and
 
 You need two running instances to complete this procedure. Each instance can be started with the instructions below.
 
+:::tip[Install in one click]
+If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecamp://app/chat_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Chat at its newest version. Basecamp also shows `Couldn't Load App`, because Chat isn't installed yet: click **OK** to close it.
+:::
+
 1.  In Logos Basecamp, select **Discover Applications**.
 
     ![Logos Basecamp screenshot](../assets/send-1-1-messages-logos-chat/basecamp-launch.png)

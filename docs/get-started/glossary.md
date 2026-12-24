@@ -136,7 +136,7 @@ A term used to describe how Proof of Work (PoW) is used on the Logos Blockchain,
 
 ### Epoch
 
-A time unit used by the Logos Blockchain, about 7.5 days long. See [About Cryptarchia](../blockchain/concepts/about-cryptarchia.md#time-units).
+A time unit used by the Logos Blockchain: about 3.5 days long on the current testnet, and about 7.5 days with the parameters planned for mainnet. See [About Cryptarchia](../blockchain/concepts/about-cryptarchia.md#time-units).
 
 ### Ethereum Node Record
 

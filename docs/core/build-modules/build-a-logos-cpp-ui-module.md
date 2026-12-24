@@ -78,10 +78,11 @@ To build a core module on Windows, see [Build a Windows package](build-and-run-a
 
    - The template follows the universal authoring model: `metadata.json` sets `"interface": "universal"` and `"backend": "module"`, and the only sources are an example `.rep` file and one backend class. The plugin and interface classes are generated.
 
-1. Remove the template's example `.rep` file and backend, which the following steps replace:
+1. Remove the template's example `.rep` file, backend and icon, which the following steps replace:
 
    ```bash
    rm -f src/ui_example.rep src/ui_example_backend.h src/ui_example_backend.cpp
+   rm -rf src/icons
    ```
 
 1. Initialise a Git repository and stage the files:

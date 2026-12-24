@@ -1,0 +1,174 @@
+diff --git a/bork-proof/2/repro.sh b/bork-proof/2/repro.sh
+new file mode 100644
+index 00000000..ed1a0d35
+--- /dev/null
++++ b/bork-proof/2/repro.sh
+@@ -0,0 +1,168 @@
++#!/usr/bin/env bash
++# Proof for 3.6-ls: the steps it needs, in order, then the step itself.
++# Where the step replaces text of the guide, the last command is the guide's own.
++# A step that waits is polled to its deadline; one the guide calls temporary is tried again.
++# Run as root on a fresh machine. Exit 1: the step fails. Exit 0: it holds.
++set -u
++tmp="$(mktemp -d /tmp/bork-proof.XXXXXX)" || exit 125
++trap 'rm -rf "$tmp"' EXIT
++chmod 755 "$tmp"
++out="$tmp/out"
++fill() { # <file>: each <name> from FACT_<name>, - as _
++  local n v e
++  for n in $(grep -o '<[A-Za-z][A-Za-z0-9_-]*>' "$1" | sort -u | tr -d '<>'); do
++    v="FACT_$(printf '%s' "$n" | tr '-' '_')"
++    [ -n "${!v:-}" ] || continue
++    e="$(printf '%s' "${!v}" | sed 's/[\\|&]/\\&/g')"
++    sed -i "s|<$n>|$e|g" "$1"
++  done
++}
++run_as() { # <user> <cwd> <seconds> <file>
++  local h
++  chmod 644 "$4"
++  if [ "$1" = root ]; then ( cd "$2" && timeout "$3" bash -e "$4" )
++  else h="$(getent passwd "$1" | cut -d: -f6)"; [ -n "$h" ] || { echo "no user $1" >&2; return 125; }
++    timeout "$3" runuser -u "$1" -- env HOME="$h" bash -e -c 'cd "$1" && exec bash -e "$2"' _ "$2" "$4"
++  fi
++}
++poll() { # <attempt> <every> <deadline>: until it holds
++  local t0=$SECONDS
++  while :; do "$1" && return 0; [ $((SECONDS - t0)) -lt "$3" ] || return 1; sleep "$2"; done
++}
++again() { # <attempt> <pause>...: once more after each pause
++  local f="$1"; shift
++  while :; do "$f" && return 0; [ $# -gt 0 ] || return 1; sleep "$1"; shift; done
++}
++
++# --- step 0-fuse
++printf '%s' 'YXB0LWdldCB1cGRhdGUgJiYgYXB0LWdldCBpbnN0YWxsIC15IGZ1c2UgbGliZnVzZTJ0NjQ=' | base64 -d > "$tmp/c0"; fill "$tmp/c0"
++att0() {
++  local rc fail=0
++  run_as 'root' '/' 900 "$tmp/c0" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  return "$fail"
++}
++again att0 10 30 90 || { cat "$out" >&2; echo "step 0-fuse failed before the step under test" >&2; exit 125; }
++
++# --- step 1.2-download
++printf '%s' 'Y3VybCAtZkwgXAotbyBsb2dvc2N0bC14ODZfNjQtbGludXgudGFyLmd6IFwKaHR0cHM6Ly9naXRodWIuY29tL2xvZ29zLWNvL2xvZ29zLWxvZ29zY29yZS1jbGkvcmVsZWFzZXMvZG93bmxvYWQvMC40LjAvbG9nb3NjdGwteDg2XzY0LWxpbnV4LnRhci5neg==' | base64 -d > "$tmp/c1"; fill "$tmp/c1"
++att1() {
++  local rc fail=0
++  run_as 'root' '/root' 900 "$tmp/c1" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  return "$fail"
++}
++again att1 10 30 90 || { cat "$out" >&2; echo "step 1.2-download failed before the step under test" >&2; exit 125; }
++
++# --- step 1.2-verify-extract
++printf '%s' 'c2hhMjU2c3VtIC0tY2hlY2sgPDwnRU9GJwozYjQ2NmZmNDA1M2MwYTVmYjcwZDhhN2M4ZGQ0YjQzNWE2OTEwZmU2ZTVmNmU1ZTlmN2UzZTE0ZTIyNGQ0MzQ5ICBsb2dvc2N0bC14ODZfNjQtbGludXgudGFyLmd6CkVPRgoKdGFyIC14emYgbG9nb3NjdGwteDg2XzY0LWxpbnV4LnRhci5neg==' | base64 -d > "$tmp/c2"; fill "$tmp/c2"
++att2() {
++  local rc fail=0
++  run_as 'root' '/root' 600 "$tmp/c2" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- 'logosctl-x86_64-linux.tar.gz: OK' "$out" || fail=1
++  return "$fail"
++}
++att2 || { cat "$out" >&2; echo "step 1.2-verify-extract failed before the step under test" >&2; exit 125; }
++
++# --- step 1.3-verify-appimage
++printf '%s' 'c2hhMjU2c3VtIC0tY2hlY2sgPDwnRU9GJwpiNzY0NDVjNzY3NzE5OGMxZjkyNmZmNmU1MTYxYjNhYjY2NWExMjUzMWVkMmRkMGQ1ZjFjNWJjNjYwMTE3ZGUwICBsb2dvc2N0bC14ODZfNjQuQXBwSW1hZ2UKRU9G' | base64 -d > "$tmp/c3"; fill "$tmp/c3"
++att3() {
++  local rc fail=0
++  run_as 'root' '/root' 600 "$tmp/c3" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- 'logosctl-x86_64.AppImage: OK' "$out" || fail=1
++  return "$fail"
++}
++att3 || { cat "$out" >&2; echo "step 1.3-verify-appimage failed before the step under test" >&2; exit 125; }
++
++# --- step 1.4-install
++printf '%s' 'aW5zdGFsbCAtbTc1NSBsb2dvc2N0bC14ODZfNjQuQXBwSW1hZ2UgL3Vzci9sb2NhbC9iaW4vbG9nb3NjdGw=' | base64 -d > "$tmp/c4"; fill "$tmp/c4"
++att4() {
++  local rc fail=0
++  run_as 'root' '/root' 600 "$tmp/c4" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  return "$fail"
++}
++att4 || { cat "$out" >&2; echo "step 1.4-install failed before the step under test" >&2; exit 125; }
++
++# --- step 1.5-version
++printf '%s' 'bG9nb3NjdGwgLS12ZXJzaW9u' | base64 -d > "$tmp/c5"; fill "$tmp/c5"
++att5() {
++  local rc fail=0
++  run_as 'root' '/root' 600 "$tmp/c5" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- 'logosctl version 0.4.0' "$out" || fail=1
++  return "$fail"
++}
++att5 || { cat "$out" >&2; echo "step 1.5-version failed before the step under test" >&2; exit 125; }
++
++# --- step 2.1-user
++printf '%s' 'dXNlcmFkZCAtLXN5c3RlbSAtLWhvbWUgL3Zhci9saWIvbG9nb3Mtbm9kZSAtLWNyZWF0ZS1ob21lIC0tc2hlbGwgL3Vzci9zYmluL25vbG9naW4gbG9nb3MKbWtkaXIgLXAgL3Zhci9saWIvbG9nb3Mtbm9kZS8ubG9nb3NjdGwKbWtkaXIgLXAgL3Zhci9saWIvbG9nb3Mtbm9kZS9ibG9ja2NoYWluLW1vZHVsZS10ZXN0bmV0Cm1rZGlyIC1wIC92YXIvbGliL2xvZ29zLW5vZGUvc3RvcmFnZS1tb2R1bGUKbWtkaXIgLXAgL3Zhci9saWIvbG9nb3Mtbm9kZS9kZWxpdmVyeS1tb2R1bGUKY2hvd24gLVIgbG9nb3M6bG9nb3MgL3Zhci9saWIvbG9nb3Mtbm9kZQpjaG1vZCA3MDAgL3Zhci9saWIvbG9nb3Mtbm9kZS8ubG9nb3NjdGw=' | base64 -d > "$tmp/c6"; fill "$tmp/c6"
++att6() {
++  local rc fail=0
++  run_as 'root' '/' 600 "$tmp/c6" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  return "$fail"
++}
++printf '%s' 'aWQgbG9nb3MgJiYgdGVzdCAtZCAvdmFyL2xpYi9sb2dvcy1ub2RlLy5sb2dvc2N0bA==' | base64 -d > "$tmp/k6"; fill "$tmp/k6"
++if ! run_as 'root' '/' 60 "$tmp/k6" >/dev/null 2>&1; then
++  att6 || { cat "$out" >&2; echo "step 2.1-user failed before the step under test" >&2; exit 125; }
++fi
++
++# --- step 3.2-config
++printf '%s' 'cHJpbnRmICd7fVxuJyB8IGxvZ29zY3RsIGRhZW1vbiBjb25maWcgc2V0IC0=' | base64 -d > "$tmp/c7"; fill "$tmp/c7"
++att7() {
++  local rc fail=0
++  run_as 'logos' '/var/lib/logos-node' 600 "$tmp/c7" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- '"status":"ok"' "$out" || fail=1
++  return "$fail"
++}
++att7 || { cat "$out" >&2; echo "step 3.2-config failed before the step under test" >&2; exit 125; }
++
++# --- step 3.3-start-detached
++printf '%s' 'bG9nb3NjdGwgZGFlbW9uIHN0YXJ0IC0tZGV0YWNoCmxvZ29zY3RsIGRhZW1vbiBzdGF0dXM=' | base64 -d > "$tmp/c8"; fill "$tmp/c8"
++att8() {
++  local rc fail=0
++  run_as 'logos' '/var/lib/logos-node' 600 "$tmp/c8" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- '"status":"running"' "$out" || fail=1
++  return "$fail"
++}
++att8 || { cat "$out" >&2; echo "step 3.3-start-detached failed before the step under test" >&2; exit 125; }
++
++# --- step 3.4-catalog
++printf '%s' 'bG9nb3NjdGwgY2F0YWxvZyByZWZyZXNo' | base64 -d > "$tmp/c9"; fill "$tmp/c9"
++att9() {
++  local rc fail=0
++  run_as 'logos' '/var/lib/logos-node' 600 "$tmp/c9" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  grep -qF -- '{"success":true}' "$out" || fail=1
++  return "$fail"
++}
++again att9 10 30 90 || { cat "$out" >&2; echo "step 3.4-catalog failed before the step under test" >&2; exit 125; }
++
++# --- step 3.5-install
++printf '%s' 'bG9nb3NjdGwgcGFja2FnZSBpbnN0YWxsIGJsb2NrY2hhaW5fbW9kdWxlIFwKLS12ZXJzaW9uIDAuNC40IFwKLS1yb290LWhhc2ggYzdmMmRiOGY4YmEzZTA2ZDRlYmI4YjQ4ZWQwZTMxMTY2M2JhOTQ0NTlhNGY0MDljMDIzYTg5Y2NjNDg3NDI0MSBcCi0teWVzCmxvZ29zY3RsIHBhY2thZ2UgaW5zdGFsbCBzdG9yYWdlX21vZHVsZSBcCi0tdmVyc2lvbiAzLjIuMCBcCi0tcm9vdC1oYXNoIDBkODRhY2RmMjE5NTk2N2NlYzhhZjI4OTJhNGY5YTVjY2Y2MGY1ZmIzOWZiOTg2MmNjMDJjZTk0ZTUwYzZiZjAgXAotLXllcwpsb2dvc2N0bCBwYWNrYWdlIGluc3RhbGwgZGVsaXZlcnlfbW9kdWxlIFwKLS12ZXJzaW9uIDAuNC4yIFwKLS1yb290LWhhc2ggZTM1MDcwMmRiNGVhMTM5OWNlZDZlYjQxYTM2ZDFiMDI3MTI3NzFmYWVkYTIzZTc3MDEyNmQwMWIyNjViODcxZSBcCi0teWVzCmxvZ29zY3RsIHBhY2thZ2UgaW5zdGFsbCBsaWJwMnBfbW9kdWxlIFwKLS12ZXJzaW9uIDEuMS4yIFwKLS1yb290LWhhc2ggZDM5ZjhkMzU5OWM1NzE1NDFiNjlkZWQ0NTc1ZGJhZDIxYjA0N2ZiMzU1MzFiZGM1MTNmNzliOTNhOTk5ZTI5OCBcCi0teWVz' | base64 -d > "$tmp/c10"; fill "$tmp/c10"
++att10() {
++  local rc fail=0
++  run_as 'logos' '/var/lib/logos-node' 2400 "$tmp/c10" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  return "$fail"
++}
++again att10 10 30 90 || { cat "$out" >&2; echo "step 3.5-install failed before the step under test" >&2; exit 125; }
++
++# --- step 3.6-ls
++printf '%s' 'bG9nb3NjdGwgcGFja2FnZSBscyAtLXR5cGUgY29yZQ==' | base64 -d > "$tmp/c11"; fill "$tmp/c11"
++att11() {
++  local rc fail=0
++  run_as 'logos' '/var/lib/logos-node' 600 "$tmp/c11" > "$out"; rc=$?
++  [ "$rc" -eq 0 ] || fail=1
++  jq -e '([.[] | select((.name=="blockchain_module" and .version=="0.4.4") or (.name=="delivery_module" and .version=="0.4.2") or (.name=="libp2p_module" and .version=="1.1.2") or (.name=="storage_module" and .version=="3.2.0"))] | length) == 4' "$out" >/dev/null 2>&1 || fail=1
++  return "$fail"
++}
++att11; fail=$?
++cat "$out"
++[ "$fail" -eq 0 ] || exit 1
++exit 0

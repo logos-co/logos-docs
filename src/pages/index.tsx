@@ -57,7 +57,7 @@ const exploreLogos: CardItem[] = [
   {
     title: 'λ Basecamp',
     description: 'A local-first launcher for peer-to-peer apps built on Logos',
-    to: '/basecamp',
+    to: '/basecamp/install-logos-basecamp',
   },
   {
     title: 'λ Blockchain',

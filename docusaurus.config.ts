@@ -135,6 +135,12 @@ const config: Config = {
             from: '/build-an-app/integrate-logos',
             to: '/build-an-app',
           },
+          // The Basecamp section's landing page was a generated index of its
+          // two pages; the navbar now opens Install Logos Basecamp directly.
+          {
+            from: '/basecamp',
+            to: '/basecamp/install-logos-basecamp',
+          },
           // run-an-app (-> basecamp / blockchain / lez)
           {
             from: '/run-an-app',
@@ -400,6 +406,16 @@ const config: Config = {
         {
           to: '/get-started/choose-your-path',
           label: 'Your path',
+          position: 'left',
+        },
+        {
+          to: '/run-a-node',
+          label: 'Run a node',
+          position: 'left',
+        },
+        {
+          to: '/build-an-app',
+          label: 'Build an app',
           position: 'left',
         },
         {

@@ -60,6 +60,7 @@ To build a core module on Windows, see [Build a Windows package](build-and-run-a
 - You can build a `calc_ui_cpp` module whose C++ backend runs in its own process, and run it in Logos Basecamp's standalone mode with `nix run`.
 - You can connect a QML view to the backend's slots, properties and signals, and to an event that `calc_module` emits.
 - You can reload the view as you edit it, and check it with automated UI tests.
+- You can package the module and install it in Logos Basecamp.
 
 ## Step 1: Scaffold the project
 
@@ -362,7 +363,7 @@ The backend is the only C++ that you write. It derives `CalcUiCppSimpleSource`, 
 
 ## Step 6: Write the QML view
 
-1. Create `src/qml/Main.qml`:
+1. Replace the template's `src/qml/Main.qml` with the following:
 
    ```qml
    import QtQuick
@@ -827,6 +828,39 @@ Add automated UI tests with the [logos-qt-mcp](https://github.com/logos-co/logos
 :::note
 Headless runs use Qt's `offscreen` platform, where Qt Quick can fall back to drawing in software. A `ShaderEffect` isn't drawn then, so shader-drawn parts of a view are missing from a screenshot. Layout, text and clicks work as usual. Check shader-drawn parts in a running app window.
 :::
+
+## Step 12: Install the module in Logos Basecamp
+
+`nix run` starts Basecamp in standalone mode from the Nix store. To use the module in the Logos Basecamp you installed, package it and install the package, together with `calc_module`, which it calls.
+
+1. In `logos-calc-module`, build the portable package of `calc_module`, if you haven't yet in [Wrap a C library as a Logos module](wrap-a-c-library-as-a-logos-core-module.md#step-6-install-the-module-with-logosctl):
+
+   ```bash
+   cd ../logos-calc-module
+   nix build '.#lgx-portable' --out-link result-lgx-portable
+   cd ../logos-calc-ui-cpp
+   ```
+
+1. Build the portable package of this module:
+
+   ```bash
+   nix build '.#lgx-portable' --out-link result-lgx-portable
+   ls result-lgx-portable/
+   ```
+
+   - The package holds the view and the `calc_ui_cpp_backend` core module.
+   - Released builds of Logos Basecamp install only portable variants, such as `linux-amd64` or `darwin-arm64`. The `lgx` output builds a `-dev` variant, which only a development build of Basecamp installs.
+
+1. In Logos Basecamp, install the `calc_module` package from `../logos-calc-module/result-lgx-portable/`, then the package from `result-lgx-portable/`, as in [Install from a local `.lgx` file](../../basecamp/install-and-load-module-in-basecamp.md#install-from-a-local-lgx-file).
+
+   - Basecamp can't download `calc_module` as a dependency, because it is in no catalogue. If you install this package first, clicking its icon shows **Missing Dependencies** and lists `calc_module`: install `calc_module`, then click the icon again.
+
+1. Click the module's icon in the sidebar.
+
+   **Expected result:** the calculator view from [Step 9](#step-9-build-and-run-the-module) opens and shows **Connected** once the backend is ready.
+
+   ![Logos C++ calculator view in the installed Logos Basecamp, showing Connected](../assets/build-a-logos-cpp-ui-module/calc-cpp-basecamp-installed.png)
+
 
 ## Troubleshooting the C++ UI module build
 

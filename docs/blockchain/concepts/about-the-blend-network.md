@@ -95,7 +95,7 @@ The SDP provides a standardised mechanism for Logos nodes to declare their parti
 The SDP consists of three basic steps, each of which represents a type of message sent by a participating node to [Mantle](./about-mantle.md):
 
 - Declare: A node elects to participate in a given Service.
-- Active: To continue participating, the node must regularly send an "active" message. Nodes that have not sent an active message for a prolonged period of time have their declarations withdrawn.
+- Active: To continue participating, the node must regularly send an "active" message. A declaration without a recent active message stops counting as active, but it is not withdrawn: the note stays locked until the node withdraws the declaration.
 - Withdraw: A node withdraws its declaration and stops providing a Service.
 
 To submit a Service declaration, a node must prove that it owns a note with a Service-dependent minimum stake value. This note is locked for the duration of the declaration, but remains eligible for consensus leadership. The stake requirement makes Service declarations sufficiently expensive to avoid spamming or Sybil attacks. Nodes participating in Services are assigned addresses (known as [locators](../../get-started/glossary.md#locator)) based on the [Multiaddr scheme](https://libp2p.io/docs/addressing), allowing them to communicate securely while engaging in a Service.

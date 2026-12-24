@@ -42,7 +42,7 @@ For a description of all available `wallet` commands, see the [Wallet commands r
   xcode-select --install
   brew install pkg-config openssl
   ```
-- **`r0vm` 3.1**, which the wallet uses to run programs locally and to generate privacy proofs. Restart your shell after the first command:
+- **`r0vm` 3.1**, which the wallet uses to run programs locally and to generate privacy proofs. Generating a privacy proof can take 7 to 10 GB of memory, so for private transactions a computer with 16 GB of RAM or more is recommended. Restart your shell after the first command:
 
    ```bash
    curl -L https://risczero.com/install | bash

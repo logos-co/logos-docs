@@ -48,8 +48,12 @@ A catalogue is a `logos-repo.json` file at a public URL. Basecamp can't tell who
 
    **Expected result:** the catalogue appears in the list under its name, with its URL and description below it. The official catalogue stays in the list, marked **Default**.
 
+   ![A community catalogue added in Package Repositories, below Logos Official](./assets/install-apps-from-another-catalogue/catalogue-added.png)
+
    - If the catalogue shows **Unreachable**, Basecamp couldn't fetch or read the file, and the error appears under it. Check the URL with the people who publish the catalogue.
    - If Basecamp warns `More than one repository calls itself "<name>".`, two catalogues in the list use the same name. Check the URLs under each to tell them apart before you install anything.
+
+     ![The duplicate-name warning, with both catalogues tagged Name reused](./assets/install-apps-from-another-catalogue/name-reused.png)
 
 ## Step 2: Install an app from the catalogue
 
@@ -63,7 +67,11 @@ A catalogue is a `logos-repo.json` file at a public URL. Basecamp can't tell who
    - **Install anyway**: something in the install isn't signed, or isn't from a publisher you trust. Nobody vouches for an unsigned package.
    - The dialogue blocks the install with `This can't be installed.` when an unsigned app uses the name of a package in the official catalogue.
 
+   ![The Install App? dialogue for an app signed by a publisher you don't trust yet](./assets/install-apps-from-another-catalogue/install-dialog-trust.png)
+
    **Expected result:** the app's badge shows the download, then **Open** appears in its **Details** panel, and its icon appears in the sidebar.
+
+   ![The Details panel of an installed app, signed by its publisher, with Open and Uninstall](./assets/install-apps-from-another-catalogue/app-installed.png)
 
 ## Step 3: Get updates from the catalogue
 
@@ -74,6 +82,8 @@ Basecamp reads every catalogue in the list again when it starts. To check for a 
    **Expected result:** the page says `Refreshed at <time>.`
 
 1. Click **Applications**, then the **Installed** tab. An app with a newer version shows an **UPGRADE** badge. Update it as in [Update installed apps](./install-logos-basecamp.md#update-installed-apps).
+
+   ![An installed app with an UPGRADE badge on the Installed tab](./assets/install-apps-from-another-catalogue/upgrade-badge.png)
 
 ## Step 4: Remove the catalogue
 

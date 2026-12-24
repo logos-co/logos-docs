@@ -42,6 +42,8 @@ This procedure covers how to lock Logos Blockchain wallet [notes](../../get-star
 
 These steps start in the Blockchain app. You can also start in the LEZ App: open **Bridge**, select **L1 → LEZ**, choose the receiving account, and click **Bridge in Blockchain app**. Basecamp asks **Use this app?**: click **Open**. The **Bridge** form then opens with **To** already filled in.
 
+1. Open the Blockchain app: open [`basecamp://app/blockchain_ui`](basecamp://app/blockchain_ui), or click its icon in the Basecamp sidebar.
+
 1. Click the **Wallet** tab in the Blockchain app, then click **Bridge** in the left menu.
 
 1. In **From**, choose the account to bridge from.

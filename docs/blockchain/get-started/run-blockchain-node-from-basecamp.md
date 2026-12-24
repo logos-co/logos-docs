@@ -64,7 +64,7 @@ If you've opened Basecamp at least once, open [`basecamp://app/blockchain_ui`](b
 
    ![Blockchain node application](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app.png)
 
-1. In the **Details** panel, under **Required Packages**, make sure that `Blockchain` (the UI module) is set to `v0.4.0` and `Blockchain Module` (the core module) is set to `v0.4.0`, then click **Install**.
+1. In the **Details** panel, under **Required Packages**, make sure that `Blockchain` (the UI module) is set to `v0.4.4` and `Blockchain Module` (the core module) is set to `v0.4.4`, then click **Install**.
 
    ![Install the Blockchain app](../assets/run-a-logos-blockchain-node-from-basecamp/blockchain-app-install.png)
 
@@ -72,7 +72,7 @@ If you've opened Basecamp at least once, open [`basecamp://app/blockchain_ui`](b
    Individual [package](../../get-started/glossary.md#package) versions are pinned independently and do not necessarily match the testnet version number.
    :::
 
-1. In the **Install App?** dialogue, click **Install anyway**. The Blockchain packages aren't signed yet, so the dialogue warns that not everything is from a publisher you trust.
+1. In the **Install App?** dialogue, check that the app is signed by Logos, then click **Install**.
 
 1. Once the modules are installed, press **Open**.
 

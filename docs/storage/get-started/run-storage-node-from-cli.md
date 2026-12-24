@@ -170,6 +170,10 @@ We will now publish a file to the Logos Storage network. We create a simple file
     The default chunk size is 65536.
     :::
 
+    :::note
+    By default, a node deletes stored blocks 30 days after it stored them, including the blocks of files you published. To keep files longer, set `block-ttl` in `config.json` to a longer time, for example `"365d"`, before you initialise the module and upload them. Uploading a file again before it expires also starts a new period. Don't set `block-ttl` to `0`: blocks then expire at once ([logos-storage-nim#508](https://github.com/logos-storage/logos-storage-nim/issues/508)).
+    :::
+
 1.  Extract the content ID ([CID](../../get-started/glossary.md#cid)) from the first `manifests` entry:
 
     ```sh

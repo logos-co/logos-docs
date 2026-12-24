@@ -393,6 +393,8 @@ A group conversation starts with its creator as the only member. Unlike a [direc
 
    `nix build .#lgx` builds the development variant (for example `linux-amd64-dev`), which only a development build of Basecamp accepts.
 
+   - To run the package in a released Basecamp, first install `chat_module` from the online catalogue, as in [Install from the online catalogue](../../basecamp/install-and-load-module-in-basecamp.md#install-from-the-online-catalogue). It brings `delivery_module` and the RLN modules with it. Installing a local `.lgx` file doesn't install the modules the package depends on, so until `chat_module` is installed, clicking your module's icon shows **Missing Dependencies**.
+
 ## Step 9: Verify a two-instance direct exchange
 
 A chat is only proven end to end when a message travels between two running instances. Start two copies of your module—each with its own instance directory—and confirm a message lands as a `message_received` event. Per-instance isolation comes from the host's instance directory (for example `nix run . -- --user-dir ~/.local/share/chat_a`).

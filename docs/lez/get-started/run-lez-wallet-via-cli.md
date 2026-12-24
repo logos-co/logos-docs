@@ -308,7 +308,7 @@ The following are all the commands available for the `wallet` CLI, what they are
 | `wallet config`          | Config setup (get, set, description)                                 |
 | `wallet change-network`  | Point the wallet at `testnet`, `local`, or a custom sequencer URL    |
 | `wallet set-password`    | Set the password the wallet storage is encrypted under               |
-| `wallet restore-keys`    | Keys restore from the recovery phrase at given `depth`               |
+| `wallet restore-keys`    | Replace this wallet with the accounts restored from a recovery phrase, at the given `depth`. The imported accounts, groups, sealing key and labels in this wallet are lost, even if the restore then stops part-way. Back up `storage.json` first, or restore into a new `LEE_WALLET_HOME_DIR` |
 | `wallet help`            | Help                                                                 |
 
 The `wallet keycard` commands for Keycard signing aren't in the default build, and Keycard accounts can't be used in this version: a Keycard holds one fixed key, while the wallet signs each nonce of a public account with a new key.

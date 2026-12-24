@@ -7,7 +7,7 @@ topics: lez
 steps_layout: sectioned
 authors: moudyellaz, kashepavadan
 owner: logos
-doc_version: 2
+doc_version: 3
 slug: transfer-lez-tokens-between-public-private-states
 sidebar_position: 3
 ---
@@ -87,24 +87,15 @@ The recipient finds the pending messages sent to their accounts, receives each o
    wallet account sync-private
    ```
 
-1. List the pending messages sent to the wallet's accounts:
+1. Receive each pending transfer into the account, as described in [Receive pending messages in private LEZ accounts](../accounts/receive-pending-messages-in-private-lez-accounts.md):
 
    ```sh
    wallet pending list
-   ```
-
-   - Each line reads `Message <position>: to <account> at program <program>, from <sender> at program <program>, <size> bytes`.
-
-1. Receive each transfer. Replace `<position>` with a position from the previous step:
-
-   ```sh
    wallet pending receive --position <position>
    ```
 
-   - Receiving is a transaction, and its fee is paid out of the received amount.
-   - `<position>` is the message's position in the chain's commitment tree, not an index into your own list. A position that isn't yours, or that you already received, fails with `No pending message at this position`.
-   - Before it runs, any privacy-preserving send from this wallet, including `wallet pending receive`, also claims up to four other pending native token transfers to the private accounts it signs for or to its fee payer, largest first. So one `receive` can clear up to five messages. The wallet claims them only when it's synced to within 64 blocks of the latest block.
-   - Run `wallet pending list` again, and repeat this step for each message that is still listed.
+   - Replace `<position>` with the number after `Message` in a line of the list. Receiving is a private transaction, and its fee is paid out of the received amount.
+   - One `receive` can also claim up to four other pending transfers to the same account, so run `wallet pending list` again before you receive the next one.
 
 1. Check the account's balance:
 
@@ -154,3 +145,7 @@ The rescan keeps the wallet's other records and its sync position. If it fails w
 ### Why does the balance not change after `sync-private`?
 
 A transfer by keys doesn't credit the account until the recipient receives it. Run `wallet pending receive --position <position>` for each message that `wallet pending list` shows.
+
+## Next steps
+
+- [Receive pending messages in private LEZ accounts](../accounts/receive-pending-messages-in-private-lez-accounts.md)

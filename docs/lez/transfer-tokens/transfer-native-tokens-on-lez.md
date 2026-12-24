@@ -7,7 +7,7 @@ topics: LEZ
 steps_layout: flat
 authors: cheny0, jorge-campo, moudyellaz
 owner: logos
-doc_version: 2
+doc_version: 3
 slug: transfer-native-tokens-on-lez
 sidebar_position: 1
 ---
@@ -159,6 +159,8 @@ To share your own `npk` and `vpk`, run `wallet account show-keys --account-id Pr
         ```
 
         Receiving is itself a transaction and pays a fee. If no private account in the wallet already holds enough to pay it, the fee comes out of the received amount. To choose the payer, add `--fee-payer Private/ACCOUNT-ID`.
+
+        For a dry run of the receipt, the other transfers it claims, and the options for messages to other programs, see [Receive pending messages in private LEZ accounts](../accounts/receive-pending-messages-in-private-lez-accounts.md).
 
 ## Step 2: Verify the transfer
 

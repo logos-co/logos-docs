@@ -122,6 +122,7 @@ Follow the steps below to download Basecamp from the [latest release page](https
     - Choose **Install (recommended)** to install for your user under `%LOCALAPPDATA%\Programs\Logos Basecamp`, with a Start menu entry, an optional desktop shortcut, and an uninstaller in **Settings > Apps**. Choose **Portable (extract only)** to only extract the files to a folder of your choice.
 
 1. Launch **Logos Basecamp** from the Start menu, or run `bin\LogosBasecamp.exe` from the portable folder.
+    - The first start can take a few minutes before any window appears, and the window may then open behind other windows. Nothing is shown in the meantime. Later starts take seconds.
 
 :::note[Apps available on Windows]
 

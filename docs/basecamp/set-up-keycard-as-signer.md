@@ -9,7 +9,7 @@ authors: kashepavadan
 owner: logos
 doc_version: 1
 slug: set-up-keycard-as-signer
-sidebar_position: 7
+sidebar_position: 6
 ---
 
 # Set up a Keycard as your signer in Basecamp
@@ -93,7 +93,7 @@ A Keycard wallet shows as **Locked**, with no accounts, until you unlock it in t
 
 ## Step 6: Sign a first request
 
-Use an app that asks for a signature, such as the Ethereum Wallet in [Send ETH with the Ethereum Wallet in Basecamp](./send-eth-with-ethereum-wallet.md), with an account from the card.
+Use an app that asks for a signature, such as the Ethereum Wallet, with an account from the card.
 
 1. When the app asks for a signature, open **Signer** from the sidebar, on its **Requests** tab.
 1. Check the request: who asked, what it does and which account signs. The Signer says the request `asks for the card's PIN`.

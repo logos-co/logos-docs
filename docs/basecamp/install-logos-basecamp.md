@@ -185,6 +185,26 @@ Basecamp doesn't tell you when a new release is out, so check the [latest releas
 
     **Expected result:** Basecamp opens to its home screen with your apps still installed.
 
+## Update installed apps
+
+Basecamp doesn't tell you when an app you installed has a new version: the home screen and the sidebar show nothing. **Applications** shows it instead.
+
+1. At the bottom of the sidebar, click **Applications**, then click the **Installed** tab.
+
+    - An app with a newer version in its catalogue shows an **UPGRADE** badge.
+    - If the list shows no catalogue apps yet, the catalogue is still loading. Click **Reload** in the toolbar.
+
+1. Click the app, then click **Upgrade** in its **Details** panel. When only the app itself changes, the panel names the versions, for example `Token Lists will be upgraded from 0.2.0 to 0.2.1.`
+
+1. In the **Upgrade App?** dialogue, check who signed the new version and what else it upgrades, then click **Upgrade**.
+
+    - If the app is open, the dialogue lists the modules that the upgrade unloads. Upgrading the Blockchain app, for example, stops its node until you open the app again.
+    - The button reads **Upgrade anyway** when something in the upgrade isn't from a publisher you trust.
+
+    **Expected result:** the badge shows the download, then goes away, and **Open** starts the new version.
+
+To update a module that isn't an app, such as `delivery_module`, use **Package Manager** at the bottom of the sidebar: a package with a newer version reads `Status: Upgrade Available` in its **Details**, and its row offers **UPGRADE**.
+
 ## Troubleshooting Basecamp
 
 ### The Windows installer reports `Logos Basecamp is still running`

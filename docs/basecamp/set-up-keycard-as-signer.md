@@ -42,6 +42,8 @@ A card in a reader has no screen of its own, so check every request in the Signe
 :::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/keycard_ui`](basecamp://app/keycard_ui) to go straight to the Keycard install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Keycard at its newest version. Basecamp also shows `Couldn't Load App`, because Keycard isn't installed yet: click **OK** to close it. Then open [`basecamp://app/evm_signer_ui`](basecamp://app/evm_signer_ui) to install Signer the same way.
 
+![Basecamp asks Install an app for this? after you open the Keycard link](./assets/set-up-keycard-as-signer/install-app-for-this.png)
+
 After the installation is complete, proceed to [Step 2](#step-2-connect-the-card).
 :::
 

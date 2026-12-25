@@ -55,7 +55,7 @@ A card in a reader has no screen of its own, so check every request in the Signe
 1. Put the card in the reader, or connect the Keycard Shell over USB and turn it on.
 1. Open **Keycard** from the sidebar.
 
-   **Expected result:** the reader or Shell is offered when you choose a connection, for example in **Card administration…** or **Add accounts**.
+   **Expected result:** the badge at the top right of **Keycard** changes from **No reader** to **Card via reader** or **Shell via USB**.
 
    - If no reader is found on Linux, see [Troubleshooting](#no-card-readers-are-found-on-linux). Keycard then shows **No reader**:
 
@@ -65,12 +65,12 @@ A card in a reader has no screen of its own, so check every request in the Signe
 
 Skip this step if your card already holds a wallet.
 
-1. Click **Card administration…** in the toolbar, then choose the card.
+1. In **Keycard**, click the **Administration** tab, then choose the card.
    - A card in a Keycard Shell can't be administered over USB: move it to a reader for this step.
 
    ![The Administration tab in Keycard, with no card connected](./assets/set-up-keycard-as-signer/keycard-administration-tab.png)
 
-1. Initialise the card. Set a **PIN** and a **PUK**, typing each twice.
+1. Click **Set up card**. Choose a six-digit **PIN** and a twelve-digit **PUK**, typing each twice.
    - The PIN approves every signature. Entering it wrongly too many times blocks it.
    - The PUK unblocks a blocked PIN. Entering it wrongly too many times makes the card unusable until it is reset, which erases its keys.
    - The card is paired with the standard pairing password by default. Choose a custom one under the advanced options only if you know you need it.
@@ -116,7 +116,7 @@ Use an app that asks for a signature, such as the Ethereum Wallet, with an accou
 
 ## Step 7: Unblock a blocked PIN
 
-1. In **Keycard**, click **Card administration…**, then choose the card. The dialogue shows how many PIN and PUK tries are left.
+1. In **Keycard**, click the **Administration** tab, then choose the card. A blocked card shows **This card is blocked**. Click **Unblock PIN**.
 1. Enter the card's PUK, then set a new PIN, typing it twice.
 
    **Expected result:** the card accepts the new PIN, and the PIN tries are reset.

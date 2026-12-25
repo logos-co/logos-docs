@@ -46,6 +46,8 @@ You need two running instances to complete this procedure. Each instance can be 
 
 :::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecamp://app/chat_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Chat at its newest version. Basecamp also shows `Couldn't Load App`, because Chat isn't installed yet: click **OK** to close it.
+
+After the installation is complete, open the link again to launch Chat. Once Chat is open on both instances, proceed to [Step 2](#step-2-start-a-conversation).
 :::
 
 1.  In Logos Basecamp, select **Discover Applications**.

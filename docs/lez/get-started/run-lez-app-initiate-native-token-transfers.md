@@ -44,6 +44,8 @@ Recovering a wallet from its recovery phrase is not yet supported in the app.
 
 :::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/lez_wallet_ui`](basecamp://app/lez_wallet_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for LEZ App at its newest version. Basecamp also shows `Couldn't Load App`, because LEZ App isn't installed yet: click **OK** to close it.
+
+After the installation is complete, open the link again to launch LEZ App, then proceed to [Set up your wallet](#set-up-your-wallet).
 :::
 
 1. At the bottom of the sidebar, click **Applications**.

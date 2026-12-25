@@ -56,7 +56,7 @@ A blinded address hides the account from observers and public senders, but not f
 
 ## Programs
 
-A *program* is a Risc0 guest binary with one entry point, its *message handler*, which processes the [messages](#messages) sent to the program. It has two identities: its *image ID*, a hash of the binary, and its *account ID*, the address it's deployed at. The same binary can be deployed at several addresses, and each deployment is a separate program with its own state.
+A *program* is a Risc0 guest binary with one entry point, its *message handler*, which processes the [messages](#messages) sent to the program. It has two identities: its *image ID* (a hash of the binary) and its *account ID* (the address at which it's deployed). The same binary can be deployed at several addresses, and each deployment is a separate program with its own state.
 
 Programs are deployed through the *program loader*, a built-in program that stores the bytecode on chain with a header, which records the program's image ID and whether the program is *immutable*. An immutable program can never change. Any other program can be updated by pointing its header at new bytecode, and it keeps its account ID and its state. The new code has to read the state that the old code wrote, and accept any messages the old code sent that are still waiting to be collected. A transaction that carries a zero knowledge proof can't deploy or update a program, so code never changes in the same transaction as a proof that relies on it.
 

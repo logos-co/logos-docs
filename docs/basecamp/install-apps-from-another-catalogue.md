@@ -17,7 +17,7 @@ sidebar_position: 3
 #### Add a community catalogue to Basecamp, install an app from it, keep it updated, and remove the catalogue when you no longer need it.
 
 :::tip[Version]
-This document is accurate for **Testnet v0.4.0**. It describes Logos Basecamp [0.4.2](https://github.com/logos-co/logos-basecamp/releases/tag/0.4.2).
+This document is accurate for **Testnet v0.4.0**.
 :::
 
 Logos [Basecamp](../get-started/glossary.md#basecamp) lists apps from the official Logos [catalogue](../get-started/glossary.md#catalogue). Anyone can publish their own catalogue, for example a community directory or a starter pack, and you can add it to Basecamp next to the official one. Basecamp calls catalogues **package repositories**.
@@ -38,7 +38,7 @@ A catalogue is a `logos-repo.json` file at a public URL. Basecamp can't tell who
 
 ## Step 1: Add the catalogue
 
-1. At the bottom of the sidebar, click **Applications**, then click **Manage Repositories** in the toolbar. Basecamp opens **Settings > Package Repositories**.
+1. Open **Settings > Package Repositories** in Basecamp: open [`basecamp://intent/basecamp.repositories.manage`](basecamp://intent/basecamp.repositories.manage), or click **Applications** at the bottom of the sidebar, then **Manage Repositories** in the toolbar.
 
 1. Under **Add a repository**, paste the URL of the catalogue's `logos-repo.json`, then click **Add**. For a catalogue on GitHub, that is the raw file URL:
 
@@ -64,7 +64,7 @@ A catalogue is a `logos-repo.json` file at a public URL. Basecamp can't tell who
 1. Read the **Install App?** dialogue before you confirm. It names the app's version and who signed it and every package that comes with it.
    - **Install**: installs without adding anyone to your trusted publishers. It is the only choice when everything is signed by a publisher you already trust, such as Logos.
    - **Trust & install**: the app is signed by a publisher you don't trust yet. The dialogue shows the publisher's name and key. Clicking it adds the publisher to **Settings > Trusted Publishers**, so later packages they sign install without asking. Check the key with the publisher if you don't know them.
-   - **Install anyway**: something in the install isn't signed, or isn't from a publisher you trust. Nobody vouches for an unsigned package.
+   - **Install anyway**: something in the install isn't signed, or isn't from a publisher you trust.
    - The dialogue blocks the install with `This can't be installed.` when an unsigned app uses the name of a package in the official catalogue.
 
    ![The Install App? dialogue for an app signed by a publisher you don't trust yet](./assets/install-apps-from-another-catalogue/install-dialog-trust.png)

@@ -50,19 +50,19 @@ A catalogue is a `logos-repo.json` file at a public URL. Basecamp can't tell who
 
    ![A community catalogue added in Package Repositories, below Logos Official](./assets/install-apps-from-another-catalogue/catalogue-added.png)
 
-   - If the catalogue shows **Unreachable**, Basecamp couldn't fetch or read the file, and the error appears under it. Check the URL with the people who publish the catalogue.
-   - If Basecamp warns `More than one repository calls itself "<name>".`, two catalogues in the list use the same name. Check the URLs under each to tell them apart before you install anything.
+   - If Basecamp shows `fetch failed: <url> — <reason>` and doesn't add the catalogue, Basecamp couldn't fetch or read the file. Check the URL with the people who publish the catalogue.
+   - If Basecamp warns `More than one repository calls itself “<name>”.`, two catalogues in the list use the same name. Both rows get a **Name reused** tag, and Basecamp adds the host to each name, for example **Community Apps (example.com)**. Check the URLs under each to tell them apart before you install anything.
 
      ![The duplicate-name warning, with both catalogues tagged Name reused](./assets/install-apps-from-another-catalogue/name-reused.png)
 
 ## Step 2: Install an app from the catalogue
 
-1. Click **Applications** at the bottom of the sidebar. Apps from every catalogue in the list show together.
+1. Click **Applications** at the bottom of the sidebar. Each catalogue's apps show in a section under its name, below **Logos Official**.
 
 1. Click the app, then click **Install** in its **Details** panel.
 
 1. Read the **Install App?** dialogue before you confirm. It names the app's version and who signed it and every package that comes with it.
-   - **Install**: everything is signed by a publisher you already trust, such as Logos.
+   - **Install**: installs without adding anyone to your trusted publishers. It is the only choice when everything is signed by a publisher you already trust, such as Logos.
    - **Trust & install**: the app is signed by a publisher you don't trust yet. The dialogue shows the publisher's name and key. Clicking it adds the publisher to **Settings > Trusted Publishers**, so later packages they sign install without asking. Check the key with the publisher if you don't know them.
    - **Install anyway**: something in the install isn't signed, or isn't from a publisher you trust. Nobody vouches for an unsigned package.
    - The dialogue blocks the install with `This can't be installed.` when an unsigned app uses the name of a package in the official catalogue.
@@ -81,6 +81,9 @@ Basecamp reads every catalogue in the list again when it starts. To check for a 
 
    **Expected result:** the page says `Refreshed at <time>.`
 
+   - If a catalogue shows **Unreachable**, Basecamp couldn't fetch it this time, and the error appears in red under it. The page still says `Refreshed at <time>.` Try again later, or check the URL with the people who publish the catalogue.
+   - **Reload** in the **Applications** toolbar also fetches every catalogue again.
+
 1. Click **Applications**, then the **Installed** tab. An app with a newer version shows an **UPGRADE** badge. Update it as in [Update installed apps](./install-logos-basecamp.md#update-installed-apps).
 
    ![An installed app with an UPGRADE badge on the Installed tab](./assets/install-apps-from-another-catalogue/upgrade-badge.png)
@@ -91,8 +94,8 @@ Basecamp reads every catalogue in the list again when it starts. To check for a 
 
    **Expected result:** the catalogue leaves the list, and its apps that you haven't installed leave **Applications**.
 
-   - Apps you installed from it stay installed, but get no more updates. To remove one, click it in **Applications**, then click **Uninstall** in its **Details** panel.
-   - To stop using a catalogue for a while without removing it, turn off the switch on its row instead.
+   - Apps you installed from it stay installed, under **local** on the **Installed** tab, but get no more updates. To remove one, switch **View** to the list, then click the trash icon on its row.
+   - To stop using a catalogue for a while without removing it, turn off the switch on its row instead. The row is tagged **Disabled**, and its installed apps move to **local** without updates until you turn it on again.
    - Removing the **Default** catalogue asks first: without it, Basecamp gets no apps or updates from Logos.
 
 ## Next steps

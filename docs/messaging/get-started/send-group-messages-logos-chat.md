@@ -47,6 +47,8 @@ One Basecamp instance is one chat identity, so use this option when the three pa
 
 :::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecamp://app/chat_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Chat at its newest version. Basecamp also shows `Couldn't Load App`, because Chat isn't installed yet: click **OK** to close it.
+
+After the installation is complete, open the link again to launch Chat. Once Chat is open on all three instances, proceed to [Step 2](#step-2-collect-bobs-and-carols-addresses).
 :::
 
 1. In the left bar, select **Package Manager**.

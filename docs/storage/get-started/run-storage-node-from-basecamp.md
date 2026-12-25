@@ -43,6 +43,8 @@ The [Logos Storage](../../get-started/glossary.md#logos-storage) app is a file-s
 
 :::tip[Quick install]
 If you've opened Basecamp at least once, open [`basecamp://app/storage_ui`](basecamp://app/storage_ui) to go straight to the install. Your browser may ask to open Basecamp, then Basecamp asks **Install an app for this?**. Click **Install**, and Basecamp opens the **Install App?** dialogue for Storage at its newest version. Basecamp also shows `Couldn't Load App`, because Storage isn't installed yet: click **OK** to close it.
+
+After the installation is complete, open the link again to launch Storage, then proceed to [Step 2](#step-2-configure-your-node-through-onboarding).
 :::
 
 1. In the left bar of Basecamp, select **Package Manager**.

@@ -28,6 +28,7 @@ The LEE is the state machine, the program interface, and the privacy circuit: th
 - The LEE is the state machine that the LEZ runs.
 - The LEE separates state into public and private accounts. Public executions are validated by re-execution, and private executions are proven with zero knowledge proofs.
 - The LEZ supports applications with high transaction throughput, and inscribes its state updates on the Logos Blockchain through the LEZ [channel](../get-started/glossary.md#channel).
+- An LEZ transaction is irreversible once the Logos Blockchain block that carries it is final, not as soon as the LEZ includes it.
 
 ## Accounts Model
 
@@ -44,6 +45,14 @@ The LEZ operates as a Zone, with updates to its state (both public and private) 
 The LEZ is sequenced by a committee of staked keys. Any key whose stake in the sequencer stake program reaches the channel's minimum becomes a member, and members take turns inscribing blocks in a round-robin schedule. Members share pending transactions with each other over gossip, and pass on approvals for slashing and system upgrades the same way.
 
 Every node re-executes final blocks, re-running public handlers and verifying the zero knowledge proofs of private updates. A node that finds an invalid block reports the key that signed it. A slash, approved by two thirds of the committee and never fewer than two members, burns that key's whole stake, and a slashed key can never stake again. Being offline isn't slashed.
+
+## Transaction Finality
+
+An LEZ transaction is *included* when the [sequencer](../get-started/glossary.md#sequencer) settles it into a Zone block, and *final* when the Logos Blockchain block that carries that Zone block becomes immutable. The Logos Blockchain runs [Cryptarchia](../blockchain/concepts/about-cryptarchia.md), which treats a block as immutable once it is a set number of blocks deep: 120 on the testnet.
+
+Until then, the Logos Blockchain can settle on a different sequence of Zone blocks. The transactions in a replaced block return to the sequencer's pending pool, and may or may not be included again. Once a Zone block is final, so is every Zone block before it. The Logos Blockchain orders Zone blocks without running them, so a final block can still be invalid: LEZ nodes skip it, and it changes no state.
+
+Programs can't observe finality, so waiting for it is up to the clients and services that show results to users. When a transaction moves value, show it as pending once it's included, and as done only once its block is final. The same applies to bridge deposits, whose payout can be undone until its block is final.
 
 ## Use Cases
 

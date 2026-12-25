@@ -44,7 +44,7 @@ A card in a reader has no screen of its own, so check every request in the Signe
 
    ![The Install App? dialogue for Keycard and the modules it brings](./assets/set-up-keycard-as-signer/keycard-install-dialog.png)
 
-1. Install **Signer** the same way.
+1. Install **Signer** the same way. Under **Optional Packages**, keep `keycard_module` and `keycard_shell_module` ticked. They show as installed if you installed **Keycard** first.
 
    ![The Install App? dialogue for Signer, with its optional packages](./assets/set-up-keycard-as-signer/signer-install-dialog.png)
 
@@ -73,11 +73,14 @@ Skip this step if your card already holds a wallet.
 1. Click **Set up card**. Choose a six-digit **PIN** and a twelve-digit **PUK**, typing each twice.
    - The PIN approves every signature. Entering it wrongly too many times blocks it.
    - The PUK unblocks a blocked PIN. Entering it wrongly too many times makes the card unusable until it is reset, which erases its keys.
-   - The card is paired with the standard pairing password by default. Choose a custom one under the advanced options only if you know you need it.
-1. Generate a recovery phrase, choosing its length. Write the numbered words down on paper, in order, confirm that you have a backup, then load it onto the card.
+   - On cards other than 3.x, the PUK can't start with the PIN, because its first six digits work as a second PIN.
+   - Only a 3.x card also asks for a **Pairing password**. Tick **Use the default Keycard pairing password** unless you know you need a custom one.
 
+   **Expected result:** Keycard says `The card is set up. Pair it if needed, then create or import its recovery keys.` If it offers **Pair this app**, do that first.
+
+1. Click **Create recovery phrase**, choose how many words, and enter the PIN. Click **Reveal**, write the numbered words down on paper, in order, then type the ones Keycard asks for to confirm your backup. Click **Load onto card**.
    - Anyone with the recovery phrase controls the wallet. It is the only way to restore the wallet if you lose the card.
-   - To use an existing phrase instead, import it in the same dialogue.
+   - To use an existing phrase instead, click **Import recovery phrase**. Enter the words and the BIP39 passphrase, if the wallet has one, confirm that you have a backup, then enter the PIN.
 
    **Expected result:** the card holds a wallet, and **Keycard** shows a card for it.
 
@@ -109,17 +112,21 @@ Use an app that asks for a signature, such as the Ethereum Wallet, with an accou
 
    ![The Requests tab in Signer, with no requests yet](./assets/set-up-keycard-as-signer/signer-requests.png)
 
-1. Check the request: who asked, what it does and which account signs. The Signer says the request `asks for the card's PIN`.
-1. Enter the card's PIN, then click **Approve**. With a Keycard Shell, confirm on the device when it asks.
+1. Check the request: who asked, what it does and which account signs. For a card in a reader, the **Signs with** line ends in `asks for the card's PIN`, even though you unlocked the wallet in Step 4: that unlock shows the wallet's accounts, but doesn't approve signatures. For a Keycard Shell, it ends in `confirm on the device when it asks`.
+1. For a card in a reader, enter its PIN in **Card PIN**. Then click **Approve**, or **Reject** to refuse the request.
+   - **Approve** reads **Reading…** and stays disabled for a moment after the request appears, to give you time to check it.
+   - With a Keycard Shell, the Signer then says `Approved here. Now confirm on the device: this request stays until it answers.` Confirm on the Shell.
 
-   **Expected result:** the request leaves the **Requests** tab, and the app that asked gets the signature.
+   **Expected result:** the request leaves the **Requests** tab, for a Shell once you confirm on it, and the app that asked gets the signature.
 
 ## Step 7: Unblock a blocked PIN
 
 1. In **Keycard**, click the **Administration** tab, then choose the card. A blocked card shows **This card is blocked**. Click **Unblock PIN**.
 1. Enter the card's PUK, then set a new PIN, typing it twice.
 
-   **Expected result:** the card accepts the new PIN, and the PIN tries are reset.
+   **Expected result:** Keycard says `Your PIN is unblocked and set.`
+
+   - To see how many tries are left on a card that isn't blocked, click **More details** in its status on the **Administration** tab.
 
 ## Troubleshooting
 

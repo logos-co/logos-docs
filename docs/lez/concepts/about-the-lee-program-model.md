@@ -25,6 +25,7 @@ The [Logos Execution Environment](../../get-started/glossary.md#logos-execution-
 - All persistent data is stored in accounts, which can be either public or private.
 - Account data is updated by *[actors](../../get-started/glossary.md#actor)*—(account, program) pairs that operate on their own state or send messages to other actors.
 - Authorised execution is scoped to individual actors through *[grants](../../get-started/glossary.md#grant)*, which are passed between actors only explicitly.
+- Programs are deployed at an address on chain, and can be updated unless they are marked immutable.
 
 ## Accounts Model
 
@@ -48,10 +49,21 @@ The owner of a private account can selectively share their nullifier secret key 
 
 A private account can receive and send under a *blinded address* instead of its account ID: a hash of the account ID and a secret 32-byte factor. Each factor gives a different address, and from the addresses alone, it is infeasible for an observer to link two of them to each other or to the account. The owner proves inside the zero knowledge proof that an address opens to their account. A blinded address works in both directions:
 
-- **Receiving**: an asynchronous message sent to the address is collected by the account behind it.
+- **Receiving**: an [asynchronous message](#messages) sent to the address is collected by the account behind it.
 - **Sending**: a private [actor](#how-programs-update-account-state) can present an address instead of its account ID as the sender, so the receiver sees a stable pseudonym that it can reply to.
 
 A blinded address hides the account from observers and public senders, but not from private senders. To seal a message to the address, a private sender needs the owner's public keys and the factor, and the public keys give the account ID.
+
+## Programs
+
+A *program* is a Risc0 guest binary with one entry point, its *message handler*, which processes the [messages](#messages) sent to the program. It has two identities: its *image ID* (a hash of the binary) and its *account ID* (the address at which it's deployed). The same binary can be deployed at several addresses, and each deployment is a separate program with its own state.
+
+Programs are deployed through the *program loader*, a built-in program that stores the bytecode on chain with a header, which records the program's image ID and whether the program is *immutable*. An immutable program can never change. Any other program can be updated by pointing its header at new bytecode, and it keeps its account ID and its state. The new code has to read the state that the old code wrote, and accept any messages the old code sent that are still waiting to be collected. A transaction that carries a zero knowledge proof can't deploy or update a program, so code never changes in the same transaction as a proof that relies on it.
+
+The same program can run publicly or privately. Public runs are executed by the [sequencer](../../get-started/glossary.md#sequencer), and private runs on the user's machine, which proves them with a zero knowledge proof. When a program runs privately, the proof also has to show which code ran, in one of two ways:
+
+- **Disclosed**: the proof names the program, so observers learn that the transaction used it. This is the default.
+- **Undisclosed**: the proof shows only that the code is one of the immutable programs on chain, without saying which. This hides the program only if it exchanges no messages between private and public execution in that transaction, because each of those messages publishes the program's account ID.
 
 ## How programs update account state
 

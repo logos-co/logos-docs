@@ -7,7 +7,7 @@ topics: lez
 steps_layout: flat
 authors: moudyellaz, kashepavadan
 owner: logos
-doc_version: 1
+doc_version: 2
 slug: run-lez-wallet-via-cli
 sidebar_position: 2
 ---
@@ -349,6 +349,7 @@ For how the wallet uses these values, see [About LEZ transaction fees](../concep
 - [Transfer native tokens on the LEZ](../transfer-tokens/transfer-native-tokens-on-lez.md)
 - [Transfer LEZ tokens between public and private states](../transfer-tokens/transfer-lez-tokens-between-public-private-states.md)
 - [Set up a shared private account](../accounts/set-up-shared-private-lez-account.md)
+- [Receive pending messages in private LEZ accounts](../accounts/receive-pending-messages-in-private-lez-accounts.md)
 - [Write and deploy an LEZ program with `spel`](../programs/write-and-deploy-lez-program-with-spel.md)
 - [Run an LEZ Indexer](../follow-chain/run-lez-indexer.md)
 - [Run a decentralised LEZ sequencer](../sequencing/run-decentralised-lez-sequencer.md)

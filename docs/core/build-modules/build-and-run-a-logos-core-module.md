@@ -568,3 +568,4 @@ The first `nix build` downloads Qt 6, the Logos C++ SDK, the code generator, and
 - [Install and load a module in Basecamp](../../basecamp/install-and-load-module-in-basecamp.md)
 - [Wrap a C library as a Logos module](./wrap-a-c-library-as-a-logos-core-module.md)
 - [Build a Logos Core module that uses the Service Discovery API](../../peer-discovery/get-started/build-logos-core-module-that-uses-service-discovery-api.md)
+- [Build a Logos Core module that interacts with an ERC-20 smart contract](./build-logos-core-module-that-interacts-with-erc20-smart-contract.md)

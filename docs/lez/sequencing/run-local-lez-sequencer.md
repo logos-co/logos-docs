@@ -7,7 +7,7 @@ topics: [lez, sequencer, wallet]
 steps_layout: sectioned
 authors: kashepavadan
 owner: logos
-doc_version: 1
+doc_version: 2
 slug: run-local-lez-sequencer
 sidebar_position: 1
 ---
@@ -181,3 +181,4 @@ Another process listens on port `3040`, such as another local sequencer or a `lo
 ## Next steps
 
 - [Run an LEZ wallet via the CLI](../get-started/run-lez-wallet-via-cli.md)
+- [Call an LEZ program from the wallet](../programs/call-lez-program-from-wallet.md)

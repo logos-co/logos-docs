@@ -50,7 +50,7 @@ If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecam
 :::
 
 1. In the left bar, select **Package Manager**.
-1. Find **Chat** in the [package](../../get-started/glossary.md#package) list and click **INSTALL** in its row. Click **Install anyway** in the **Install Package?** dialogue to confirm, along with the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs.
+1. Find **Chat** in the [package](../../get-started/glossary.md#package) list and click **INSTALL** in its row. Click **Install** in the **Install Package?** dialogue to confirm, along with the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs.
 1. Wait until the **Action** column reads **INSTALLED** for both **Chat** and **Chat Module**.
 1. In the left bar, select the chat icon to launch the Logos Chat app.
 

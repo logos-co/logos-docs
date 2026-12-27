@@ -47,7 +47,7 @@ If you've opened Basecamp at least once, open [`basecamp://app/storage_ui`](base
 
 1. In the left bar of Basecamp, select **Package Manager**.
 1. Select `Storage` in `Categories`, then click **INSTALL** in the **Storage** row.
-1. In the **Install Package?** dialogue, click **Install anyway**. Basecamp already comes with the `storage_module` [module](../../get-started/glossary.md#module) the app needs, so the dialogue lists no other packages.
+1. In the **Install Package?** dialogue, click **Install**. Basecamp already comes with the `storage_module` [module](../../get-started/glossary.md#module) the app needs, so the dialogue lists no other packages.
 1. Wait until the **Action** column of the **Storage** row reads **INSTALLED**. A new **Storage** icon appears in the left bar.
 1. In the left bar, select the **Storage** icon to launch the Logos Storage app.
 

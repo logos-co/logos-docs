@@ -56,7 +56,7 @@ If you've opened Basecamp at least once, open [`basecamp://app/chat_ui`](basecam
 
     ![Logos Basecamp screenshot](../assets/send-1-1-messages-logos-chat/chat-app-in-applications.png)
 
-1. In the **Details** panel, click **Install**. The **Install App?** dialogue lists the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs. Click **Install anyway** to confirm.
+1. In the **Details** panel, click **Install**. The **Install App?** dialogue lists the packages Chat needs that aren't installed yet, such as `chat_module`, `delivery_module`, and the RLN modules that `delivery_module` needs. Click **Install** to confirm.
 
     ![Logos Basecamp package installation screenshot](../assets/send-1-1-messages-logos-chat/chat-app-install.png)
 

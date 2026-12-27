@@ -22,7 +22,7 @@ sidebar_position: 2
 This document is accurate for **Testnet v0.4.0**.
 :::
 
-This procedure covers how to build and run the [Logos Storage Module](https://github.com/logos-co/logos-storage-module/), connect it to the testnet bootstrap nodes, publish a file, and verify that the file can be downloaded. It is intended for node operators on testnet v0.3 who want to contribute storage capacity to the Logos network.
+This procedure covers how to build and run the [Logos Storage Module](https://github.com/logos-co/logos-storage-module/), connect it to the testnet bootstrap nodes, publish a file, and verify that the file can be downloaded. It is intended for node operators on testnet v0.4 who want to contribute storage capacity to the Logos network.
 
 :::info[Prerequisites]
 
@@ -174,12 +174,12 @@ We will now publish a file to the Logos Storage network. We create a simple file
     By default, a node deletes stored blocks 30 days after it stored them, including the blocks of files you published. To keep files longer, set `block-ttl` in `config.json` to a longer time, for example `"365d"`, before you initialise the module and upload them. Uploading a file again before it expires also starts a new period. Don't set `block-ttl` to `0`: blocks then expire at once ([logos-storage-nim#508](https://github.com/logos-storage/logos-storage-nim/issues/508)).
     :::
 
-1.  Extract the content ID ([CID](../../get-started/glossary.md#cid)) from the first `manifests` entry:
+1.  Extract the content ID ([CID](../../get-started/glossary.md#cid)) from the `manifests` entry of `hello.txt`:
 
     ```sh
     # Wait a second for the upload to complete first
     logosctl call storage_module manifests \
-       | jq -er '.result.value[0].cid' > cid.txt
+       | jq -er '[.result.value[] | select(.filename=="hello.txt")][0].cid' > cid.txt
     ```
 
 ## Publish a name for your file
@@ -231,7 +231,7 @@ We will now download the Logos book, [Farewell to Westphalia](https://logos.co/b
     * an `isPrivate` flag, and;
     * an `advertise` flag.
 
-   We set `local` to `false` as this file is not currently available in your node; `isPrivate` to false so we download directly
+   We set `local` to `false`, as the flag has no effect here; `isPrivate` to false so we download directly
    from a storage provider instead of using the [Logos mix network](../concepts/mix.md), and `advertise` to false so we do not
    advertise ourselves as providers to the file.
 
@@ -245,7 +245,7 @@ We will now download the Logos book, [Farewell to Westphalia](https://logos.co/b
     :::note
     - Setting `advertise` to `true` when you run an ephemeral node (a node that runs briefly and is then shut down) can be detrimental to network performance as your node announces itself and then leaves an advertisement pointing to a departed node.
     - When you download over mix (not shown here), you typically also do not want to set `advertise` to `true`, as that would reveal to other nodes that you've downloaded the file, defeating the purpose of the using mix in the first place.
-    - The `local` flag reads only from locally cached data when set to `true`; `false` fetches from the network.
+    - The `local` flag has no effect in `downloadToUrl`: the node always fetches the manifest first, from the network if it isn't stored locally.
     :::
 
 1.  The call returns `"success":true` as soon as the download starts, while the file on disk can still be empty. Wait until it holds all 2,276,462 bytes, which usually takes a few seconds:
@@ -289,7 +289,7 @@ To clear your local storage, destroy the Storage node, and stop the daemon, foll
     # false
     ```
 
-1.  Stop the Storage node. `stop` is asynchronous like `start`; completion is signalled by a `storageStop` event (delivered to event subscribers, not written to the daemon log). The node can be started and stopped multiple times:
+1.  Stop the Storage node. `stop` is asynchronous like `start`; completion is signalled by a `storageStop` event (delivered to event subscribers, not written to the daemon log). To start the node again later, call `destroy`, then `init`, then `start`: calling `start` straight after `stop` isn't supported.
 
     ```sh
     logosctl call storage_module stop

@@ -53,6 +53,7 @@ case "$platform" in
   *-macos)
     dest="$HOME/.local/logosctl"
     echo "Installing to $dest ..."
+    mkdir -p "$HOME/.local"
     rm -rf "$dest"
     mv "$tmp/logosctl-$platform" "$dest"
     line='export PATH="$HOME/.local/logosctl/bin:$PATH"'

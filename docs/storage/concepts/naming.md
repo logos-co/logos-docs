@@ -43,7 +43,7 @@ To resolve a name key, a node reads the name record in the DHT and gets the data
 A name record expires 8 hours after the node signs it. While the node runs, it signs the name record again and advertises it every 4 hours. It also does it when it starts.
 
 - If the node that published a name stays offline for more than 8 hours, the name key doesn't resolve anymore. When the node starts again, it publishes the name again.
-- Any node can _refresh_ any name, not only the node that published it. The node reads the name record in the DHT and advertises it again, unchanged. This keeps the name easy to find when the DHT nodes that store it go offline. A refresh doesn't change the expiration of the name record.
+- Any node can _refresh_ any name, not only the node that published it. You give `nameRefresh` the name key and the signed name record, and the node advertises that record in the DHT, unchanged. It doesn't keep the record. This keeps the name easy to find when the DHT nodes that store it go offline. A refresh doesn't change the expiration of the name record.
 - When you stop publishing a name, the node deletes its name record and stops advertising it. Other nodes can still resolve the name key until the name record expires.
 
 A name points to a dataset, but it doesn't keep the dataset online. Nodes must still share the dataset so that others can download it.
@@ -51,4 +51,4 @@ A name points to a dataset, but it doesn't keep the dataset online. Nodes must s
 ## Use names
 
 - From the Storage app: see [Run a Storage Node from Basecamp](../get-started/run-storage-node-from-basecamp.md#step-9-share-a-file-under-a-name).
-- From code: see `namePublish`, `nameUnpublish`, `nameRefresh`, `nameResolve`, `nameResolveKey` and `isNameKey` in the [Storage module API reference](../reference/storage-module-api-reference.md).
+- From code: see `namePublish`, `nameStopPublishing`, `nameList`, `nameRefresh`, `nameResolve`, `nameResolveKey` and `isNameKey` in the [Storage module API reference](../reference/storage-module-api-reference.md).

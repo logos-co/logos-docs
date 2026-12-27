@@ -233,7 +233,7 @@ The four nodes so far are the Mix relays. Now add the storage nodes that actuall
 
 ## Upload from one node, download through Mix
 
-Node 5 seeds a file, and node 6 downloads it with `local=false` to force a network lookup (the lookup that Mix hides), `isPrivate=true` to tunnel it through Mix, and `advertise=false` so that node 6 does not announce afterwards that it holds the file.
+Node 5 seeds a file, and node 6 downloads it with `isPrivate=true` to tunnel the lookup and the download through Mix, and `advertise=false` so that node 6 does not announce afterwards that it holds the file.
 
 1.  Create a small file and upload it through node 5:
 

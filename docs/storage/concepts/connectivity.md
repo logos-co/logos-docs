@@ -35,19 +35,22 @@ bootstrap peers which define two logically separate, public storage networks.
 Bootstrap addresses for those Storage networks are shipped with the Logos Storage
 module by default, and you can access them by setting the `network` option to a
 preset name. Since presets already contain the Storage network's bootstrap
-nodes, you need nothing else. If nothing is specified, Storage will always join
-`logos.test` by default.
+nodes, you need nothing else. The configuration that
+`loadConfigOrDefault` returns for a new node sets `network` to `logos.test`. If
+you write your own configuration, set `network` yourself: `init` doesn't add it.
 
 | Preset       | Description                       |
 | ------------ | --------------------------------- |
 | `logos.test` | Logos testnet (default)           |
 | `logos.dev`  | Logos devnet                      |
 
-**Create your own Storage network.** If you start your node with
-`no-bootstrap-node` set to `true`, it will bootstrap from no-one, effectively
-becoming the bootstrap peer and only member of a new Storage network. You can
-read your node's address with the `spr` method, then use that address in the
-`bootstrap-node` option of other nodes to get them to join your Storage network.
+**Create your own Storage network.** Start the first node without the
+`network` and `bootstrap-node` options, and with `nat` set to `extip:<IP>`, an
+address that the other nodes can reach. A node without bootstrap peers can't use
+`nat: auto`. The node bootstraps from no-one and becomes the bootstrap peer and
+only member of a new Storage network. You can read your node's address with the
+`spr` method, then use that address in the `bootstrap-node` option of other nodes
+to get them to join your Storage network.
 
 :::note
 Any node that joins a Storage network can be a bootstrap peer for that

@@ -24,7 +24,7 @@ This document is accurate for **Testnet v0.4.0**.
 
 :::info[Prerequisites]
 
-- Linux (x86_64 or aarch64) or macOS (arm64 or x86_64). Scaffold is Unix-only.
+- Linux (x86_64 or aarch64) or macOS (arm64 or x86_64). Scaffold is Unix-only. On Windows, run it inside WSL2 with Ubuntu 24.04, which counts as Linux; Basecamp's windows then open through WSLg.
 - [Nix](https://nixos.org/download.html) with flakes enabled. Required by every `basecamp` subcommand.
 - `git`, and Rust 1.85 or newer with `cargo`, to install scaffold.
 - The Unix process helpers `lsof`, `ps`, and `kill`, which scaffold uses to track the processes it starts.
@@ -46,7 +46,7 @@ This document is accurate for **Testnet v0.4.0**.
 :::
 
 :::note[Windows]
-To build a core module on Windows, follow [Build a Windows package](../../../core/build-modules/build-and-run-a-logos-core-module.md#build-a-windows-package) instead.
+Inside WSL2, scaffold builds and runs Linux packages, for the Linux Basecamp it starts in WSL2. To build a core module that runs on Windows itself, follow [Build a Windows package](../../../core/build-modules/build-and-run-a-logos-core-module.md#build-a-windows-package) instead.
 :::
 
 ## What to expect
